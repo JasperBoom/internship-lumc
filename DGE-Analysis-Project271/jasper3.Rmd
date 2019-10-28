@@ -1,0 +1,143 @@
+---
+title: "Differential analysis"
+author: "SzMK + JB"
+date: "`r format(Sys.time(), '%d %B %Y')`"
+output: 
+  md_document:
+    variant: markdown_github
+    toc: true
+  html_document:
+    toc: true
+    keep_md: true
+    pandoc_args: ["+RTS", "-K64m", "-RTS"]
+---
+  
+# Load libraries:
+```{r setup, message=FALSE, warning=FALSE}
+library(tidyverse);
+```
+
+# Load files:
+## Count table
+```{r}
+countTable <- read.table("../02_featurecounts/featureCounts_exon/mergedCountTables.txt.gz", sep = "\t", header = TRUE) %>%
+  rename(feature = Geneid);
+```
+
+## Gene annotation
+```{r message=FALSE, echo=FALSE}
+geneBiotype <- read.table("../../src/01_gentrap/gene_biotype_gc.tsv.gz", header = TRUE, stringsAsFactors = TRUE, sep = "\t");
+geneBiotype <- geneBiotype %>%
+  rename(feature = Gene.stable.ID, geneName = Gene.name, gc = Gene...GC.content, gene_biotype = Gene.type) %>%
+  mutate(GCtile = ordered(ntile(gc, 8)));
+
+geneAnnotation <- read.table("../../src/01_gentrap/gene_annotation.tsv.gz", header = TRUE, stringsAsFactors = TRUE, sep = "\t");
+geneAnnotation <- geneAnnotation %>%
+  rename(feature = gene, geneLength = length);
+
+geneBiotypeAnnotation <- left_join(geneBiotype, geneAnnotation, by = "feature");
+
+biotypeCategories <- c(
+  "protein_coding", "protein_coding",
+  "protein_coding", "polymorphic_pseudogene",
+  "misc_RNA-pseudogene", "non_coding",
+  "misc_RNA-pseudogene", "processed_pseudogene",
+  "misc_RNA-pseudogene", "antisense",
+  "misc_RNA-pseudogene", "unprocessed_pseudogene",
+  "misc_RNA-pseudogene", "processed_transcript",
+  "misc_RNA-pseudogene", "transcribed_processed_pseudogene",
+  "misc_RNA-pseudogene", "transcribed_unprocessed_pseudogene",
+  "misc_RNA-pseudogene", "TEC",
+  "misc_RNA-pseudogene", "sense_intronic",
+  "misc_RNA-pseudogene", "sense_overlapping",
+  "misc_RNA-pseudogene", "transcribed_unitary_pseudogene",
+  "misc_RNA-pseudogene", "unitary_pseudogene",
+  "misc_RNA-pseudogene", "misc_RNA",
+  "misc_RNA-pseudogene", "translated_processed_pseudogene",
+  "misc_RNA-pseudogene", "pseudogene",
+  "long_noncoding",	"lincRNA",
+  "long_noncoding",	"3prime_overlapping_ncRNA",
+  "long_noncoding",	"bidirectional_promoter_lncRNA",
+  "small_noncoding", "snRNA",
+  "small_noncoding", "snoRNA",
+  "small_noncoding", "miRNA",
+  "small_noncoding", "scaRNA",
+  "small_noncoding", "sRNA",
+  "rRNA", "rRNA",
+  "rRNA", "ribozyme",
+  "rRNA", "rRNA_pseudogene"
+);
+
+categoryMatrix <- matrix(biotypeCategories, ncol = 2, byrow = TRUE) %>%
+  as.data.frame();
+colnames(categoryMatrix) <- c("gbt", "gene_biotype");
+categoryMatrix$gene_biotype <- factor(categoryMatrix$gene_biotype, levels = levels(geneBiotypeAnnotation$gene_biotype));
+geneBiotypeAnnotation <- geneBiotypeAnnotation %>%
+  left_join(categoryMatrix, by = "gene_biotype");
+geneBiotypeAnnotation <- geneBiotypeAnnotation %>%
+  rename(orig_gene_biotype = gene_biotype, gene_biotype = gbt);
+
+exonSubset <- geneBiotypeAnnotation %>%
+  filter(is.na(geneBiotypeAnnotation$gene_biotype));
+exonSubset <- exonSubset$feature;
+
+countTableFiltered <- countTable[!(countTable$feature %in% exonSubset),];
+geneBiotypeAnnotationFiltered <- geneBiotypeAnnotation[(geneBiotypeAnnotation$feature %in% countTableFiltered$feature),];
+```
+
+## Samplesheet:
+```{r}
+sampleSheetFiltered <- data.frame(sample = colnames(countTableFiltered)[-1], stringsAsFactors = FALSE) %>%
+  extract(sample, c("group", "fraction"), regex = "([^_]+)_([^_]+)", remove = FALSE) %>%
+  arrange(fraction, group) %>% 
+  mutate(group = factor(group, levels = c("Ctrl", "SH81"))) %>% 
+  mutate(fraction = factor(paste0("f", fraction))) %>% 
+  mutate(sample = factor(sample, levels = sample));
+
+#knitr::kable(sampleSheetFiltered, format = "markdown");
+```
+
+## NA biotypes
+```{r}
+naCategory <- c(
+  "1", "IG_C_gene",
+  "2", "IG_C_pseudogene",
+  "3", "IG_D_gene",
+  "4", "IG_J_gene",
+  "5", "IG_J_pseudogene",
+  "6", "IG_pseudogene",
+  "7", "IG_V_gene",
+  "8", "IG_V_pseudogene",
+  "9", "macro_lncRNA",
+  "10", "scRNA",
+  "11", "TR_C_gene",
+  "12", "TR_D_gene",
+  "13", "TR_J_gene",
+  "14", "TR_J_pseudogene",
+  "15", "TR_V_gene",
+  "16", "TR_V_pseudogene",
+  "17", "vaultRNA",
+  "18", "Mt_rRNA",
+  "19", "Mt_tRNA"
+);
+
+naMatrix <- matrix(naCategory, ncol = 2, byrow = TRUE) %>%
+  as.data.frame();
+colnames(naMatrix) <- c("number", "gene_biotype");
+#knitr::kable(naMatrix, format = "markdown");
+```
+
+```{r}
+tpm <- function(counts, len) {
+  x <- counts/len
+  return(t(t(x)*1e6/colSums(x)))
+}
+
+tpm <- function(countTable, geneLength) {
+  feature <- countTable["feature"]
+  counts <- subset(countTable, select=-c("feature"))
+  print(counts)
+}
+
+tpm(countTableFiltered, geneBiotypeAnnotationFiltered$geneLength)
+```
