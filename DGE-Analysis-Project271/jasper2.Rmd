@@ -208,13 +208,13 @@ dataObjectDEfilteredNormalized <- tmmNormalizedExp(dataObjectDEfiltered);
 pairedCountsPlot(dataObjectDEfilteredNormalized, countVar = "log2CPM", showFit = FALSE, countScale = "norm", colorVar = "gene_biotype", showFacets = FALSE) + facet_grid(facet ~ gene_biotype)
 ```
 
-## Scatterplot II Upregulated
+## Scatterplot Upregulated
 ```{r}
 dataObjectUPNormalized <- tmmNormalizedExp(dataObjectUP);
 pairedCountsPlot(dataObjectUPNormalized, countVar = "log2CPM", showFit = FALSE, countScale = "norm", colorVar = "gene_biotype", showFacets = FALSE) + facet_grid(facet ~ gene_biotype)
 ```
 
-## Scatterplot III Downregulated
+## Scatterplot Downregulated
 ```{r}
 dataObjectDOWNNormalized <- tmmNormalizedExp(dataObjectDOWN);
 pairedCountsPlot(dataObjectDOWNNormalized, countVar = "log2CPM", showFit = FALSE, countScale = "norm", colorVar = "gene_biotype", showFacets = FALSE) + facet_grid(facet ~ gene_biotype)

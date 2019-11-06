@@ -12,12 +12,15 @@ output:
     pandoc_args: ["+RTS", "-K64m", "-RTS"]
 ---
   
-# Load libraries:
+# Load libraries
 ```{r setup, message=FALSE, warning=FALSE}
+source("diffexpr2/diffexpr4.R");
 library(tidyverse);
+library(data.table);
+library(RColorBrewer)
 ```
 
-# Load files:
+# Load files
 ## Count table
 ```{r}
 countTable <- read.table("../02_featurecounts/featureCounts_exon/mergedCountTables.txt.gz", sep = "\t", header = TRUE) %>%
@@ -25,7 +28,7 @@ countTable <- read.table("../02_featurecounts/featureCounts_exon/mergedCountTabl
 ```
 
 ## Gene annotation
-```{r message=FALSE, echo=FALSE}
+```{r}
 geneBiotype <- read.table("../../src/01_gentrap/gene_biotype_gc.tsv.gz", header = TRUE, stringsAsFactors = TRUE, sep = "\t");
 geneBiotype <- geneBiotype %>%
   rename(feature = Gene.stable.ID, geneName = Gene.name, gc = Gene...GC.content, gene_biotype = Gene.type) %>%
@@ -77,15 +80,15 @@ geneBiotypeAnnotation <- geneBiotypeAnnotation %>%
 geneBiotypeAnnotation <- geneBiotypeAnnotation %>%
   rename(orig_gene_biotype = gene_biotype, gene_biotype = gbt);
 
-exonSubset <- geneBiotypeAnnotation %>%
+filterSubset <- geneBiotypeAnnotation %>%
   filter(is.na(geneBiotypeAnnotation$gene_biotype));
-exonSubset <- exonSubset$feature;
+filterSubset <- filterSubset$feature;
 
-countTableFiltered <- countTable[!(countTable$feature %in% exonSubset),];
+countTableFiltered <- countTable[!(countTable$feature %in% filterSubset),];
 geneBiotypeAnnotationFiltered <- geneBiotypeAnnotation[(geneBiotypeAnnotation$feature %in% countTableFiltered$feature),];
 ```
 
-## Samplesheet:
+## Samplesheet
 ```{r}
 sampleSheetFiltered <- data.frame(sample = colnames(countTableFiltered)[-1], stringsAsFactors = FALSE) %>%
   extract(sample, c("group", "fraction"), regex = "([^_]+)_([^_]+)", remove = FALSE) %>%
@@ -94,7 +97,28 @@ sampleSheetFiltered <- data.frame(sample = colnames(countTableFiltered)[-1], str
   mutate(fraction = factor(paste0("f", fraction))) %>% 
   mutate(sample = factor(sample, levels = sample));
 
-#knitr::kable(sampleSheetFiltered, format = "markdown");
+knitr::kable(sampleSheetFiltered, format = "markdown");
+```
+
+## Data object with filter (where genes in NA biotype category were removed)
+```{r}
+dataObjectFiltered <- sascExp(countTableFiltered, sampleSheetFiltered);
+dataObjectFiltered <- addTagsAnnotations(dataObjectFiltered, geneBiotypeAnnotationFiltered);
+dataObjectFiltered <- setSubjectGroupVars(dataObjectFiltered, "fraction", "group");
+```
+
+## Data object without filter (where genes in NA biotype category were not removed)
+```{r}
+sampleSheet <- data.frame(sample = colnames(countTable)[-1], stringsAsFactors = FALSE) %>%
+  extract(sample, c("group", "fraction"), regex = "([^_]+)_([^_]+)", remove = FALSE) %>%
+  arrange(fraction, group) %>% 
+  mutate(group = factor(group, levels = c("Ctrl", "SH81"))) %>% 
+  mutate(fraction = factor(paste0("f", fraction))) %>% 
+  mutate(sample = factor(sample, levels = sample));
+
+dataObjectWithoutFilter <- sascExp(countTable, sampleSheet);
+dataObjectWithoutFilter <- addTagsAnnotations(dataObjectWithoutFilter, geneBiotypeAnnotation);
+dataObjectWithoutFilter <- setSubjectGroupVars(dataObjectWithoutFilter, "fraction", "group");
 ```
 
 ## NA biotypes
@@ -124,20 +148,103 @@ naCategory <- c(
 naMatrix <- matrix(naCategory, ncol = 2, byrow = TRUE) %>%
   as.data.frame();
 colnames(naMatrix) <- c("number", "gene_biotype");
-#knitr::kable(naMatrix, format = "markdown");
+knitr::kable(naMatrix, format = "markdown");
+```
+
+# Boxplot and barplot with data object with filter (where genes in NA biotype category were removed)
+```{r}
+aggregatedBiotypeCountsPlot(dataObjectFiltered);
 ```
 
 ```{r}
-tpm <- function(counts, len) {
-  x <- counts/len
-  return(t(t(x)*1e6/colSums(x)))
-}
+biotypeHistogramFiltered <- expressedBiotypesData(dataObjectFiltered) %>% 
+  filter(frac >= 0.005) %>% # Biotypes in a specific sample(fraction) that have a fraction below 0.005 are not included in the barplot.
+  left_join(sampleSheetFiltered, by = "sample");
 
-tpm <- function(countTable, geneLength) {
-  feature <- countTable["feature"]
-  counts <- subset(countTable, select=-c("feature"))
-  print(counts)
-}
+ggplot(biotypeHistogramFiltered) +
+  aes(x = sample, y = gtSumCount, fill = gene_biotype) +
+  geom_col(position = "fill", color = "black") +
+  theme_bw() +
+  facet_grid(. ~ fraction, scales = "free_x") +
+  theme(axis.text.x = element_text( angle = -90, vjust = 0.5, hjust = 1))
+```
 
-tpm(countTableFiltered, geneBiotypeAnnotationFiltered$geneLength)
+# Boxplot and barplot with data object without filter (where genes in NA biotype category were not removed)
+```{r}
+aggregatedBiotypeCountsPlot(dataObjectWithoutFilter);
+```
+
+```{r}
+biotypeHistogramWithoutFilter <- expressedBiotypesData(dataObjectWithoutFilter) %>% 
+  filter(frac >= 0.005) %>% # Biotypes in a specific sample(fraction) that have a fraction below 0.005 are not included in the barplot.
+  left_join(sampleSheetFiltered, by = "sample");
+
+ggplot(biotypeHistogramWithoutFilter) +
+  aes(x = sample, y = gtSumCount, fill = gene_biotype) +
+  geom_col(position = "fill", color = "black") +
+  theme_bw() +
+  facet_grid(. ~ fraction, scales = "free_x") +
+  theme(axis.text.x = element_text( angle = -90, vjust = 0.5, hjust = 1))
+```
+
+# Paired counts plot
+## Isolate DE genes with CPM values
+```{r}
+dataObjectFiltered <- selectFeatures(dataObjectFiltered, minOccLog2CpmFeatures(dataObjectFiltered, minOccFrac = 1/4, minLog2Cpm = 1));
+dataObjectFiltered <- setModelFormula(dataObjectFiltered, ~ group + fraction, groupSH81);
+dataObjectFilteredWithDEanalysisResults <- edgeRAnalysis(dataObjectFiltered);
+
+adjustedPvalue <- dataObjectFilteredWithDEanalysisResults$deTab[dataObjectFilteredWithDEanalysisResults$deTab$adj.P.Val < 0.05,];
+adjustedPvalueFeatures <- adjustedPvalue$feature;
+differentialDirection <- adjustedPvalue[,c("feature", "DE")];
+
+countTableBeforeCPM <- countTable[,-1];
+rownames(countTableBeforeCPM) <- countTable[,1];
+countTableWithCPMcalculation <- cpm(countTableBeforeCPM, log=T);
+countTableWithCPMcalculation <- as.data.frame(countTableWithCPMcalculation);
+setDT(countTableWithCPMcalculation, keep.rownames = "feature");
+
+countTableWithCPMjustDEgenes <- countTableWithCPMcalculation[(countTableWithCPMcalculation$feature %in% adjustedPvalueFeatures),];
+geneAnnotationCPM <- geneBiotypeAnnotation[(geneBiotypeAnnotation$feature %in% adjustedPvalueFeatures),];
+geneAnnotationCPM <- geneAnnotationCPM[,c("feature", "gene_biotype")];
+CPMandAnnotation <- right_join(countTableWithCPMjustDEgenes, geneAnnotationCPM, by = "feature");
+CPMandAnnotationAndDifferentialDirection <- right_join(CPMandAnnotation, differentialDirection, by = "feature");
+write.csv(CPMandAnnotationAndDifferentialDirection, "CPMtable.csv")
+```
+
+## Scatterplot with CPM of DE genes without the NA group
+```{r}
+# transform to long format
+CPMandAnnotationAndDifferentialDirection_long <- melt(CPMandAnnotationAndDifferentialDirection)
+
+# separate groups
+CPMandAnnotationAndDifferentialDirection_long$group <- sub("_[0-9]", "", CPMandAnnotationAndDifferentialDirection_long$variable)
+CPMandAnnotationAndDifferentialDirection_long$fraction <- sub("^.*_", "f", CPMandAnnotationAndDifferentialDirection_long$variable)
+SH81 <- CPMandAnnotationAndDifferentialDirection_long[CPMandAnnotationAndDifferentialDirection_long$group == "SH81",
+                                                      c("feature", "gene_biotype", "DE", "variable", "value", "fraction")]
+Ctrl <- CPMandAnnotationAndDifferentialDirection_long[CPMandAnnotationAndDifferentialDirection_long$group == "Ctrl",
+                                                      c("feature", "variable", "value", "fraction")]
+
+# combine groups
+combined <- merge(SH81, Ctrl, by = c("feature", "fraction"), suffixes=c(".SH81",".Ctrl"))
+
+# plot
+g <- ggplot(data=combined) +
+  geom_point(aes(x=value.Ctrl, y=value.SH81, color=DE), size=1, alpha=0.4) +
+  geom_abline(slope=1, color="darkgray", linetype=3) +
+  scale_color_manual(values=brewer.pal(3, "RdBu"), limits=c(1, 0, -1), drop=T) +
+  facet_grid(fraction ~ gene_biotype) +
+  xlab("log2CPM(group == Ctrl)") +
+  ylab("log2CPM(group == SH81)") +
+  theme_bw()
+g
+```
+
+## DE genes summary
+```{r}
+dataObjectWithoutFilter <- selectFeatures(dataObjectWithoutFilter, minOccLog2CpmFeatures(dataObjectWithoutFilter, minOccFrac = 1/4, minLog2Cpm = 1));
+dataObjectWithoutFilter <- setModelFormula(dataObjectWithoutFilter, ~ group + fraction, groupSH81);
+dataObjectWithoutFilterWithDEanalysisResults <- edgeRAnalysis(dataObjectWithoutFilter);
+
+summary(dataObjectWithoutFilterWithDEanalysisResults);
 ```

@@ -1,0 +1,436 @@
+---
+title: "Differential analysis"
+author: "?"
+date: "`r format(Sys.time(), '%d %B %Y')`"
+output: 
+  html_document:
+    toc: true
+    keep_md: true
+    pandoc_args: [
+      "+RTS", "-K64m",
+      "-RTS"
+    ]
+  md_document:
+    variant: markdown_github
+    toc: true
+---
+
+```{r setup,message=FALSE,warning=FALSE}
+source( "diffexpr2/diffexpr4.R" );
+library( tidyverse );
+```
+
+# Loading files
+
+Raw count table:
+
+```{r}
+counts <- read.table( "counts.gz", sep = "\t", header = TRUE );
+```
+
+Gene annotations:
+
+```{r}
+ann <- read.table( "../01_gentrap/expression_measures/gene-output.txt", sep = "\t", header = TRUE );
+ann <- ann %>%
+  dplyr::rename( feature = gene ) %>%
+  mutate( GCtile = ordered( ntile( exonGc, 8 ) ) );
+```
+
+Sample sheet:
+
+```{r}
+ss <- read.csv( "../../src/sampleSheet.csv", sep = ";" );
+```
+
+# Setup analysis
+
+```{r}
+reportNames <- c( "analysis" ); # name of dirs to store results
+
+ddd <- sascExp( counts, ss );
+ddd <- addTagsAnnotations( ddd, gcAnn )
+ddd <- setSubjectGroupVars( ddd, "sample", "g" );
+```
+
+# Sample sheet control
+
+```{r results='asis'}
+getSampleSheet( ddd ) %>% showTable()
+```
+
+# Count table summary
+
+```{r}
+dim( getRawCounts( ddd ) )
+```
+
+```{r results='asis'}
+tagCountsSummary( ddd ) %>% showTable();
+```
+
+
+# Alignment process summary
+
+```{r results='asis'}
+alignmentSummaryData( ddd ) %>% spread( readGroup, readCount ) %>% showTable();
+```
+
+## Alignment absolute summary plot
+
+**Goal:** Visualize success/failure of read/fragment alignment. Only on_feature reads are assigned to genes and used in subsequent analysis.
+
+**Plot:**
+
+- each bar corresponds to a single sample
+- bar (bar parts) sizes denote absolute numbers of reads/fragments
+- bars are split in groups depending on alignment success/failure:
+    - on_feature: a read/fragment has been properly aligned to an annotated feature (gene exons)
+    - ambiguous: a read/fragment has been alignment to a location with multiple, indistinguishable features
+    - no_feature: a read/fragment has been alignment to a location with no features
+    - alignment_not_unique: multiple locations found for a read/fragment
+    - too_low_aQual: aligner found a match of a low quality
+    - not_aligned: aligner failed to find a matching position
+
+```{r}
+alignmentSummaryPlot( ddd );
+```
+
+## Alignment relative summary plot
+
+**Goal:** Visualize success/failure of read/fragment alignment. Only on_feature reads are assigned to genes and used in subsequent analysis.
+
+**Plot:**
+
+- each bar corresponds to a single sample
+- bar parts sizes denote fractions of all sample reads/fragments
+- bars are split in groups depending on alignment success/failure:
+    - on_feature: a read/fragment has been properly aligned to an annotated feature (gene exons)
+    - ambiguous: a read/fragment has been alignment to a location with multiple, indistinguishable features
+    - no_feature: a read/fragment has been alignment to a location with no features
+    - alignment_not_unique: multiple locations found for a read/fragment
+    - too_low_aQual: aligner found a match of a low quality
+    - not_aligned: aligner failed to find a matching position
+
+```{r}
+alignmentSummaryPlot( ddd, showFractions = TRUE );
+```
+
+# Expressed biotypes
+
+**Goal:** Calculation of fraction of reads aligned to various feature classes (biotypes)
+
+**Plot:**
+
+- a point represents a fraction of reads aligned to all features of a given class among all aligned reads within a single sample
+- each point corresponds to a single sample
+- rows represent different feature classes
+- numbers of features belonging to a feature class is given between the brackets
+- horizontal axis provides the total fraction expressed as CPM (counts per each milion of features aligned in the sample)
+- rows are ordered with decreasing median fraction of features
+
+```{r fig.height=5}
+aggregatedBiotypeCountsPlot( ddd );
+```
+
+# Filtering low count or unnecessary features
+
+```{r}
+#ddd <- selectFeatures( ddd, minMeanLog2CpmFeatures( ddd, minMeanLog2Cpm = 2 ) );
+ddd <- selectFeatures( ddd, minOccLog2CpmFeatures( ddd, minOccFrac = 1/4, minLog2Cpm = 1 ) );
+```
+```{r}
+dim( getRawCounts( ddd ) )
+```
+
+## Alignment absolute summary plot after removal of low count features
+
+**Goal:** Visualize success/failure of read/fragment alignment. Only on_feature reads are assigned to genes and used in subsequent analysis.
+
+**Plot:**
+
+- each bar corresponds to a single sample
+- bar (bar parts) sizes denote absolute numbers of reads/fragments
+- bars are split in groups depending on alignment success/failure:
+    - on_feature: a read/fragment has been properly aligned to an annotated feature (gene exons)
+    - on_removed_features: reads properly aligned to features/genes manually removed
+    - ambiguous: a read/fragment has been alignment to a location with multiple, indistinguishable features
+    - no_feature: a read/fragment has been alignment to a location with no features
+    - alignment_not_unique: multiple locations found for a read/fragment
+    - too_low_aQual: aligner found a match of a low quality
+    - not_aligned: aligner failed to find a matching position
+
+```{r}
+alignmentSummaryPlot( ddd );
+```
+
+# Distribution of reads/fragments among features/genes
+
+**Goal:** Find out how many reads/fragments belong to genes with largest counts.
+
+**Plot:**
+
+- each curve (color) denotes one sample
+- each point denotes a set of features/genes with the top, largest counts
+- horizontal axis defines how many genes with the largest counts are cumulated
+- vertical axis tells how large fraction of all properly aligned reads is comulated in the set of top genes
+
+```{r}
+complexityPlot( ddd, showLabels = TRUE ) + guides( color = FALSE );
+```
+
+# Features of reads with largest counts
+
+**Goal:** Identify genes with large numbers of reads.
+
+**Plot:**
+
+- each bar corresponds to a sample
+- bars might be split to show different genes/features
+- height of a bar denotes the fraction of all aligned reads which are assigned to a particular gene
+- only such genes are shown, which in at least one sample have more than a fraction of reads denoted by the dotted line
+
+```{r warnings=FALSE,messages=FALSE}
+frequentTagsPlot( ddd, minFraction = 0.01 )
+```
+
+# Distribution of raw counts (on_target features only)
+
+```{r}
+countsDensityPlot( ddd )
+```
+
+```{r}
+pairedCountsPlot( ddd )
+```
+
+# Distribution of normalized counts (on_target features only)
+
+```{r}
+ddn <- tmmNormalizedExp( ddd );
+```
+
+**Goal:** By-eye quality checks of read/featire count normalization for total number of reads.
+
+**Plot:**
+
+- each single line shows the distribution for a single sample
+- horizontal axis represents normalized feature/gene counts
+- log2CPM unit should be understood as shown on log2 scale number of reads/features aligned to a gene out of each 1 mln of aligned reads/features
+
+```{r}
+countsDensityPlot( ddn ) + guides( color = FALSE )
+```
+
+```{r}
+countsDensityPlot( ddn, color = NULL, linetype = NULL ) +
+  facet_wrap( ~ subject, labeller = label_both )
+```
+
+```{r}
+#countsDensityPlot( ddn, countVar = "log2RPKM" )
+```
+
+# Normalized count rank frequency per sample plots
+
+```{r}
+countsRankFrequencyPlot( ddn );
+```
+
+# Checking sample mixups
+
+## Normalized expression correlations heatmap
+
+**Heatmap:**
+
+- each row/column is a single sample (same order starting from left bottom corner)
+- order of samples is determined by clustering of normalized expression levels
+
+```{r}
+normalizedCountCorrelationHeatmap( ddn, cor.method = "spearman", annotateVars = NULL )
+```
+
+## Sample sex check (by expression of Y-genes)
+
+**Goal:** By-eye sample/subject quality checks:
+
+- agreement of: Y-expression predicted sample sex and annotated sample sex (column 'sex' in the sample sheet)
+- consistency of: Y-expression predicted sex for multiple samples of the same subject
+
+**Description:**
+
+- visualization of normalized expression levels of genes annotated on chromosome Y:
+    - observed Y-genes expression in females should be generally low (but some reads still might be aligned to Y due to similarities between X and Y)
+    - observed Y-genes expression in males should be moderate/large for at least several genes (still, there might be some genes not expressed)
+
+**Plot:**
+
+- each panel is a single subject (subject identifier and annotated sex is provided in the panel header)
+- all rows of a panel correspond to samples of the same subject
+- observed normalized gene expression is shown on the horizontal axis
+- each point denotes a single gene
+- different genes are distinguished by colors
+
+```{r}
+yGenes <- as.character( ( ann %>% filter( chromosome_name %in% c( "Y", "chrY" ) ) )$feature );
+sexMixupPlot( ddn, yGenes = yGenes ) + 
+  facet_wrap( ~ subject + sex, scales = "free_y", labeller = label_both )
+```
+
+```{r}
+yGenes <- as.character( ( geneAnn %>% filter( contig %in% c( "Y", "chrY" ) ) )$feature );
+sexMixupBoxPlot( ddn, yGenes = yGenes ) +
+  facet_wrap( ~ Donor, labeller = label_both, scales = "free_x" )
+```
+
+# Checking GC biases
+
+```{r}
+countsDensityPlot( ddn ) + 
+  facet_grid( GCtile ~ . ) +
+  guides( color = FALSE )
+```
+
+```{r}
+#countsPairBiasesPlot( ddn, groupVar = "???", statVar = "mean" ) +
+#  facet_wrap( ~ GCtile, labeller = label_both )
+```
+
+```{r}
+#countsPairBiasesPlot( ddn, groupVar = "???", statVar = "sd", lim = c( 0, 1 ) ) +
+#  facet_wrap( ~ GCtile, labeller = label_both )
+```
+
+# PCA
+
+```{r}
+round( pcaVariance( ddn ) * 100, 1 )
+```
+
+```{r}
+pcaDimsPlot( ddn, labelVar = NULL, colorVar = NULL, lineVar = NULL, dims = 1:2 )
+```
+
+```{r}
+#dda <- filterSamplesExp( dda, filterFun = function( mf ) mf[ !( rownames( mf ) %in% c( "CRC.115" ) ), ] );
+#dda <- addEnsemblGeneAnnotations( dda, tagAttr = "hgnc_symbol", host = "www.ensembl.org" );
+#dda <- addPredictedSex( dda );
+#dda <- setModelFormula( dda, ~ group + pair, c( "groupcase" ) );
+#ddd <- edgeRAnalysis( dda );
+```
+
+# Differential feature counts analysis
+
+```{r}
+ddd <- setModelFormula( ddd, ~ model, contrast1 = group1 - group2, ... ); # set model and contrasts
+dda <- edgeRAnalysis( ddd );
+#dda <- voomAnalysis( ddd );
+```
+
+## Tables with results
+
+- `deTab` file contains results of differential gene expression analysis in a form of a single table. Each row corresponds to a single gene `tag` within a specific `Contrast` (therefore, each gene `tag` repeats so many times as the number of contrasts in the study). Other columns:
+  - `adj.P.Val` provides significance (after multiple testing correction) of a gene
+  - `log2FC` is log2 of gene fold change between contrasted groups
+  - `log2AvgExpr` is log2-based normalized gene expression across all samples
+  - `DE` is calculated from `adj.P.Val < 0.05` and `sign( log2FC )` and has values: downregulated (`-1`), upregulated(`1`), or not deregulated (`0`)
+
+```{r}
+r <- writeReport( dda, names = reportNames )
+```
+
+Here are the result tables:
+
+```{r results='asis'}
+summary( r, format = "data.frame" ) %>% showTable( escape = FALSE )
+```
+
+## Distribution of raw p-Values
+
+See http://varianceexplained.org/statistics/interpreting-pvalue-histogram/ for more information.
+
+```{r}
+pValueHistogram( dda )
+```
+
+## Removing heteroscedascity from count data
+
+```{r}
+#plotSA( dda$fit$fit ); # voom only
+```
+
+## Total numbers of features with significant differential counts
+
+```{r}
+summary( dda );
+```
+
+## MA plots of features with significant differential counts
+
+```{r fig.width=10,fig.height=10}
+diffExpPlot( dda, maxLabels = 0 );
+diffExpPlot( dda, maxLabels = 0, avgCountVar = "avgLog2RPKM" );
+```
+
+## Normalized counts of most significant differential counts features
+
+```{r fig.width=10,fig.height=16}
+topTagsPlot( dda, maxRank = 12 );
+topTagsPlot( dda, maxRank = 12, countVar = "log2RPKM" );
+```
+
+## Relations of features with differential counts in different contrasts
+
+**Goal:** Understand relations between genes/features with significantly differential counts in different contrasts.
+
+**Plot:**
+
+- each gene has its pattern of regulation across (multiple) contrasts:
+    - it can be significantly upregulated (shown in red)
+    - it can be significantly downregulated (shown in blue)
+    - it can be found not to be significantly up/downregulated (shown in white)
+- multiple genes may share the same regulation pattern across contrasts
+- each complete bar corresponds to one contrast
+- genes with the same regulation pattern are grouped, counted and shown as aligned bart parts
+- numbers of genes per group are shown for each bar part
+- the fully white pattern with genes not up/downregulated for any contrast is not shown
+- the groups are sorted by group size
+
+```{r fig.width=10,fig.height=4}
+contrastsDECountPlot( dda ) + coord_flip()
+```
+
+### FCFC plots
+
+**Goal**: Compare gene fold changes between two contrasts.
+
+**Plot**:
+
+- each gene corresponds to a single point
+- the horizontal and the vertical axis correspond to fold changes
+- color of the point determines in which contrast the feature/gene was significantly differentially expressed
+- numbers at color scale provide counts of genes in each color (differential regulation) group
+
+```{r}
+d <- fcFCData( dda, contrast1, contrast2 )
+fcFCPlot( d, rn = TRUE )
+```
+
+### Dependence of log2FC on GC content
+
+```{r}
+deBiasesPlot( dda, "GC" )
+```
+
+### Dependence of log2FC on gene length (sum of exon lengths)
+
+```{r}
+deBiasesPlot( dda, "Length" ) + scale_x_log10()
+```
+
+# System info
+
+```{r}
+sessionInfo()
+Sys.info()
+```
