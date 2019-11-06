@@ -875,6 +875,8 @@ pairedCountsPlot.general <- function( x, ...,
   if( is.null( df ) ) {
     df <- pairedCountsData( x, groupLevels = groupLevels, countVar = countVar, ... );
   }
+  
+  
   groupVar <- getGroupVar( x );
   groups <- getGroups( x );
 
