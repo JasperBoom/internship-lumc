@@ -1,0 +1,10 @@
+#!/bin/bash
+#$ -S /bin/bash
+#$ -N SAMTOOLS_POSITIONSORTING
+#$ -l h_vmem=40G
+#$ -pe BWA 4
+#$ -V
+#$ -j Y
+
+samtools sort /exports/sasc/jboom/project-htseqtest-307/PipelineCutadaptFile_SecondRun_SARC002/HISAT2_OUTPUT.bam \
+    -o /exports/sasc/jboom/project-htseqtest-307/PipelineCutadaptFile_SecondRun_SARC002/SARC002_POSITIONSORTED.bam

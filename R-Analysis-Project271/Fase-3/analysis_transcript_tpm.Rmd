@@ -1,0 +1,667 @@
+---
+title: "analysis transcript tpm"
+author: "Szymon M. Kiełbasa & Jasper Boom"
+date: "`r format(Sys.time(), '%d %B %Y %T')`"
+output:
+  md_document:
+    toc: true
+  html_document:
+    toc: true
+---
+
+# Loading libraries:
+```{r setup, message = FALSE, warning = FALSE}
+library( tidyverse );
+library( edgeR );
+library( reshape2 );
+library( RColorBrewer );
+library( data.table );
+library( gtools );
+source( "../11_diffexpr/diffexpr20/R/diffexpr20.R" );
+source( "../11_diffexpr/diffexpr20/R/std_de_tools.R" );
+source( "../11_diffexpr/diffexpr20/R/gentrap_experiment.R" );
+source( "../11_diffexpr/diffexpr20/R/tpm_experiment.R" );
+```
+
+# Loading transcript annotations:
+```{r warning = FALSE}
+transcript_annotation <- read.table( "./transcript_annotation.tsv", header = TRUE, sep = "\t" );
+transcript_annotation <- transcript_annotation %>%
+  rename( gene_id = Gene.stable.ID, feature = Transcript.stable.ID, gene_name = Gene.name, transcript_name = Transcript.name, gene_biotype = Gene.type, transcript_biotype = Transcript.type, transcript_length = Transcript.length..including.UTRs.and.CDS. );
+
+biotype_categories <- c(
+  "protein_coding", "protein_coding",
+  "protein_coding", "TEC",
+  "CDS_without_translation", "processed_transcript",
+  "CDS_without_translation", "retained_intron",
+  "CDS_without_translation", "nonsense_mediated_decay",
+  "CDS_without_translation", "non_stop_decay",
+  "long_noncoding",	"lincRNA",
+  "long_noncoding", "lincrna",
+  "long_noncoding", "bidirectional_promoter_lncRNA",
+  "long_noncoding", "antisense",
+  "long_noncoding", "sense_intronic",
+  "long_noncoding", "sense_overlapping",
+  "small_noncoding", "scaRNA",
+  "small_noncoding", "snRNA",
+  "small_noncoding", "snoRNA",
+  "small_noncoding", "miRNA",
+  "pseudogene", "processed_pseudogene",
+  "pseudogene", "unprocessed_pseudogene",
+  "pseudogene", "transcribed_processed_pseudogene",
+  "pseudogene", "transcribed_unprocessed_pseudogene",
+  "pseudogene", "IG_V_pseudogene",
+  "pseudogene", "pseudogene",
+  "pseudogene", "transcribed_unitary_pseudogene",
+  "pseudogene", "unitary_pseudogene",
+  "pseudogene", "polymorphic_pseudogene",
+  "pseudogene", "rRNA_pseudogene",
+  "misc", "misc_RNA",
+  "rRNA", "rRNA"
+);
+
+category_matrix <- matrix( biotype_categories, ncol = 2, byrow = T ) %>% as.data.frame();
+colnames( category_matrix ) <- c( "biotype_category", "transcript_biotype" );
+category_matrix$transcript_biotype <- factor( category_matrix$transcript_biotype, levels = levels( transcript_annotation$transcript_biotype ) );
+
+transcript_annotation <- transcript_annotation %>% left_join( category_matrix, by = "transcript_biotype" );
+transcript_annotation <- transcript_annotation %>% rename( orig_transcript_biotype = transcript_biotype, transcript_biotype = biotype_category );
+```
+
+# Loading data (rows(transcripts) with NA in any column(transcript_biotype) are removed):
+```{r warning = FALSE}
+transcript_tpm <- read.table( "../03_stringtie/expression_measures/stringtie/transcript_level_tpm.tsv.gz", header = TRUE, sep = "\t" );
+transcript_tpm <- transcript_tpm %>%
+  rename( feature = Transcript );
+
+transcript_tpm_annotation <- right_join( transcript_annotation, transcript_tpm, by="feature" );
+transcript_tpm_annotation <- na.omit( transcript_tpm_annotation );
+```
+
+## A list of biotypes that were removed.
+```{r warning = FALSE}
+removed_biotypes <- c(
+  "3prime_overlapping_ncRNA",
+  "IG_C_gene",
+  "IG_C_pseudogene",
+  "IG_D_gene",
+  "IG_J_gene",
+  "IG_J_pseudogene",
+  "IG_pseudogene",
+  "IG_V_gene",
+  "macro_lncRNA",
+  "Mt_rRNA",
+  "Mt_tRNA",
+  "non_coding",
+  "ribozyme",
+  "scRNA",
+  "sRNA",
+  "translated_processed_pseudogene",
+  "TR_C_gene",
+  "TR_D_gene",
+  "TR_J_gene",
+  "TR_J_pseudogene",
+  "TR_V_gene",
+  "TR_V_pseudogene",
+  "vaultRNA"
+)
+```
+
+# Analysis of TPM with respect to transcript lengths and biotypes:
+## Annotation-based distribution of transcript length over biotypes.
+### Transcripts with a transcript_biotype NA are not included.
+```{r warning = FALSE}
+distribution_plot <- transcript_tpm_annotation[,c( "feature", "transcript_length", "transcript_biotype" )];
+ggplot( distribution_plot ) +
+  aes( x = transcript_length, fill = transcript_biotype ) +
+  geom_histogram( color = "black", bins = 20 ) +
+  scale_x_log10() +
+  theme_bw();
+```
+
+```{r warning = FALSE}
+ggplot( distribution_plot ) +
+  aes( x = transcript_length, fill = transcript_biotype ) +
+  geom_histogram( color = "black", bins = 20 ) +
+  scale_x_log10() +
+  theme_bw() +
+  facet_grid( transcript_biotype ~ ., scales = "free_y" );
+```
+
+# Distribution of expressed transcripts over biotypes in different fractions:
+## Transcripts with a transcript_biotype NA are not included.
+```{r warning = FALSE}
+transcript_tpm_count_table <- transcript_tpm_annotation[,c( "feature", "Ctrl_1", "Ctrl_2", "Ctrl_3", "Ctrl_4", "Ctrl_5", "SH81_1", "SH81_2", "SH81_3", "SH81_4", "SH81_5" )];
+
+transcript_annotation_slim <- transcript_tpm_annotation[,c( "feature", "gene_id", "transcript_length", "gene_name", "orig_transcript_biotype", "transcript_biotype" )];
+
+sample_names <- setdiff( colnames( transcript_tpm_count_table ), "feature" );
+
+sample_sheet <- data.frame( sample = sample_names, stringsAsFactors = FALSE ) %>%
+  extract( sample, c( "group", "fraction" ), regex = "([^_]+)_([^_]+)", remove = FALSE ) %>%
+  arrange( fraction, group ) %>%
+  mutate( group = factor( group, levels = c( "Ctrl", "SH81" ) ) ) %>%
+  mutate( fraction = factor( paste0( "f", fraction ) ) ) %>%
+  mutate( sample = factor( sample, levels = sample ) );
+
+tpm_experiment_object <- tpmExperiment(
+  tpmMatrix = transcript_tpm_count_table[ !duplicated( transcript_tpm_count_table$feature ), ],
+  samplesData = sample_sheet,
+  featuresData = transcript_annotation_slim,
+  metaData = list(
+    organism = "human",
+    cellType = "muscle",
+    extraInfo = "SH81 mutant vs. control in ribosomal fractions."
+  )
+);
+
+prepareBiotypeCountsBarPlot <- function(
+  x, countUnit = NULL,
+  showFractions = TRUE,
+  sampleVar = "sample",
+  biotypesMaxNum = 8,
+  biotypeVar = "biotype"
+) {
+  total_tpm_per_biotype_per_sample <- getCountsData( x, unit = countUnit ) %>% 
+    left_join( getFeaturesData( x ), by = "feature" ) %>%
+    filter( !is.na( !!rlang::sym( biotypeVar ) ) ) %>% 
+    group_by( sample, !!rlang::sym( biotypeVar ) ) %>% 
+    summarise( count = sum( count ) ) %>% 
+    ungroup()
+  
+  total_tpm_per_biotype_for_all_samples <- total_tpm_per_biotype_per_sample %>% 
+    group_by( !!rlang::sym( biotypeVar ) ) %>% 
+    summarise( count = sum( count ) ) %>% 
+    ungroup() %>% 
+    arrange( desc( count ) ) %>% 
+    head( biotypesMaxNum )
+  
+  total_tpm_per_biotype_per_sample[[ biotypeVar ]] <- factor( 
+    total_tpm_per_biotype_per_sample[[ biotypeVar ]], 
+    levels = rev( as.character( total_tpm_per_biotype_for_all_samples[[ biotypeVar ]] ) ), 
+    ordered = TRUE
+  )
+  
+  total_tpm_per_biotype_per_sample <- total_tpm_per_biotype_per_sample %>% 
+    filter( !is.na( !!rlang::sym( biotypeVar ) ) )
+  
+  total_tpm_per_biotype_per_sample <- total_tpm_per_biotype_per_sample %>% 
+    left_join( getSamplesData( x = x, groups = "ann" ), by = "sample" )
+
+  return( total_tpm_per_biotype_per_sample )
+};
+
+biotype_bar_plot_table <- prepareBiotypeCountsBarPlot( tpm_experiment_object, countUnit = "TPM", biotypeVar = "transcript_biotype" );
+transcript_biotype_order <- c( "protein_coding", "CDS_without_translation", "long_noncoding", "small_noncoding", "misc", "pseudogene", "rRNA" );
+biotype_bar_plot_table <- biotype_bar_plot_table %>%
+  mutate( transcript_biotype = factor( transcript_biotype, levels = transcript_biotype_order )) %>%
+  arrange( transcript_biotype );
+
+ggplot( biotype_bar_plot_table ) + 
+    aes_string( x = "sample" ) +
+    aes( y = count ) +
+    aes_string( fill = "transcript_biotype" ) +
+    geom_col( position = "fill", color = "black", size = .1 ) +
+    scale_y_continuous( labels = scales::percent, name = "count fraction" ) +
+    scale_x_discrete( limits = c( "Ctrl_1", "SH81_1", "Ctrl_2", "SH81_2", "Ctrl_3", "SH81_3", "Ctrl_4", "SH81_4", "Ctrl_5", "SH81_5" ) ) +
+    scale_fill_brewer( palette = "Set1" ) +
+    theme_bw() +
+    theme( axis.text.x = element_text( angle = 90, vjust = 0.5, hjust = 1 ) );
+
+biotypeCountsBarPlot( tpm_experiment_object, countUnit = "TPM", biotypeVar = "transcript_biotype" ) +
+    facet_grid( . ~ fraction, scales = "free_x" );
+```
+
+# Distribution of expressed transcripts over transcript length cuts in different fractions:
+## Transcripts with a transcript_biotype NA are not included.
+```{r warning = FALSE}
+transcript_biotype_length_distribution <- getFeaturesData( tpm_experiment_object ) %>%
+  distinct( feature, transcript_biotype, transcript_length ) %>%
+  mutate( transcript_length_tile = factor( ntile( transcript_length, 8 ) ) ) %>%
+  mutate( transcript_length_cut = factor( cut( transcript_length, c( 0, 100, 300, 1000, 3000, 10000, 150000 ) ) ) );
+
+barplot_transcript_length <- getCountsData( tpm_experiment_object, unit = "TPM" ) %>%
+  left_join( transcript_biotype_length_distribution, by = "feature" ) %>%
+  group_by( sample, transcript_length_cut ) %>%
+  summarize( count = sum( count ) ) %>%
+  left_join( getSamplesData( tpm_experiment_object ), by = "sample" );
+barplot_transcript_length <- barplot_transcript_length[complete.cases( barplot_transcript_length ),];
+
+ggplot( barplot_transcript_length ) +
+  aes( x = sample, y = count, fill = transcript_length_cut ) +
+  geom_col( position = "fill", color = "black" ) +
+  theme_bw() +
+  facet_grid( . ~ fraction, scales = "free_x" ) +
+  ylab( "TPM fraction" ) +
+  theme( axis.text.x = element_text( angle = -90, vjust = 0.5, hjust = 1 ) ) +
+  scale_color_brewer( palette = "Dark2" );
+```
+
+# Differential gene expression analyses using edgeR:
+## Here we detect genes which between mutant and control:
+### Are consistently upregulated across *ALL* fractions, or are consistently downregulated across *ALL* fractions.
+#### This analysis is not designed to detect genes consistently different across all fractions.
+#### All biotypes are included in this analysis, unlike the plots above.
+```{r echo = FALSE, warning = FALSE}
+gene_biotypes <- read.table( "../../src/01_gentrap/gene_biotype_gc.tsv.gz", header = TRUE, stringsAsFactors = TRUE, sep = "\t" );
+gene_biotypes <- gene_biotypes %>%
+  rename( feature = Gene.stable.ID, geneName = Gene.name, gc = Gene...GC.content, gene_biotype = Gene.type ) %>%
+  mutate( GCtile = ordered( ntile( gc, 8 ) ) );
+
+gene_annotations <- read.table( "../../src/01_gentrap/gene_annotation.tsv.gz", header = TRUE, stringsAsFactors = TRUE, sep = "\t" );
+gene_annotations <- gene_annotations %>%
+  rename( feature = gene, geneLength = length );
+
+gene_biotypes_annotations <- left_join( gene_biotypes, gene_annotations, by = "feature" );
+
+gene_category_matrix <- matrix( biotype_categories, ncol = 2, byrow = T ) %>% as.data.frame();
+colnames( gene_category_matrix ) <- c( "gbt", "gene_biotype" );
+gene_category_matrix$gene_biotype <- factor( gene_category_matrix$gene_biotype, levels = levels( gene_biotypes_annotations$gene_biotype ) );
+
+gene_biotypes_annotations <- gene_biotypes_annotations %>% left_join( gene_category_matrix, by = "gene_biotype" );
+gene_biotypes_annotations <- gene_biotypes_annotations %>% rename( orig_gene_biotype = gene_biotype, gene_biotype = gbt );
+
+gene_sample_names <- setdiff( colnames( transcript_tpm_count_table ), "feature" );
+
+gene_sample_sheet <- data.frame( sample = gene_sample_names, stringsAsFactors = FALSE ) %>%
+  extract( sample, c( "group", "fraction" ), regex = "([^_]+)_([^_]+)", remove = FALSE ) %>%
+  arrange( fraction, group ) %>%
+  mutate( group = factor( group, levels = c( "Ctrl", "SH81" ) ) ) %>%
+  mutate( fraction = factor( paste0( "f", fraction ) ) ) %>%
+  mutate( sample = factor( sample, levels = sample ) );
+
+count_table_no_multi_map <- read.table( "../01_gentrap/expression_measures/fragmentspergene/fragmentspergene.fragments_per_gene.tsv.gz", sep = "\t", header = TRUE );
+
+no_multi_map_experiment_object <- gentrapExperiment( 
+  countsMatrix = count_table_no_multi_map,
+  samplesData = gene_sample_sheet,
+  featuresData = gene_biotypes_annotations,
+  metaData = list(
+    organism = "human",
+    cellType = "muscle",
+    extraInfo = "SH81 mutant vs. control in ribosomal fractions."
+  )
+);
+
+design_cel_features <- model.matrix( ~ 0 + sample, data = getSamplesData( no_multi_map_experiment_object ) );
+
+differential_gene_expression_list <- convertToDGEList( no_multi_map_experiment_object );
+cel_features <- edgeR::filterByExpr( differential_gene_expression_list, design_cel_features );
+differential_gene_expression_list <- differential_gene_expression_list[ cel_features, , keep.lib.sizes = TRUE ];
+
+differential_gene_expression_list <- edgeR::calcNormFactors( differential_gene_expression_list, method = "TMM" );
+
+design <- model.matrix( ~ 0 + group + fraction, data = gene_sample_sheet );
+control <- makeContrasts( effect = groupSH81 - groupCtrl, levels = colnames( design ) );
+
+edgeR_dge <- differential_gene_expression_list[ , as.character( gene_sample_sheet$sample ) ];
+edgeR_dge <- estimateDisp( edgeR_dge, design = design, robust = FALSE );
+edgeR_fit <- glmFit( edgeR_dge, design );
+edgeR_lrt <- glmLRT( edgeR_fit, contrast = control[ , "effect" ] );
+top_tab <- asDETable( topTags( edgeR_lrt, n = Inf ), contrast = "effect" );
+```
+
+# Numbers of significantly differentially expressed genes:
+## All biotypes are included in this analysis.
+```{r warning = FALSE}
+differentially_expressed_features <- top_tab$feature[top_tab$adjPValue < 0.05];
+differentially_expressed_features_log2FC <- top_tab[,c( "feature", "log2FC" )];
+differentially_expressed_features_log2FC[,2] <- sign( differentially_expressed_features_log2FC$log2FC );
+differentially_expressed_features_DE <- differentially_expressed_features_log2FC[( differentially_expressed_features_log2FC$feature %in% differentially_expressed_features ),];
+colnames( differentially_expressed_features_DE )[2] <- "DE";
+sum( top_tab$adjPValue < 0.05 );
+```
+
+# Most significant DE genes:
+## All biotypes are included in this analysis.
+```{r warning = FALSE}
+fcExprPlot( top_tab );
+```
+
+# Numbers of up and down regulated genes:
+## All biotypes are included in this analysis.
+```{r warning = FALSE}
+table( differentially_expressed_features_DE$DE );
+```
+
+```{r warning=FALSE}
+transcript_complete_list <- transcript_tpm_annotation[,c( "gene_id", "gene_name", "feature", "transcript_biotype", "Ctrl_1", "Ctrl_2", "Ctrl_3", "Ctrl_4", "Ctrl_5", "SH81_1", "SH81_2", "SH81_3", "SH81_4", "SH81_5" )];
+all_pvalue <- top_tab[,c( "feature", "adjPValue" )] %>%
+  rename( gene_id = feature, adj_p_value = adjPValue );
+transcript_complete_list <- left_join( transcript_complete_list, all_pvalue, by = "gene_id" );
+write.csv( transcript_complete_list, file = "transcript_tpm_count_table.csv" );
+```
+
+# Scatterplot with TPM of DE genes:
+## Transcripts with a transcript_biotype NA are not included.
+```{r warning=FALSE}
+transcript_differentially_expressed <- transcript_tpm_annotation[( transcript_tpm_annotation$gene_id %in% differentially_expressed_features ),];
+
+transcript_differentially_expressed_pvalue <- top_tab[( top_tab$feature %in% differentially_expressed_features ),]
+transcript_differentially_expressed_pvalue <- transcript_differentially_expressed_pvalue[,c( "feature", "adjPValue" )] %>%
+  rename( gene_id = feature, adj_p_value = adjPValue );
+
+gene_differentially_expressed <- differentially_expressed_features_DE %>%
+  rename( gene_id = feature );
+
+differentially_expressed_genes_table_for_vered <- transcript_differentially_expressed[,c( "gene_id", "gene_name", "feature", "transcript_biotype", "Ctrl_1", "Ctrl_2", "Ctrl_3", "Ctrl_4", "Ctrl_5", "SH81_1", "SH81_2", "SH81_3", "SH81_4", "SH81_5" )];
+differentially_expressed_genes_table_for_vered <- right_join( differentially_expressed_genes_table_for_vered, transcript_differentially_expressed_pvalue, by = "gene_id" );
+differentially_expressed_genes_table_for_vered <- right_join( differentially_expressed_genes_table_for_vered, gene_differentially_expressed, by = "gene_id" );
+
+write.csv( differentially_expressed_genes_table_for_vered, file = "differentially_expressed_genes_table_for_vered.csv" );
+
+transcript_tpm_scatterplot <- differentially_expressed_genes_table_for_vered[,c( "feature", "transcript_biotype", "DE", "Ctrl_1", "Ctrl_2", "Ctrl_3", "Ctrl_4", "Ctrl_5", "SH81_1", "SH81_2", "SH81_3", "SH81_4", "SH81_5" )];
+
+# Transform to long format
+transcript_tpm_scatterplot_long <- melt(transcript_tpm_scatterplot, id.vars=c( "feature", "transcript_biotype", "DE" ) );
+
+# Separate groups
+transcript_tpm_scatterplot_long$group <- sub( "_[0-9]", "", transcript_tpm_scatterplot_long$variable );
+transcript_tpm_scatterplot_long$fraction <- sub( "^.*_", "f", transcript_tpm_scatterplot_long$variable );
+
+SH81 <- transcript_tpm_scatterplot_long[transcript_tpm_scatterplot_long$group == "SH81", c( "feature", "transcript_biotype", "DE", "variable", "value", "fraction" )];
+Ctrl <- transcript_tpm_scatterplot_long[transcript_tpm_scatterplot_long$group == "Ctrl", c( "feature", "variable", "value", "fraction" )];
+
+# Combine groups
+combined_Ctrl_SH81 <- merge( SH81, Ctrl, by = c("feature", "fraction" ), suffixes=c( ".SH81", ".Ctrl" ));
+
+# Plot
+transcript_tpm_scatterplot_de_genes <- ggplot( data=combined_Ctrl_SH81 ) +
+  geom_point( aes( x=value.Ctrl, y=value.SH81, color=as.factor(DE) ), size=1, alpha=0.4 ) +
+  geom_abline( slope=1, color="darkgray", linetype=3 ) +
+  scale_color_manual( values=brewer.pal( 3, "RdBu" ), limits=c( 1, 0, -1 ), drop=T ) +
+  facet_grid( fraction ~ transcript_biotype ) +
+  xlab( "TPM(group == Ctrl)" ) +
+  ylab( "TPM(group == SH81)" ) +
+  theme_bw();
+transcript_tpm_scatterplot_de_genes +
+  xlim(-1, 100) +
+  ylim(-1, 100);
+```
+
+## All transcripts that have a TPM of 0 in 9 or 10 fractions are removed.
+```{r warning = FALSE}
+remove_rows_with_zeroes <- function( dataframe, threshold, columns ){
+  count = 0
+  row <- as.numeric( dataframe[c( "Ctrl_1", "Ctrl_2", "Ctrl_3", "Ctrl_4", "Ctrl_5", "SH81_1", "SH81_2", "SH81_3", "SH81_4", "SH81_5" )])
+  for( number in row ){
+    if( number <= threshold ){
+      count = count + 1
+    }
+  }
+  output <- list( "feature" = as.character( dataframe[c( "feature" )] ), "boolean" = count > columns )
+  return( output )
+};
+
+check_rows_for_scatterplot <- apply( transcript_tpm_scatterplot, 1, remove_rows_with_zeroes, threshold = 0, columns = 8 );
+transcript_tpm_rows_checked <- matrix( unlist( check_rows_for_scatterplot ), byrow=TRUE, ncol=length( check_rows_for_scatterplot[[1]]) );
+transcript_tpm_rows_checked <- as.data.frame( transcript_tpm_rows_checked ) %>%
+  rename( feature = V1, check = V2 );
+transcript_tpm_scatterplot_no_zeroes <- right_join( transcript_tpm_scatterplot, transcript_tpm_rows_checked, by = "feature" );
+transcript_tpm_scatterplot_no_zeroes <- transcript_tpm_scatterplot_no_zeroes[!( transcript_tpm_scatterplot_no_zeroes$check == TRUE ),];
+transcript_tpm_scatterplot_no_zeroes <- transcript_tpm_scatterplot_no_zeroes[,c( "feature", "transcript_biotype", "DE", "Ctrl_1", "Ctrl_2", "Ctrl_3", "Ctrl_4", "Ctrl_5", "SH81_1", "SH81_2", "SH81_3", "SH81_4", "SH81_5" )];
+
+# Transform to long format
+transcript_tpm_scatterplot_no_zeroes_long <- melt(transcript_tpm_scatterplot_no_zeroes, id.vars=c( "feature", "transcript_biotype", "DE" ) );
+
+# Separate groups
+transcript_tpm_scatterplot_no_zeroes_long$group <- sub( "_[0-9]", "", transcript_tpm_scatterplot_no_zeroes_long$variable );
+transcript_tpm_scatterplot_no_zeroes_long$fraction <- sub( "^.*_", "f", transcript_tpm_scatterplot_no_zeroes_long$variable );
+
+SH81 <- transcript_tpm_scatterplot_no_zeroes_long[transcript_tpm_scatterplot_no_zeroes_long$group == "SH81", c( "feature", "transcript_biotype", "DE", "variable", "value", "fraction" )];
+Ctrl <- transcript_tpm_scatterplot_no_zeroes_long[transcript_tpm_scatterplot_no_zeroes_long$group == "Ctrl", c( "feature", "variable", "value", "fraction" )];
+
+# Combine groups
+combined_Ctrl_SH81 <- merge( SH81, Ctrl, by = c("feature", "fraction" ), suffixes=c( ".SH81", ".Ctrl" ));
+
+# Plot
+transcript_tpm_scatterplot_de_genes_no_zeroes <- ggplot( data=combined_Ctrl_SH81 ) +
+  geom_point( aes( x=value.Ctrl, y=value.SH81, color=as.factor(DE) ), size=1, alpha=0.4 ) +
+  geom_abline( slope=1, color="darkgray", linetype=3 ) +
+  scale_color_manual( values=brewer.pal( 3, "RdBu" ), limits=c( 1, 0, -1 ), drop=T ) +
+  facet_grid( fraction ~ transcript_biotype ) +
+  xlab( "TPM(group == Ctrl)" ) +
+  ylab( "TPM(group == SH81)" ) +
+  theme_bw();
+transcript_tpm_scatterplot_de_genes_no_zeroes +
+  xlim(-1, 100) +
+  ylim(-1, 100);
+
+differentially_expressed_genes_table_for_vered_no_zeroes <- differentially_expressed_genes_table_for_vered[( differentially_expressed_genes_table_for_vered$feature %in% transcript_tpm_scatterplot_no_zeroes$feature ),];
+write.csv( differentially_expressed_genes_table_for_vered_no_zeroes, file = "differentially_expressed_genes_table_for_vered_no_zeroes.csv" );
+```
+
+# Fold Change approach
+## 1: remove all transcripts which have a 0 in 10 or 9 of the samples.
+## 2: remove all transcripts which have a average(fraction 3, 4 and 5) TPM below 1.
+```{r warning = FALSE}
+fc_check_rows_with_zeroes <- apply( transcript_tpm_count_table, 1, remove_rows_with_zeroes, threshold = 0, columns = 8 );
+fc_zeroes_checked <- matrix( unlist( fc_check_rows_with_zeroes ), byrow=TRUE, ncol=length( fc_check_rows_with_zeroes[[1]]) );
+fc_zeroes_checked <- as.data.frame( fc_zeroes_checked ) %>%
+  rename( feature = V1, check = V2 );
+fc_zeroes_removed <- right_join( transcript_tpm_count_table, fc_zeroes_checked, by = "feature" );
+fc_zeroes_removed <- fc_zeroes_removed[!( fc_zeroes_removed$check == TRUE ),];
+fc_zeroes_removed <- fc_zeroes_removed[,c( "feature", "Ctrl_1", "Ctrl_2", "Ctrl_3", "Ctrl_4", "Ctrl_5", "SH81_1", "SH81_2", "SH81_3", "SH81_4", "SH81_5" )];
+
+transcript_tpm_after_zero_filtering <- left_join( fc_zeroes_removed, transcript_annotation, by = "feature" );
+transcript_tpm_after_zero_filtering <- transcript_tpm_after_zero_filtering[,c( "feature", "transcript_biotype", "Ctrl_1", "Ctrl_2", "Ctrl_3", "Ctrl_4", "Ctrl_5", "SH81_1", "SH81_2", "SH81_3", "SH81_4", "SH81_5" )];
+write.csv( transcript_tpm_after_zero_filtering, file = "transcript_tpm_after_zero_filtering.csv" );
+
+remove_low_average_rows <- function( dataframe, threshold ){
+  list = c()
+  feature = c()
+  count = 1
+  transcript_average_3_4_5 <- rowMeans( dataframe[,c( "Ctrl_3", "Ctrl_4", "Ctrl_5", "SH81_3", "SH81_4", "SH81_5" )] )
+  for( number in transcript_average_3_4_5 ){
+    if( number < threshold ){
+      list[count] <- TRUE
+      feature[count] <- dataframe[count, 1]
+    }
+    else {
+      list[count] <- FALSE
+      feature[count] <- dataframe[count, 1]
+    }
+    count = count + 1
+  }
+  output <- data.frame( feature = feature, check = list )
+  return( output )
+};
+
+fc_check_average_tpm <- as.data.frame( remove_low_average_rows( fc_zeroes_removed, 1 ) )
+
+fc_remove_low_averages <- left_join( fc_zeroes_removed, fc_check_average_tpm, by = "feature" )
+fc_remove_low_averages <- fc_remove_low_averages[!( fc_remove_low_averages$check == TRUE ),];
+fc_remove_low_averages <- fc_remove_low_averages[,c( "feature", "Ctrl_1", "Ctrl_2", "Ctrl_3", "Ctrl_4", "Ctrl_5", "SH81_1", "SH81_2", "SH81_3", "SH81_4", "SH81_5" )];
+```
+
+## 3: +1 all tpms in the count table and calculate the log2().
+## 4: subtract the Ctrl from the SH81 to get Fold Change.
+## 5: Fraction * 1 - fraction 2 * 1.1 - fraction 3 * 1.8 - fraction 4 * 1.9 - fraction 5 * 2 to calculate weighted Fold Change.
+```{r warning = FALSE}
+fc_transcript_id_as_row_name <- fc_remove_low_averages[,-1];
+rownames( fc_transcript_id_as_row_name ) <- fc_remove_low_averages[,1];
+
+fc_all_tpms_plus_one <- log2( fc_transcript_id_as_row_name + 1 );
+
+calculate_fold_change <- function( dataframe ){
+  number_of_rows <- nrow( dataframe )
+  for( column in 1:5 ){
+    second_column <- column + 5
+    fold_change <- c()
+    for( row in 1:number_of_rows ){
+      fold_change[row] <- dataframe[[second_column]][row] - dataframe[[column]][row]
+    }
+    new_column <- paste(c( "Ctrl_SH81_", column ), collapse = "" )
+    dataframe[new_column] <- fold_change
+  }
+  return( dataframe[,c( "Ctrl_SH81_1", "Ctrl_SH81_2", "Ctrl_SH81_3", "Ctrl_SH81_4", "Ctrl_SH81_5" )] )
+};
+
+fc_from_tpms <- calculate_fold_change( fc_all_tpms_plus_one );
+
+weighted_fc_from_tpms <- t( t( fc_from_tpms ) * c(1, 1.1, 1.8, 1.9, 2 ) )
+```
+
+## 6: calculate the mean Fold Change (rowMeans()).
+```{r warning = FALSE}
+avg_weighted_fc_from_tpms <- as.data.frame( rowMeans( weighted_fc_from_tpms ) );
+avg_weighted_fc_from_tpms <- setDT( avg_weighted_fc_from_tpms, keep.rownames = TRUE );
+names( avg_weighted_fc_from_tpms )[1] <- "feature";
+names( avg_weighted_fc_from_tpms )[2] <- "avg_weighted_fold_change";
+avg_weighted_fc_from_tpms_plus_annotation <- left_join( avg_weighted_fc_from_tpms, transcript_annotation, by = "feature" );
+avg_weighted_fc_from_tpms_plus_annotation <- avg_weighted_fc_from_tpms_plus_annotation[,c( "feature", "gene_id", "gene_name", "transcript_biotype", "avg_weighted_fold_change" )];
+
+add_columns <- function( dataframe ){
+  number_of_rows <- nrow( dataframe )
+  for( column in 1:5 ){
+    second_column <- column + 5
+    addition <- c()
+    for( row in 1:number_of_rows ){
+      addition[row] <- dataframe[[second_column]][row] + dataframe[[column]][row]
+    }
+    new_column <- paste(c( "Ctrl_plus_SH81_", column ), collapse = "" )
+    dataframe[new_column] <- addition
+  }
+  return( dataframe[,c( "Ctrl_plus_SH81_1", "Ctrl_plus_SH81_2", "Ctrl_plus_SH81_3", "Ctrl_plus_SH81_4", "Ctrl_plus_SH81_5" )] )
+};
+
+avg_weighted_fc_from_tpms_plus_annotation_plus_original_tpms <- left_join( avg_weighted_fc_from_tpms_plus_annotation, transcript_tpm_count_table, by = "feature" );
+
+write.csv( avg_weighted_fc_from_tpms_plus_annotation_plus_original_tpms, file = "avg_weighted_fc_from_tpms_plus_annotation_plus_original_tpms.csv" );
+```
+
+## 7: Select transcripts with a average weighted Fold Change <= -0.98568(0.5) or >= 0.99645(2).
+```{r warning = FALSE}
+selected_transcripts_based_on_avg_weighted_fc <- subset( avg_weighted_fc_from_tpms_plus_annotation_plus_original_tpms, avg_weighted_fold_change <= -0.98568 | avg_weighted_fold_change >= 0.99645 );
+
+selected_transcripts_based_on_avg_weighted_fc_just_ids <- selected_transcripts_based_on_avg_weighted_fc["feature"]
+
+write.csv( selected_transcripts_based_on_avg_weighted_fc, file = "selected_transcripts_based_on_avg_weighted_fc.csv" )
+write.csv( selected_transcripts_based_on_avg_weighted_fc_just_ids, file = "selected_transcripts_based_on_avg_weighted_fc_just_ids.csv")
+```
+
+## 8: Scatterplot after average weighted Fold Change selection
+```{r warning = FALSE}
+log2_transcript_tpms <- log2( fc_transcript_id_as_row_name + 1 );
+setDT( log2_transcript_tpms, keep.rownames = TRUE );
+log2_transcript_tpms <- log2_transcript_tpms %>%
+  rename( feature = rn );
+avg_weighted_fc_scatterplot <- selected_transcripts_based_on_avg_weighted_fc[,c( "feature", "transcript_biotype", "avg_weighted_fold_change" )];
+avg_weighted_fc_scatterplot[,3] <- sign( avg_weighted_fc_scatterplot$avg_weighted_fold_change );
+avg_weighted_fc_scatterplot <- avg_weighted_fc_scatterplot %>%
+  rename( regulation = avg_weighted_fold_change );
+avg_weighted_fc_scatterplot <- left_join( avg_weighted_fc_scatterplot, log2_transcript_tpms, by = "feature" );
+
+remove_rRNA <- c( "protein_coding", "CDS_without_translation", "long_noncoding", "small_noncoding", "pseudogene", "misc" );
+
+avg_weighted_fc_scatterplot <- avg_weighted_fc_scatterplot[( avg_weighted_fc_scatterplot$transcript_biotype %in% remove_rRNA ),];
+
+protein_coding <- c( "protein_coding" );
+protein_coding_ids <- avg_weighted_fc_scatterplot[( avg_weighted_fc_scatterplot$transcript_biotype %in% protein_coding ),];
+protein_coding_ids <- protein_coding_ids[,c( "feature", "regulation" )];
+cds_without_translation <- c( "CDS_without_translation" );
+cds_without_translation_ids <- avg_weighted_fc_scatterplot[( avg_weighted_fc_scatterplot$transcript_biotype %in% cds_without_translation ),];
+cds_without_translation_ids <- cds_without_translation_ids[,c( "feature", "regulation" )];
+write.csv( protein_coding_ids, file = "protein_coding_ids.csv" );
+write.csv( cds_without_translation_ids, file = "cds_without_translation_ids.csv" );
+
+# Transform to long format
+avg_weighted_fc_scatterplot_long <- melt(avg_weighted_fc_scatterplot, id.vars=c( "feature", "transcript_biotype", "regulation" ) );
+
+# Separate groups
+avg_weighted_fc_scatterplot_long$group <- sub( "_[0-9]", "", avg_weighted_fc_scatterplot_long$variable );
+avg_weighted_fc_scatterplot_long$fraction <- sub( "^.*_", "f", avg_weighted_fc_scatterplot_long$variable );
+
+SH81 <- avg_weighted_fc_scatterplot_long[avg_weighted_fc_scatterplot_long$group == "SH81", c( "feature", "transcript_biotype", "regulation", "variable", "value", "fraction" )];
+Ctrl <- avg_weighted_fc_scatterplot_long[avg_weighted_fc_scatterplot_long$group == "Ctrl", c( "feature", "variable", "value", "fraction" )];
+
+# Combine groups
+combined_Ctrl_SH81 <- merge( SH81, Ctrl, by = c("feature", "fraction" ), suffixes=c( ".SH81", ".Ctrl" ));
+
+# Plot
+avg_weighted_fc_scatterplot_ggplot <- ggplot( data=combined_Ctrl_SH81 ) +
+  geom_point( aes( x=value.Ctrl, y=value.SH81, color=as.factor(regulation) ), size=1, alpha=0.4 ) +
+  geom_abline( slope=1, color="darkgray", linetype=3 ) +
+  scale_color_manual( values=brewer.pal( 3, "RdBu" ), limits=c( 1, 0, -1 ), drop=T ) +
+  facet_grid( fraction ~ transcript_biotype ) +
+  xlab( "log2(TPM + 1) (group == Ctrl)" ) +
+  ylab( "log2(TPM + 1) (group == SH81)" ) +
+  theme_bw();
+avg_weighted_fc_scatterplot_ggplot +
+  xlim(-1, 17) +
+  ylim(-1, 17);
+```
+
+# Boxplot of TPM per biotype:
+## Transcripts with a transcript_biotype NA are not included.
+```{r warning = FALSE}
+transcript_tpm_plus_biotype <- transcript_tpm_annotation[,c( "Ctrl_1", "Ctrl_2", "Ctrl_3", "Ctrl_4", "Ctrl_5", "SH81_1", "SH81_2", "SH81_3", "SH81_4", "SH81_5", "transcript_biotype" )];
+
+transcript_tpm_plus_biotype_split <- split( transcript_tpm_plus_biotype, with( transcript_tpm_plus_biotype, interaction( transcript_biotype ) ), drop = TRUE );
+
+transcript_tpm_sum <- lapply( transcript_tpm_plus_biotype_split, function(x) {
+  colSums( x[,c( "Ctrl_1", "Ctrl_2", "Ctrl_3", "Ctrl_4", "Ctrl_5", "SH81_1", "SH81_2", "SH81_3", "SH81_4", "SH81_5" )] )
+});
+
+number_of_transcripts <- lapply( transcript_tpm_plus_biotype_split, function(x) {
+  nrow( x )
+});
+
+transcript_tpm_sum <- do.call( "rbind", transcript_tpm_sum )
+transcript_tpm_sum <- as.data.frame( transcript_tpm_sum )
+transcript_tpm_sum <- setDT( transcript_tpm_sum, keep.rownames = TRUE ) %>%
+  rename( feature = rn )
+
+number_of_transcripts <- do.call( "rbind", number_of_transcripts )
+number_of_transcripts <- as.data.frame( number_of_transcripts ) %>%
+  rename( number_of_transcripts = V1 )
+number_of_transcripts <- setDT( number_of_transcripts, keep.rownames = TRUE ) %>%
+  rename( feature = rn )
+
+transcript_tpm_sum_count <- right_join( transcript_tpm_sum, number_of_transcripts, by = "feature" );
+transcript_tpm_sum_count$feature <- paste( transcript_tpm_sum_count$feature, " [#", transcript_tpm_sum_count$number_of_transcripts, "]", sep = "" );
+transcript_tpm_sum_count$number_of_transcripts <- NULL;
+
+transcript_tpm_sum_count_long <- melt(transcript_tpm_sum_count, id.vars=c( "feature" ) );
+fraction_description <- c( "Ctrl_1", "f1", "Ctrl",
+                           "Ctrl_2", "f2", "Ctrl",
+                           "Ctrl_3", "f3", "Ctrl",
+                           "Ctrl_4", "f4", "Ctrl",
+                           "Ctrl_5", "f5", "Ctrl",
+                           "SH81_1", "f1", "SH81",
+                           "SH81_2", "f2", "SH81",
+                           "SH81_3", "f3", "SH81",
+                           "SH81_4", "f4", "SH81",
+                           "SH81_5", "f5", "SH81" )
+fraction_matrix <- matrix( fraction_description, ncol = 3, byrow = T ) %>% as.data.frame();
+colnames( fraction_matrix ) <- c( "variable", "fraction", "group" );
+transcript_tpm_sum_count_long <- transcript_tpm_sum_count_long %>% left_join( fraction_matrix, by = "variable" );
+
+ggplot( transcript_tpm_sum_count_long[,c( "feature", "variable", "value" )] ) +
+    aes( x = feature, y = value ) +
+    geom_boxplot( outlier.colour = NA ) +
+    geom_jitter( aes( color = as.factor( transcript_tpm_sum_count_long$fraction ), shape = as.factor( transcript_tpm_sum_count_long$ group ) ), alpha = 1, size = 2, width = 0.3, height = 0 ) +
+    scale_color_brewer( palette = "Set1" ) +
+    scale_y_log10( breaks = c( 1, 10, 100, 1000, 10000, 100000, 1000000 ), labels = c( "1", "10", "100", "1k", "10k", "100k", "1M" ) ) +
+    coord_flip() +
+    theme_bw() +
+    labs( color = "Fractions", shape = "Group" ) +
+    ylab( "TPM - aligned to biotype out of 1M (/M) aligned reads" ) +
+    xlab( "Biotypes [#number of transcripts, count/M]" )
+```
+
+# Density plot:
+## Transcripts with a TPM of 0 in any sample are removed.
+## Transcripts with a transcript_biotype NA are not included.
+```{r warning = FALSE}
+transcript_tpm_without_transcript_id <- transcript_tpm_annotation[,c( "Ctrl_1", "Ctrl_2", "Ctrl_3", "Ctrl_4", "Ctrl_5", "SH81_1", "SH81_2", "SH81_3", "SH81_4", "SH81_5" )];
+density_plot <- melt( transcript_tpm_without_transcript_id );
+
+density_plot <- density_plot[!density_plot$value == 0,] %>%
+  rename( sample = variable, tpm = value);
+
+ggplot( density_plot ) +
+  aes( x = tpm ) +
+  geom_density() +
+  xlim( 0, 0.05 )
+```
