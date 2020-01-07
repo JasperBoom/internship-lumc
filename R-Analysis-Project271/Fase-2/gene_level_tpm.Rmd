@@ -1,0 +1,242 @@
+---
+title: "Analysis gene_level_tpm"
+author: "Szymon M. Kiełbasa & Jasper Boom"
+date: "`r format(Sys.time(), '%d %B %Y %T')`"
+output:
+  md_document:
+    toc: true
+  html_document:
+    toc: true
+---
+
+# Loading libraries
+```{r setup, message=FALSE, warning=FALSE}
+library( tidyverse );
+library( edgeR );
+library( reshape2 );
+library( RColorBrewer );
+library( data.table );
+source( "diffexpr20/R/diffexpr20.R" );
+source( "diffexpr20/R/std_de_tools.R" );
+source( "diffexpr20/R/gentrap_experiment.R" );
+source( "diffexpr20/R/tpm_experiment.R" );
+```
+
+# Gene annotations
+```{r warning=FALSE}
+gene_biotypes <- read.table( "../../src/01_gentrap/gene_biotype_gc.tsv.gz", header = TRUE, stringsAsFactors = TRUE, sep = "\t" );
+gene_biotypes <- gene_biotypes %>%
+  rename( feature = Gene.stable.ID, geneName = Gene.name, gc = Gene...GC.content, gene_biotype = Gene.type ) %>%
+  mutate( GCtile = ordered( ntile( gc, 8 ) ) );
+
+gene_annotations <- read.table( "../../src/01_gentrap/gene_annotation.tsv.gz", header = TRUE, stringsAsFactors = TRUE, sep = "\t" );
+gene_annotations <- gene_annotations %>%
+  rename( feature = gene, geneLength = length );
+
+gene_biotypes_annotations <- left_join( gene_biotypes, gene_annotations, by = "feature" );
+
+biotype_categories <- c(
+  "protein_coding", "protein_coding",
+  "protein_coding", "polymorphic_pseudogene",
+  "misc_RNA-pseudogene", "non_coding",
+  "misc_RNA-pseudogene", "processed_pseudogene",
+  "misc_RNA-pseudogene", "antisense",
+  "misc_RNA-pseudogene", "unprocessed_pseudogene",
+  "misc_RNA-pseudogene", "processed_transcript",
+  "misc_RNA-pseudogene", "transcribed_processed_pseudogene",
+  "misc_RNA-pseudogene", "transcribed_unprocessed_pseudogene",
+  "misc_RNA-pseudogene", "TEC",
+  "misc_RNA-pseudogene", "sense_intronic",
+  "misc_RNA-pseudogene", "sense_overlapping",
+  "misc_RNA-pseudogene", "transcribed_unitary_pseudogene",
+  "misc_RNA-pseudogene", "unitary_pseudogene",
+  "misc_RNA-pseudogene", "misc_RNA",
+  "misc_RNA-pseudogene", "translated_processed_pseudogene",
+  "misc_RNA-pseudogene", "pseudogene",
+  "long_noncoding",	"lincRNA",
+  "long_noncoding",	"3prime_overlapping_ncRNA",
+  "long_noncoding",	"bidirectional_promoter_lncRNA",
+  "small_noncoding", "snRNA",
+  "small_noncoding", "snoRNA",
+  "small_noncoding", "miRNA",
+  "small_noncoding", "scaRNA",
+  "small_noncoding", "sRNA",
+  "rRNA", "rRNA",
+  "rRNA", "ribozyme",
+  "rRNA", "rRNA_pseudogene"
+);
+category_matrix <- matrix( biotype_categories, ncol = 2, byrow = T ) %>% as.data.frame();
+colnames( category_matrix ) <- c( "gbt", "gene_biotype" );
+category_matrix$gene_biotype <- factor( category_matrix$gene_biotype, levels = levels( gene_biotypes_annotations$gene_biotype ) );
+gene_biotypes_annotations <- gene_biotypes_annotations %>% left_join( category_matrix, by = "gene_biotype" );
+gene_biotypes_annotations <- gene_biotypes_annotations %>% rename( orig_gene_biotype = gene_biotype, gene_biotype = gbt );
+```
+
+# Loading data (filter out NA's)
+## All genes with a NA in the gene_biotype column are removed from the count table and annotation table
+```{r}
+filter_na <- gene_biotypes_annotations %>%
+  filter( is.na( gene_biotypes_annotations$gene_biotype ) );
+filter_na <- filter_na$feature;
+
+tpm_stringtie_gene_level <- read.table( "../03_stringtie/expression_measures/stringtie/gene_level_tpm.tsv.gz", header = TRUE, sep = "\t" );
+tpm_stringtie_gene_level <- tpm_stringtie_gene_level[!( tpm_stringtie_gene_level$feature %in% filter_na ),];
+
+sample_names_gene_level <- setdiff( colnames( tpm_stringtie_gene_level ), "feature" );
+
+gene_biotypes_annotations <- gene_biotypes_annotations[!( gene_biotypes_annotations$feature %in% filter_na ),];
+```
+
+# Sample sheet
+```{r echo=FALSE, warning=FALSE}
+sample_sheet_gene_level <- data.frame( sample = sample_names_gene_level, stringsAsFactors = FALSE ) %>%
+  extract( sample, c( "group", "fraction" ), regex = "([^_]+)_([^_]+)", remove = FALSE ) %>%
+  arrange( fraction, group ) %>%
+  mutate( group = factor( group, levels = c( "Ctrl", "SH81" ) ) ) %>%
+  mutate( fraction = factor( paste0( "f", fraction ) ) ) %>%
+  mutate( sample = factor( sample, levels = sample ) );
+```
+
+# Experiment object
+```{r echo=FALSE, warning=FALSE}
+gte_stringtie <- tpmExperiment(
+  tpmMatrix = tpm_stringtie_gene_level[ !duplicated( tpm_stringtie_gene_level$feature ), ],
+  samplesData = sample_sheet_gene_level,
+  featuresData = gene_biotypes_annotations,
+  metaData = list(
+    organism = "human",
+    cellType = "muscle",
+    extraInfo = "SH81 mutant vs. control in ribosomal fractions."
+  )
+);
+```
+
+# Analysis of TPM with respect to transcript lengths and biotypes
+## Annotation-based distribution of gene lengths (over biotypes)
+### This plot represents annotation, not the experiment
+#### Only genes present in the count table are used for these plots (so genes with NA in gene_biotype column are not included)
+```{r echo = FALSE, warning=FALSE}
+gene_biotype_length_distribution <- getFeaturesData( gte_stringtie ) %>%
+  distinct( feature, gene_biotype, exonLength ) %>%
+  mutate( exonLengthTile = factor( ntile( exonLength, 8 ) ) ) %>%
+  mutate( exonLengthCut = factor( cut( exonLength, c( 0, 100, 300, 1000, 3000, 10000, 30000, 150000 ) ) ) );
+```
+
+```{r warning=FALSE}
+ggplot( gene_biotype_length_distribution ) +
+  aes( x = exonLength, fill = gene_biotype ) +
+  geom_histogram( color = "black", bins = 20 ) +
+  scale_x_log10() +
+  theme_bw();
+```
+
+```{r warning=FALSE}
+ggplot( gene_biotype_length_distribution ) +
+  aes( x = exonLength, fill = gene_biotype ) +
+  geom_histogram( color = "black", bins = 20 ) +
+  scale_x_log10() +
+  theme_bw() +
+  facet_grid( gene_biotype ~ ., scales = "free_y" );
+```
+
+## Distribution of expressed transcripts over biotypes in different samples
+### Only genes present in the count table are used for these plots (so genes with NA in gene_biotype column are not included)
+```{r warning=FALSE}
+biotypeCountsBarPlot( gte_stringtie, countUnit = "TPM", biotypeVar = "gene_biotype" ) +
+  facet_grid( . ~ fraction, scales = "free_x" );
+```
+
+## Distribution of expressed transcripts over transcript length cuts in different samples
+### Only genes present in the count table are used for these plots (so genes with NA in gene_biotype column are not included)
+```{r echo = FALSE, warning=FALSE}
+barplot_exon_length <- getCountsData( gte_stringtie, unit = "TPM" ) %>%
+  left_join( gene_biotype_length_distribution, by = "feature" ) %>%
+  group_by( sample, exonLengthCut ) %>%
+  summarize( count = sum( count ) ) %>%
+  left_join( getSamplesData( gte_stringtie ), by = "sample" );
+barplot_exon_length <- barplot_exon_length[complete.cases( barplot_exon_length ),];
+```
+
+```{r warning=FALSE}
+ggplot( barplot_exon_length ) +
+  aes( x = sample, y = count, fill = exonLengthCut ) +
+  geom_col( position = "fill", color = "black" ) +
+  theme_bw() +
+  facet_grid( . ~ fraction, scales = "free_x" ) +
+  ylab( "TPM fraction" ) +
+  theme( axis.text.x = element_text( angle = -90, vjust = 0.5, hjust = 1 ) );
+```
+
+```{r echo=FALSE, warning=FALSE}
+counts_no_multi_map <- read.table( "../01_gentrap/expression_measures/fragmentspergene/fragmentspergene.fragments_per_gene.tsv.gz", sep = "\t", header = TRUE );
+
+gte_no_multi_map <- gentrapExperiment( 
+  countsMatrix = counts_no_multi_map,
+  samplesData = sample_sheet_gene_level,
+  featuresData = gene_biotypes_annotations,
+  metaData = list(
+    organism = "human",
+    cellType = "muscle",
+    extraInfo = "SH81 mutant vs. control in ribosomal fractions."
+  )
+);
+
+design_cel_features <- model.matrix( ~ 0 + sample, data = getSamplesData( gte_no_multi_map ) );
+
+dge <- convertToDGEList( gte_no_multi_map );
+cel_features <- edgeR::filterByExpr( dge, design_cel_features );
+dge <- dge[ cel_features, , keep.lib.sizes = TRUE ];
+
+dge <- edgeR::calcNormFactors( dge, method = "TMM" );
+
+design <- model.matrix( ~ 0 + group + fraction, data = sample_sheet_gene_level );
+control <- makeContrasts( effect = groupSH81 - groupCtrl, levels = colnames( design ) );
+
+edgeR_dge <- dge[ , as.character( sample_sheet_gene_level$sample ) ];
+edgeR_dge <- estimateDisp( edgeR_dge, design = design, robust = FALSE );
+edgeR_fit <- glmFit( edgeR_dge, design );
+edgeR_lrt <- glmLRT( edgeR_fit, contrast = control[ , "effect" ] );
+top_tabular <- asDETable( topTags( edgeR_lrt, n = Inf ), contrast = "effect" );
+```
+
+```{r echo = FALSE, warning=FALSE}
+top_features <- top_tabular$feature[top_tabular$adjPValue < 0.05];
+top_tabular_log2fc <- top_tabular[,c( "feature", "log2FC" )];
+top_tabular_log2fc[,2] <- sign( top_tabular_log2fc$log2FC );
+top_features_log2fc_de <- top_tabular_log2fc[( top_tabular_log2fc$feature %in% top_features ),];
+colnames(top_features_log2fc_de)[2] <- "DE";
+```
+
+# Scatterplot with TPM of DE genes (on gene level)
+```{r warning=FALSE}
+tpm_stringtie_gene_level_de_genes <- tpm_stringtie_gene_level[( tpm_stringtie_gene_level$feature %in% top_features),];
+gene_biotypes_annotations_de_genes <- gene_biotypes_annotations[( gene_biotypes_annotations$feature %in% top_features ),];
+gene_biotypes_annotations_de_genes_biotypes <- gene_biotypes_annotations_de_genes[,c( "feature", "gene_biotype" )];
+tpm_stringtie_gene_level_de_genes <- right_join( tpm_stringtie_gene_level_de_genes, gene_biotypes_annotations_de_genes_biotypes, by = "feature" );
+tpm_stringtie_gene_level_de_genes <- right_join( tpm_stringtie_gene_level_de_genes, top_features_log2fc_de, by = "feature" );
+
+# Transform to long format
+tpm_stringtie_gene_level_de_genes_long <- melt(tpm_stringtie_gene_level_de_genes, id.vars=c( "feature", "gene_biotype", "DE" ) );
+
+# Separate groups
+tpm_stringtie_gene_level_de_genes_long$group <- sub( "_[0-9]", "", tpm_stringtie_gene_level_de_genes_long$variable );
+tpm_stringtie_gene_level_de_genes_long$fraction <- sub( "^.*_", "f", tpm_stringtie_gene_level_de_genes_long$variable );
+SH81 <- tpm_stringtie_gene_level_de_genes_long[tpm_stringtie_gene_level_de_genes_long$group == "SH81", c( "feature", "gene_biotype", "DE", "variable", "value", "fraction" )];
+Ctrl <- tpm_stringtie_gene_level_de_genes_long[tpm_stringtie_gene_level_de_genes_long$group == "Ctrl", c( "feature", "variable", "value", "fraction" )];
+
+# Combine groups
+combined_gene_level <- merge( SH81, Ctrl, by = c("feature", "fraction" ), suffixes=c( ".SH81", ".Ctrl" ));
+
+# Plot
+de_genes_scatterplot <- ggplot( data=combined_gene_level ) +
+  geom_point( aes( x=value.Ctrl, y=value.SH81, color=as.factor(DE) ), size=1, alpha=0.4 ) +
+  geom_abline( slope=1, color="darkgray", linetype=3 ) +
+  scale_color_manual( values=brewer.pal( 3, "RdBu" ), limits=c( 1, 0, -1 ), drop=T ) +
+  facet_grid( fraction ~ gene_biotype ) +
+  xlab( "TPM(group == Ctrl)" ) +
+  ylab( "TPM(group == SH81)" ) +
+  theme_bw();
+de_genes_scatterplot +
+  xlim(-1, 100) +
+  ylim(-1, 100);
+```
