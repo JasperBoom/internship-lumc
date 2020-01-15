@@ -107,7 +107,7 @@ reaction is taking place. This region is designated the HQ region, and in the
 standard mode of operation, PostPrimary will only output the subreads detected
 within the HQ region.
 
-![ZMWread](https://github.com/JasperBoom/lumc-work-storage/blob/master/isoSeq3/imagesReadme/zmwread.png
+![ZMWread](https://github.com/JasperBoom/lumc-work-storage/blob/master/isoSeq3/imagesReadme/zmwread.png)
 
 Unaligned BAM files representing the subreads will be produced natively by the
 PacBio instrument. The subreads BAM will be the starting point for secondary
