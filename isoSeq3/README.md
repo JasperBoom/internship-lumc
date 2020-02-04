@@ -44,7 +44,7 @@ Abstractly, we denote the extent of the query in ZMW read as [qStart, qEnd)
 and the extent of the aligned subinterval as [aStart, aEnd) The following
 graphic illustrates these intervals:
 
-![qStart_qEnd.png](https://github.com/JasperBoom/lumc-work-storage/blob/master/isoSeq3/imagesReadme/qStart_qEnd.png)
+![qCoordiantes.png](https://github.com/JasperBoom/lumc-work-storage/blob/master/isoSeq3/imagesReadme/qCoordiantes.png)
 
 In our BAM files, the qStart, qEnd are contained in the qs and qe tags,
 (and reflected in the QNAME); the bounds of the aligned query in the ZMW
@@ -74,7 +74,7 @@ files use the more explicit ops "X" (BAM_CDIFF) and "=" (BAM_CEQUAL). PacBio
 software will abort if BAM_CMATCH is found in a CIGAR field.
 
 ## BAM filename conventions
-![file_naming.png](https://github.com/JasperBoom/lumc-work-storage/blob/master/isoSeq3/imagesReadme/file_naming.png)
+![fileNaming.png](https://github.com/JasperBoom/lumc-work-storage/blob/master/isoSeq3/imagesReadme/fileNaming.png)
 
 Data in a subreads.bam file should be analysis ready, meaning that all of the
 data present is expected to be useful for down-stream analyses. Any subreads
@@ -120,7 +120,7 @@ To facilitate such algorithms, we furnish the cx bitmask tag for subread
 records. The cx value is calculated by binary OR-ing together values from
 this flags enum:
 
-![file_naming.png](https://github.com/JasperBoom/lumc-work-storage/blob/master/isoSeq3/imagesReadme/context_flags.png)
+![contextFlags.png](https://github.com/JasperBoom/lumc-work-storage/blob/master/isoSeq3/imagesReadme/contextFlags.png)
 
 Orientation of a subread (designated by one of the mutually exclusive
 FORWARD_PASS or REVERSE_PASS bits) can be reckoned only if either the adapters
