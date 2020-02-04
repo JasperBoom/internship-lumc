@@ -42,6 +42,7 @@ records (scraps, ZMW read, CCS read, etc.)
 | cx | i | Subread local context Flags |
 
 | Scenario | bc | bq | cx |
+|-----|-----|-----|-----|
 | No barcodes, end-to-end, unknown orientation | absent | absent | 1+2 = 3 |
 | Asymmetric barcodes, end-to-end, forward pass | {1, 37} | 35 | 1+2+4+8+16 = 31 |
 | Symmetric barcodes, end-to end | {8, 8} | 33 | 1+2+4+8 = 15 |
@@ -49,6 +50,7 @@ records (scraps, ZMW read, CCS read, etc.)
 
 # sn:
 | Tag | Type | Description |
+|-----|-----|-----|
 | sn | B,f | 4 floats for the average signal-to-noise ratio of A, C, G, and T (in that order) over the HQRegion |
 
 # RG:
@@ -60,6 +62,7 @@ Read group identifiers for PacBio data are calculated as follows:
 
 # rq:
 | Tag | Type | Description |
+|-----|-----|-----|
 | rq | f | Float in [0, 1] encoding expected accuracy |
 
 # CCS
