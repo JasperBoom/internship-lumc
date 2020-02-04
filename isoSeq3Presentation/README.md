@@ -7,7 +7,7 @@ To facilitate such algorithms, we furnish the cx bitmask tag for subread
 records. The cx value is calculated by binary OR-ing together values from
 this flags enum:
 
-enum LocalContextFlags
+enum LocalContextFlags:
 * ADAPTER_BEFORE = 1
 * ADAPTER_AFTER  = 2
 * BARCODE_BEFORE = 4
