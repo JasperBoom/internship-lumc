@@ -7,15 +7,13 @@ To facilitate such algorithms, we furnish the cx bitmask tag for subread
 records. The cx value is calculated by binary OR-ing together values from
 this flags enum:
 
-enum LocalContextFlags  
-{  
-    ADAPTER_BEFORE = 1,  
-    ADAPTER_AFTER  = 2,  
-    BARCODE_BEFORE = 4,  
-    BARCODE_AFTER  = 8,  
-    FORWARD_PASS   = 16,  
-    REVERSE_PASS   = 32  
-};
+enum LocalContextFlags
+* ADAPTER_BEFORE = 1
+* ADAPTER_AFTER  = 2
+* BARCODE_BEFORE = 4
+* BARCODE_AFTER  = 8
+* FORWARD_PASS   = 16
+* REVERSE_PASS   = 32
 
 Orientation of a subread (designated by one of the mutually exclusive
 FORWARD_PASS or REVERSE_PASS bits) can be reckoned only if either the
