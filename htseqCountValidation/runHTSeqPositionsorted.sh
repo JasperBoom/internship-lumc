@@ -1,6 +1,6 @@
 #!/bin/bash
 #$ -S /bin/bash
-#$ -N HTSEQCOUNT_POSITIONSORTED
+#$ -N HTSEQ_POSITIONSORTED
 #$ -l h_vmem=40G
 #$ -pe BWA 4
 #$ -V
