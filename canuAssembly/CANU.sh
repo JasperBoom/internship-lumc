@@ -1,7 +1,7 @@
 #!/bin/bash
 #$ -S /bin/bash
 #$ -q all.q
-#$ -N canu
+#$ -N CANU
 #$ -l h_vmem=25G
 #$ -cwd
 #$ -j Y

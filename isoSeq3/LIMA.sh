@@ -1,6 +1,6 @@
 #!/bin/bash
 #$ -S /bin/bash
-#$ -N LIMA_RUN
+#$ -N LIMA
 #$ -l h_vmem=20G
 #$ -pe BWA 4
 #$ -V
