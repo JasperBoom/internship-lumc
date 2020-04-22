@@ -1,4 +1,4 @@
-#!/bin/bash
+#!/usr/bin/env bash
 #$ -S /bin/bash
 #$ -N REFINE
 #$ -l h_vmem=20G

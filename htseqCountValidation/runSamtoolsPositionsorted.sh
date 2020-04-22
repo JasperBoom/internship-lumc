@@ -1,4 +1,4 @@
-#!/bin/bash
+#!/usr/bin/env bash
 #$ -S /bin/bash
 #$ -N SAMTOOLS_POSITIONSORTING
 #$ -l h_vmem=40G

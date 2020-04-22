@@ -1,0 +1,8 @@
+scontrol show job <jobid>
+
+squeue -u jboom1 -o "%.18i %.9P %.8j %.8u %.2t %.10M %.6D %R %S"
+
+sacct -j 197001 -l -u jboom | less -SN
+sacct -j 197001 --format JobID,JobName%30,Submit,Start,End,Elapsed,ExitCode,MaxRSS,NCPUS,MaxVMSize,ReqMem
+
+java -Xmx3G -Dconfig.file=/exports/sasc/common/cromwell_config/SLURM_46.1_singularity.conf -jar /exports/sasc/common/cromwell_jars/cromwell-46.1/cromwell-46.1.jar run -i inputs.json -o options.json workflow.wdl 2>&1 | tee pipeline.log

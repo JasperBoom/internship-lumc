@@ -1,4 +1,4 @@
-#!/bin/bash
+#!/usr/bin/env bash
 #$ -S /bin/bash
 #$ -N HTSEQ_NAMESORTED
 #$ -l h_vmem=40G
