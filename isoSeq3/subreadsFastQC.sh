@@ -1,4 +1,4 @@
-#!/bin/bash
+#!/usr/bin/env bash
 #$ -S /bin/bash
 #$ -N FASTQC_SUBREADS
 #$ -l h_vmem=100G

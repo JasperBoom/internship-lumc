@@ -1,4 +1,4 @@
-#!/bin/bash
+#!/usr/bin/env bash
 #$ -S /bin/bash
 #$ -N GET_FASTQ
 #$ -l h_vmem=40G

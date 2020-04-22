@@ -3,11 +3,12 @@
 
 # Author: Jasper Boom
 
-# Imports
+# Imports.
 import os
 import sys
 import xml.etree.ElementTree as ET
 
+# The getFile function.
 def getFile(strDirName):
     for strFileName in os.listdir(strDirName):
         tree = ET.parse(strDirName + "/" + strFileName)
