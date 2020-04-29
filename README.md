@@ -1,6 +1,8 @@
 # lumc-work-storage
-These files were made for the Leiden University Medical Centre (LUMC) Sequencing Analysis Support Core (SASC).
-The files range from scripts to Docker images to powerpoints all related to assignments assigned to me.
+These files were made for the Leiden University Medical Centre (LUMC)
+Sequencing Analysis Support Core (SASC).
+The files range from scripts to Docker images to powerpoints all related to
+assignments assigned to me.
 
 ## Author(s)
 * [Jasper Boom](https://github.com/JasperBoom)
@@ -10,10 +12,10 @@ The files range from scripts to Docker images to powerpoints all related to assi
   GitHub repository: https://github.com/JasperBoom/lumc-work-storage
 
 ```
-Copyright (C) 2018 Jasper Boom (jboom@infernum.nl)
+Copyright (C) 2018 Jasper Boom
 
 This program is free software: you can redistribute it and/or modify
-it under the terms of the GNU Affero General Public License version 3 as 
+it under the terms of the GNU Affero General Public License version 3 as
 published by the Free Software Foundation.
 
 This program is distributed in the hope that it will be useful,
