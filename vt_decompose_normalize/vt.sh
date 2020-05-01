@@ -1,3 +1,5 @@
+#!/usr/bin/env bash
+
 vt decompose WES.multisample.final.vcf -o WES.multisample.decomposed.vcf
 
 #stats: no. variants                 : 8469142

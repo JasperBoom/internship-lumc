@@ -1,3 +1,5 @@
+#!/usr/bin/env bash
+
 cat WES.multisample.final.vcf | head -n 3000 > WES.subset.vcf
 
 vt decompose WES.subset.vcf.gz -o WES.subset.decomposed2.vcf
