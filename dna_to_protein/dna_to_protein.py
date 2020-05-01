@@ -195,8 +195,9 @@ def main():
 if __name__ == "__main__":
     main()
 
-# Generate transcript sequences file.
-# -----------------------------------
+# Additional information:
+# =======================
+#
 # gffread \
 #    Homo_sapiens.GRCh38.99.gtf \
 #    -g Homo_sapiens.GRCh38.dna.primary_assembly.fa \

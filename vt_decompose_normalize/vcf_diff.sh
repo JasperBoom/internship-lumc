@@ -1,3 +1,5 @@
+#!/usr/bin/env bash
+
 #In the most recent version of vcftools (v0.1.12b) the IN_FILE column in the output file is one of four possible values:
 #1 - Site is only found in the first file
 #2 - Site is only found in the second file
