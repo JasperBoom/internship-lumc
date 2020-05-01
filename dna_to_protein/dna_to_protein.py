@@ -1,82 +1,24 @@
 #!/usr/bin/env python3
 
+# Copyright (C) 2018 Jasper Boom
+
+# This program is free software: you can redistribute it and/or modify
+# it under the terms of the GNU Affero General Public License version 3 as
+# published by the Free Software Foundation.
+
+# This program is distributed in the hope that it will be useful,
+# but WITHOUT ANY WARRANTY; without even the implied warranty of
+# MERCHANTABILITY or FITNESS FOR A PARTICULAR PURPOSE. See the
+# GNU Affero General Public License for more details.
+
+# You should have received a copy of the GNU Affero General Public License
+# along with this program. If not, see <https://www.gnu.org/licenses/>.
+
 # Imports
 import argparse
 import textwrap
 import pandas as pd
 from Bio import SeqIO
-
-# gffread \
-#    Homo_sapiens.GRCh38.99.gtf \
-#    -g Homo_sapiens.GRCh38.dna.primary_assembly.fa \
-#    -w gffread.fasta
-
-dicCodonTable = {
-    "UUU": "F",
-    "UUC": "F",
-    "UUA": "L",
-    "UUG": "L",
-    "CUU": "L",
-    "CUC": "L",
-    "CUA": "L",
-    "CUG": "L",
-    "AUU": "I",
-    "AUC": "I",
-    "AUA": "I",
-    "AUG": "M",
-    "GUU": "V",
-    "GUC": "V",
-    "GUA": "V",
-    "GUG": "V",
-    "UCU": "S",
-    "UCC": "S",
-    "UCA": "S",
-    "UCG": "S",
-    "AGU": "S",
-    "AGC": "S",
-    "CCU": "P",
-    "CCC": "P",
-    "CCA": "P",
-    "CCG": "P",
-    "ACU": "T",
-    "ACC": "T",
-    "ACA": "T",
-    "ACG": "T",
-    "GCU": "A",
-    "GCC": "A",
-    "GCA": "A",
-    "GCG": "A",
-    "UAU": "Y",
-    "UAC": "Y",
-    "UAA": "X",
-    "UAG": "X",
-    "UGA": "X",
-    "CAU": "H",
-    "CAC": "H",
-    "CAA": "Q",
-    "CAG": "Q",
-    "AAU": "N",
-    "AAC": "N",
-    "AAA": "K",
-    "AAG": "K",
-    "GAU": "D",
-    "GAC": "D",
-    "GAA": "E",
-    "GAG": "E",
-    "UGU": "C",
-    "UGC": "C",
-    "UGG": "W",
-    "CGU": "R",
-    "CGC": "R",
-    "CGA": "R",
-    "CGG": "R",
-    "AGA": "R",
-    "AGG": "R",
-    "GGU": "G",
-    "GGC": "G",
-    "GGA": "G",
-    "GGG": "G",
-}
 
 dicCodonTableThymine = {
     "TTT": "F",
@@ -145,6 +87,7 @@ dicCodonTableThymine = {
     "GGG": "G",
 }
 
+
 # The getTranslation function.
 def getTranslation(strId, strStartSite, strSequence):
     intStartSite = int(strStartSite) - 1
@@ -162,6 +105,9 @@ def getTranslation(strId, strStartSite, strSequence):
 
 
 # The getReadInfo function.
+# Loop through the list of isolated transcriptID/startsite items and get the
+# ID, the start site, the sequence and the amino acids by calling the
+# getTranslation function. These items are all written to a csv file.
 def getReadInfo(dicNucleotides, lstStartSites, flOutput):
     lstOutput = []
     for strItem in lstStartSites:
@@ -248,3 +194,10 @@ def main():
 
 if __name__ == "__main__":
     main()
+
+# Generate transcript sequences file.
+# -----------------------------------
+# gffread \
+#    Homo_sapiens.GRCh38.99.gtf \
+#    -g Homo_sapiens.GRCh38.dna.primary_assembly.fa \
+#    -w gffread.fasta
