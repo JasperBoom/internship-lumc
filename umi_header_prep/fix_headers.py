@@ -1,7 +1,7 @@
 # Imports
 import argparse
 import gzip as gz
-from Bio import SeqIO
+
 
 # The setHeaders function.
 def setHeaders(flInput, flOutput):
@@ -20,6 +20,7 @@ def setHeaders(flInput, flOutput):
             oosWriter.write(strLine + "\n")
         strLine = ""
     oosWriter.close()
+
 
 # The argvs function.
 def parseArgvs():
@@ -52,11 +53,13 @@ def parseArgvs():
     argvs = parser.parse_args()
     return argvs
 
+
 # The main function.
 def main():
     argvs = parseArgvs()
     setHeaders(argvs.flInput, argvs.flOutput)
-    
+
+
 if __name__ == "__main__":
     main()
 

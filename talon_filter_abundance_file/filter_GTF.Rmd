@@ -82,5 +82,10 @@ total_list_ids_unique <- total_list_ids_unique %>%
     rename(annot_transcript_id = "total_list_ids_unique[order(total_list_ids_unique$annot_transcript_id), ]");
 write.csv(cytokines_final, file="TALON_transcripts_cytokines.csv");
 write.csv(control_final, file="TALON_transcripts_control.csv");
-write.csv(total_list_ids_unique, file="TALON_transcripts_complete_list.csv")
+write.csv(total_list_ids_unique, file="TALON_transcripts_complete_list.csv");
+```
+
+# Load in GTF.
+```{r warning = false}
+talon_gtf <- read.table( "~/Temp/lumc-work-storage/talon_filter_abundance_file/Thomaidou_talon_observedOnly.gtf", header = TRUE, sep = "\t" )
 ```
