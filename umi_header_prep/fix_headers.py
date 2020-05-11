@@ -5,19 +5,21 @@ from Bio import SeqIO
 
 # The setHeaders function.
 def setHeaders(flInput, flOutput):
-    lstNewRecord = []
+    oosWriter = open(flOutput, "w")
     with gz.open(flInput, "rt") as oisFile:
-        for objRecord in SeqIO.parse(oisFile, "fastq"):
-            strHeader = objRecord.id
-            intLastColon = strHeader.rfind(":")
-            lstHeader = list(strHeader)
-            lstHeader[intLastColon] = "_"
-            strHeader = "".join(lstHeader)
-            strDescription = objRecord.description
-            objRecord.description = strDescription.split(" ")[1]
-            objRecord.id = strHeader
-            lstNewRecord.append(objRecord)
-    SeqIO.write(lstNewRecord, flOutput, "fastq")
+        for strLine in oisFile:
+            strLine = strLine.strip("\n")
+            if strLine.startswith("@"):
+                strFirstPart = strLine.split(" ")[0]
+                strSecondPart = strLine.split(" ")[1]
+                intLastColon = strFirstPart.rfind(":")
+                lstHeader = list(strFirstPart)
+                lstHeader[intLastColon] = "_"
+                strHeader = "".join(lstHeader)
+                strLine = strHeader + " " + strSecondPart
+            oosWriter.write(strLine + "\n")
+        strLine = ""
+    oosWriter.close()
 
 # The argvs function.
 def parseArgvs():
@@ -57,3 +59,16 @@ def main():
     
 if __name__ == "__main__":
     main()
+
+#    lstNewRecord = []
+#    for objRecord in SeqIO.parse(oisFile, "fastq"):
+#        strHeader = objRecord.id
+#        intLastColon = strHeader.rfind(":")
+#        lstHeader = list(strHeader)
+#        lstHeader[intLastColon] = "_"
+#        strHeader = "".join(lstHeader)
+#        strDescription = objRecord.description
+#        objRecord.description = strDescription.split(" ")[1]
+#        objRecord.id = strHeader
+#        lstNewRecord.append(objRecord)
+#    SeqIO.write(lstNewRecord, flOutput, "fastq")
