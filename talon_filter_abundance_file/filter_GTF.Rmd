@@ -85,7 +85,10 @@ write.csv(control_final, file="TALON_transcripts_control.csv");
 write.csv(total_list_ids_unique, file="TALON_transcripts_complete_list.csv");
 ```
 
-# Load in GTF.
+# Add gene ids to transcript list.
 ```{r warning = false}
-talon_gtf <- read.table( "~/Temp/lumc-work-storage/talon_filter_abundance_file/Thomaidou_talon_observedOnly.gtf", header = TRUE, sep = "\t" )
+gene_ids_transcript_ids <- talon_abundance[,c("annot_transcript_id", "gene_ID", "transcript_ID")];
+whitelist <- left_join(total_list_ids_unique, gene_ids_transcript_ids, by = "annot_transcript_id");
+whitelist_output <- whitelist[,c("gene_ID", "transcript_ID")];
+write.csv(whitelist_output, file="TALON_whitelist.csv", row.names = FALSE)
 ```
