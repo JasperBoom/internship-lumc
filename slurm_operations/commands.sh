@@ -2,7 +2,10 @@
 
 scontrol show job <jobid>
 
+sprio -l
+
 squeue -u jboom1 -o "%.18i %.9P %.8j %.8u %.2t %.10M %.6D %R %S"
+squeue  -o '%.18i %.9P %.8j %.8u %.8T %.8C %.8m %.10M %.9l %.6D %R'
 
 sacct -j 197001 -l -u jboom | less -SN
 sacct -j 197001 --format JobID,JobName%30,Submit,Start,End,Elapsed,ExitCode,MaxRSS,NCPUS,MaxVMSize,ReqMem
