@@ -1,4 +1,11 @@
 #!/usr/bin/env bash
+#SBATCH --job-name="Process"
+#SBATCH --mem=12G
+#SBATCH --cpus-per-task=6
+#SBATCH --export=ALL
+#SBATCH --output=log.log
+#SBATCH --time=120:0:0
+#SBATCH --partition=all,highmem,short
 
 scontrol show job <jobid>
 
