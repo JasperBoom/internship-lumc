@@ -1,11 +1,11 @@
 #!/usr/bin/env bash
 
-~/Temp/lumc-work-storage/dna_to_protein/dna_to_protein.py \
-    -i ~/Downloads/new_translation_script/for_translation_control \
-    -d ~/Temp/lumc-work-storage/dna_to_protein/gffread.fasta \
-    -o ~/Temp/lumc-work-storage/dna_to_protein/control.csv
+/home/jboom/Temp/lumc-work-storage/dna_to_protein/dna_to_protein.py \
+    -i /home/jboom/Temp/lumc-work-storage/dna_to_protein/for_translation_control_nanopore \
+    -d /home/jboom/Temp/lumc-work-storage/dna_to_protein/gffread_talon.fasta \
+    -o /home/jboom/Temp/lumc-work-storage/dna_to_protein/control_nanopore.csv
 
-~/Temp/lumc-work-storage/dna_to_protein/dna_to_protein.py \
-    -i ~/Downloads/new_translation_script/for_translation_cytokines \
-    -d ~/Temp/lumc-work-storage/dna_to_protein/gffread.fasta \
-    -o ~/Temp/lumc-work-storage/dna_to_protein/cytokines.csv
+/home/jboom/Temp/lumc-work-storage/dna_to_protein/dna_to_protein.py \
+    -i /home/jboom/Temp/lumc-work-storage/dna_to_protein/for_translation_cyto_nanopore \
+    -d /home/jboom/Temp/lumc-work-storage/dna_to_protein/gffread_talon.fasta \
+    -o /home/jboom/Temp/lumc-work-storage/dna_to_protein/cytokines_nanopore.csv

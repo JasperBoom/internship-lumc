@@ -19,6 +19,8 @@ import argparse
 import textwrap
 import pandas as pd
 from Bio import SeqIO
+from Bio.Seq import Seq
+from Bio.Alphabet import generic_rna
 
 dicCodonTableThymine = {
     "TTT": "F",
@@ -87,6 +89,7 @@ dicCodonTableThymine = {
     "GGG": "G",
 }
 
+intCount = 0
 
 # The getTranslation function.
 def getTranslation(strId, strStartSite, strSequence):
@@ -98,9 +101,22 @@ def getTranslation(strId, strStartSite, strSequence):
         for strNucleotides in lstRead
         if len(strNucleotides) == 3
     ]
-    strProtein = ""
-    for strItem in lstReadChecked:
-        strProtein = strProtein + dicCodonTableThymine[strItem]
+    strToTranslate = "".join(lstReadChecked)
+    strBioPythonToTranslate = Seq(strToTranslate, generic_rna)
+    strAminoAcids = ""
+    try:
+        for strItem in lstReadChecked:
+            strAminoAcids = strAminoAcids + dicCodonTableThymine[strItem]
+    except KeyError:
+        print("____________________")
+        print("FOUND A N")
+        print(strItem)
+        print(strId)
+        print(strStartSite)
+        print("____________________")
+        global intCount
+        intCount += 1
+    strProtein = strBioPythonToTranslate.translate()
     return strProtein
 
 
@@ -137,7 +153,7 @@ def getNucleotides(flDna, lstTranscriptIds):
 # Load in the space delimited spreadsheet and isolate the unique transcript IDs
 # and the transcriptID/startsite combination column.
 def getTranscriptIdAndStartSitesList(flInput):
-    flDataframe = pd.read_csv(flInput, delim_whitespace=True)
+    flDataframe = pd.read_csv(flInput)
     lstTranscriptIds = flDataframe["transcript"].tolist()
     lstTranscriptIdsUnique = list(set(lstTranscriptIds))
     lstStartSites = flDataframe["id"].tolist()
@@ -190,6 +206,10 @@ def main():
     IdsAndStartSites = getTranscriptIdAndStartSitesList(argvs.flInput)
     NucleotideDictionary = getNucleotides(argvs.flDna, IdsAndStartSites[1])
     getReadInfo(NucleotideDictionary, IdsAndStartSites[2], argvs.flOutput)
+    #strTestNinReference = Seq("TTTTTTTTTTNTTTTANTTAG", generic_rna)
+    #print(strTestNinReference.translate())
+    global intCount
+    print(intCount)
 
 
 if __name__ == "__main__":
