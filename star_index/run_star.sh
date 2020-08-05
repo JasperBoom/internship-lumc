@@ -5,6 +5,7 @@
 #SBATCH --export=ALL
 #SBATCH --output=/exports/sasc/project-340-RNAseqArensFloor/src/01_BIOWDL/reference/star_index.log
 #SBATCH --time=120:0:0
+#SBATCH --partition=all,highmem,short
 
 STAR \
     --runThreadN 6 \
