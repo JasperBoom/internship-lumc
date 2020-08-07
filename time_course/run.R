@@ -1,0 +1,6 @@
+install.packages("devtools")
+library("devtools")
+devtools::install_github("LUMC/dgeAnalysis@master", force = TRUE)
+#devtools::install_github("JasperBoom/dgeAnalysis@develop", force = TRUE)
+library("dgeAnalysis")
+dgeAnalysis::startApp()
