@@ -1,0 +1,66 @@
+---
+title: "gprofiler"
+author: "J Boom"
+date: "10/08/2020"
+output: html_document
+---
+
+```{r setup}
+#install.packages("gprofiler2")
+#install.packages("gdata")
+
+library(gdata)
+library(gprofiler2)
+library(data.table)
+
+options(scipen = 999)
+```
+
+```{r files}
+table_rshiny_de_genes <- read.table("T24_T4_vs_EV_shiny_analysis_deg.csv", sep = ",", header = TRUE)
+table_pathways <- read.xls("Cancer_pathways_gene_signature.xlsx")
+```
+
+```{r gprofile_gconvert}
+test_genes <- c("SCYL3", "NIPAL3", "SEMA3F", "LASP1", "SNX11")
+
+test_gconvert <- gconvert(
+  test_genes,
+  organism = "hsapiens",
+  target = "ENSG",
+  numeric_ns = "",
+  mthreshold = Inf,
+  filter_na = TRUE
+)
+```
+
+```{r gprofile_gost}
+test_gost <- gost(
+  test_genes,
+  organism = "hsapiens",
+  ordered_query = FALSE,
+  multi_query = FALSE,
+  significant = TRUE,
+  exclude_iea = FALSE,
+  measure_underrepresentation = FALSE,
+  evcodes = FALSE,
+  user_threshold = 0.05,
+  correction_method = c("g_SCS", "bonferroni", "fdr", "false_discovery_rate", "gSCS","analytical"),
+  domain_scope = c("annotated", "known", "custom", "custom_annotated"),
+  custom_bg = NULL,
+  numeric_ns = "",
+  sources = NULL,
+  as_short_link = FALSE
+)
+```
+
+```{r gprofile_gostplot}
+test_gostplot <- gostplot(
+  test_gost,
+  capped = TRUE,
+  interactive = TRUE,
+  pal = c(`GO:MF`= "#dc3912",`GO:BP`= "#ff9900",`GO:CC`= "#109618", KEGG ="#dd4477", REAC = "#3366cc", WP = "#0099c6", TF = "#5574a6", MIRNA = "#22aa99", HPA ="#6633cc", CORUM = "#66aa00", HP = "#990099")
+)
+
+test_gostplot
+```

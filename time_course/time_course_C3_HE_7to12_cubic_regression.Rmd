@@ -1,0 +1,216 @@
+---
+title: "time_course_C3_HE_7to12_cubic_regression"
+author: "J Boom"
+date: "13/08/2020"
+output: md_document
+---
+
+# In this report we present the analyses of the time-course RNAseq experiment.
+## Loading libraries.
+```{r setup}
+#if (!requireNamespace("BiocManager", quietly = TRUE))
+#    install.packages("BiocManager")
+#BiocManager::install("org.Dm.eg.db")
+
+#install.packages("tidyverse")
+#install.packages("gtools")
+
+library(edgeR)
+library(org.Dm.eg.db)
+library(splines)
+library(tidyverse)
+library(reshape2)
+library(RColorBrewer)
+library(data.table)
+library(gtools)
+library(stringr)
+library(ggplot2)
+
+options(scipen = 999)
+```
+
+## Descriptives.
+```{r, echo=FALSE, cache=FALSE, warning=FALSE, message=FALSE, results='hide'}
+file_location <- "/home/jboom/Documents/time_course/"
+```
+
+```{r, echo=TRUE, cache=FALSE, warning=FALSE, message=FALSE,results='hide'}
+table_samples_as_rows <- as.data.frame(t(read.delim(paste(file_location, "all_samples.fragments_per_gene", sep = ""), row.names = 1)))
+table_samples_as_rows <- table_samples_as_rows[, 1:55471]
+vector_gene_names <- colnames(table_samples_as_rows)
+table_samples_as_rows$mid <- rownames(table_samples_as_rows)
+table_design_matrix <- read.csv(paste(file_location, "design_matrix.csv", sep = ""))
+table_design_matrix$sample <- str_replace_all(table_design_matrix$sample, c("-"), ".")
+table_counts_plus_design_matrix <- merge(table_samples_as_rows,  table_design_matrix, by.x = "mid", by.y = "sample")
+table_counts_plus_design_matrix$group <- paste(table_counts_plus_design_matrix$mouse_type, ".", table_counts_plus_design_matrix$PMP22_transgene, sep = "")
+table_counts_plus_design_matrix$ID <- unclass(table_counts_plus_design_matrix$customer_ID)
+
+table_annotation <- read.table("/home/jboom/Documents/time_course/annotation.tsv", sep = "\t", header = TRUE)
+```
+
+# In this study `r length(unique(table_counts_plus_design_matrix$ID))` mice are considered  at `r length(unique(table_counts_plus_design_matrix$age))` timepoints. The number of mice per time point is as follows.
+## Number of mice per time point.
+```{r, echo=TRUE, cache=FALSE, warning=FALSE}
+table(table_counts_plus_design_matrix$age)
+```
+
+# The distribution of the mice in the treatment groups is as follows.
+## Number of samples per group and timepoint.
+```{r, echo=TRUE, cache=FALSE, warning=FALSE}
+table(table_counts_plus_design_matrix$group, table_counts_plus_design_matrix$age)
+```
+
+# Analysis of the C3 model.
+```{r, echo=TRUE, cache=FALSE, warning=FALSE}
+# Create a table with just samples from the C3 model groups.
+# Isolate the counts for those samples.
+# Generate a compelte table that includes the counts, and the information of the design matrix, for just the C3 model.
+# Create a DGEList (EdgeR object) based on the counts and the C3 model groups.
+
+table_filtered_samples_counts <- table_counts_plus_design_matrix[table_counts_plus_design_matrix$group %in% c("C3.HE"),]
+table_filtered_samples_counts <- table_filtered_samples_counts[table_filtered_samples_counts$age %in% c("7w", "9w", "12w"), vector_gene_names]
+counts <- t(table_filtered_samples_counts)
+table_counts_plus_design_matrix_C3 <- table_counts_plus_design_matrix[table_counts_plus_design_matrix$group %in% c("C3.HE"),]
+table_counts_plus_design_matrix_C3 <- table_counts_plus_design_matrix_C3[table_counts_plus_design_matrix_C3$age %in% c("7w", "9w", "12w"),]
+table_counts_plus_design_matrix_C3$group <- as.factor(table_counts_plus_design_matrix_C3$group)
+table_counts_plus_design_matrix_C3$group <- relevel(table_counts_plus_design_matrix_C3$group, ref = "C3.HE")
+
+DGEList_Object <- DGEList(counts = counts, group = table_counts_plus_design_matrix_C3$group)
+```
+
+```{r Rshiny}
+# PARTS FROM RSHINY APP
+cpm_value <- 1 # The Log2CPM cutoff.
+alpha <- 0.05 # The FDR cutoff (adjusted P-Value).
+
+DGEList_Object <- DGEList_Object[ rowSums( abs( DGEList_Object$counts ) ) > 1, ] # Filter out genes that don't have a count above one in total (sum of all samples).
+
+# The raw data is filtered based on the input values provided.
+edger <- calcNormFactors( DGEList_Object, method = "TMM") # Calculate Normalization Factors to Align Columns of a Count Matrix. Applies TMM normalization on the counts in the EdgeR object. And put this in a new variable.
+temp_counts <- cpm(edger, log = TRUE)  # Computes counts per million (CPM) or reads per kilobase per million (RPKM) values. (logical, if TRUE then log2 values are returned.)
+
+# rownames(edger): GeneIDs
+# rownames(edger)[apply(counts, 1, function(v) sum(v >= cpm_value))]: For every sample, the LOG2 CPM of a gene is checked against the threshold, if it passes, so if its TRUE, sum() will return 1, if its FALSE, sum will return 0. sum() will keep track of these 1s and 0s and come up with a total number. So if every sample is TRUE, the number will be 6. This final number is checked against the number described below.
+# >= 1/4 * ncol( counts ): This results in a fraction that is 25% of the total number of samples in a dataset.
+selectedFeatures <- rownames( edger )[ apply( temp_counts, 1, function( v ) sum( v >= cpm_value ) ) >= 1/4 * ncol( temp_counts ) ]
+
+# Get high expressed features.
+DGEList_Object <- DGEList_Object[selectedFeatures,, keep.lib.sizes = FALSE] # Filter out the genes that are in the selectedFeatures variable.
+```
+
+# Add genes.
+```{r Annotation}
+table_gene_names <- table_annotation[,c("feature", "geneName")]
+table_gene_names <- table_gene_names[table_gene_names$feature %in% selectedFeatures,]
+
+DGEList_Object$genes <- table_gene_names
+```
+
+# Filter and normalize.
+```{r Filter}
+# We filter out lowly expressed genes.
+table_keep <- filterByExpr(DGEList_Object)
+table(table_keep)
+DGEList_Object <- DGEList_Object[table_keep, , keep.lib.sizes=FALSE]
+```
+
+```{r TMM}
+# TMM normalization is performed to estimate effective library sizes.
+DGEList_Object <- calcNormFactors(DGEList_Object)
+
+# Data exploration.
+table_C3_design_matrix_temp <- table_design_matrix[table_design_matrix$mouse_type == "C3",]
+table_C3_design_matrix_temp <- table_C3_design_matrix_temp[table_C3_design_matrix_temp$PMP22_transgene == "HE",]
+table_C3_design_matrix_temp <- table_C3_design_matrix_temp[table_C3_design_matrix_temp$age %in% c("7w", "9w", "12w"),]
+table_C3_design_matrix <- table_C3_design_matrix_temp[,-1]
+rownames(table_C3_design_matrix) <- table_C3_design_matrix_temp[,1]
+plotMDS(DGEList_Object, labels = table_C3_design_matrix$age)
+```
+
+```{r Design matrix}
+# Then the coefficients X1, X2 and X3 represent the linear, quadratic and cubic time effect,respectively.
+# Hypotheses can be tested for each one of the coefficients.
+
+# To use a cubic regression spline curve with, say 3 degrees of freedom, a design matrix can be constructed as follows.
+table_C3_design_matrix$age <- str_replace_all(table_C3_design_matrix$age, c("w"), "")
+table_C3_design_matrix$age <- as.numeric(table_C3_design_matrix$age)
+cubic_regression <- ns(table_C3_design_matrix$age, df = 2)
+table_design <- model.matrix(~ cubic_regression)
+table_design
+
+# Here the three coefficients do not have any particular meaning. Hypothesis testing would only make sense if the
+# three coefficients are assessed together. The advantage of using a cubic spline curve is that it provides more stable fit at
+# the end points compared to a polynomial.
+
+# The spline curve with 3 degrees of freedonm has 2 knots where cubic polynomials are splined together.
+# In general, choosing a number of degrees of freedom to be in range of 3-5 is reasonable. Setting the degrees
+# of freedom equal to 1 would be equivalent to simple line arregression, i.e., a straight line trend.
+```
+
+```{r Dsipersion}
+# Estimating the dispersion
+# The NB dispersion is estimated using the estimateDisp function. This returns the DGEList object with additional
+# entries for the estimated NB dispersion for each gene. These estimates can be visualized with plotBCV, which
+# shows the root-estimate, i.e., the biological coefficient of variation for each gene.
+dim(DGEList_Object)
+
+DGEList_Object <- estimateDisp(DGEList_Object, table_design)
+sqrt(DGEList_Object$common.dispersion)
+
+plotBCV(DGEList_Object)
+
+# For the QL dispersions, estimation can be performed using the glmQLFit function. This returns a DGEGLM object
+# containing the estimated values of the GLM coefficients for each gene, as well as the fitted mean-QL dispersion
+# trend, the squeezed QL estimates and the prior degrees of freedom (df). These can be visualized with the plotQLDisp function.
+fit <- glmQLFit(DGEList_Object, table_design, robust=TRUE)
+plotQLDisp(fit)
+```
+
+```{r Time course}
+# Time course trend analysis
+# In a time course experiment, we are looking for genes that change expression level over time.
+# Here, the design matrix uses 3 natural spline basis vectors to model smooth changes over 
+# time, without assuming any particular pattern to the trend. We test for a trend by conducting
+# F-tests on 3 df for each gene:
+fit <- glmQLFTest(fit, coef=2:3)
+
+# ThetopTagsfunction lists the top set of genes with most significant time effects.
+tab <- as.data.frame(topTags(fit, n=30))
+
+tab
+#write.csv(tab, file="TopTagsHE.csv", row.names = FALSE)
+
+#tab_full <- as.data.frame(topTags(fit, n=Inf))
+#write.csv(tab_full, file="CompleteSigListHE.csv", row.names = FALSE)
+
+# The total number of genes with significant (5% FDR) changes at different time points can
+# be examined with decideTests.
+summary(decideTests(fit))
+
+# Note that all three spline coefficients should be tested together in this way. It is not meaningful
+# to replace the F-tests with t-tests for the individual coefficients, and similarly the logFC columns
+# of the top table do not have any interpretable meaning.
+# The trends should instead be interpreted by way of trend plots, as we show now.
+
+# Finally, we visualize the fitted spline curves for the top four genes. We start by computing
+# the observed and fitted log-CPM values for each gene:
+logCPM.obs <- cpm(DGEList_Object, log=TRUE, prior.count=fit$prior.count)
+logCPM.fit <- cpm(fit, log=TRUE)
+
+# We then loop through the first four genes in the topTags table, plotting the observed and fitted values for each gene:
+par(mfrow=c(2,2))
+for(i in 1:4) {
+  FlybaseID <- row.names(tab)[i]
+  Symbol <- tab$geneName[i]
+  logCPM.obs.i <- logCPM.obs[FlybaseID,]
+  logCPM.fit.i <- logCPM.fit[FlybaseID,]
+  plot(table_C3_design_matrix$age, logCPM.obs.i, ylab="log-CPM", main=Symbol, pch=16)
+  lines(table_C3_design_matrix$age, logCPM.fit.i, col="red", lwd=2)
+}
+
+par(mfrow=c(1,1))
+
+# In each plot, the red curve shows the fitted log2-CPM for that genes while the black dots
+# show the observed log-CPM values. All four of the genes show increased expression during
+# embryo development, with an up trend especially during the period from 6hrs to 20hrs.
+```
