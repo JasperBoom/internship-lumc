@@ -15,7 +15,7 @@ library(edgeR)
 library(data.table)
 library(tidyverse)
 
-file_location <- "/home/jboom/Temp/lumc-work-storage/time_course/input_files/"
+file_location <- "/home/jboom/Temp/lumc-work-storage/project_332_time_course/input_files/"
 ```
 
 ## Load input files.
@@ -220,6 +220,21 @@ is.de <- decideTestsDGE(res, p.value = 0.05)
 # These functions implement multiple testing procedures for determining whether each log-fold change in a matrix of log-fold
 # changes should be considered significantly different from zero.
 summary(is.de)
+
+# Output the DE genes based on `summary(is.de) and take them from the `topTags` function.
+table_gene_designators <- setDT(as.data.frame(is.de), keep.rownames = TRUE)[]
+table_gene_designators <- table_gene_designators %>%
+  rename(
+    geneID = "rn",
+    geneDesignator = "LR test on 5 degrees of freedom"
+  )
+table_de_genes <- subset(table_gene_designators, geneDesignator == 1 | geneDesignator == -1)
+table_all_genes <- setDT(as.data.frame(topTags(res, n = Inf)), keep.rownames = TRUE)[]
+table_all_genes <- table_all_genes %>%
+  rename(
+    geneID = "rn",
+  )
+table_omnibus_de_genes <- table_all_genes[table_all_genes$geneID %in% table_de_genes$geneID,]
 ```
 
 # Group differences at each timepoint.
@@ -362,6 +377,9 @@ table_all_genes <- table_all_genes %>%
   )
 table_output_dataframe <- table_all_genes[table_all_genes$geneID %in% table_de_genes$geneID,]
 write.csv(table_output_dataframe, file = "C3_changes_between_W5-W3_within_WT.csv", row.names = FALSE)
+
+table_output_dataframe_omnibus_test <- table_output_dataframe[table_output_dataframe$geneID %in% table_omnibus_de_genes$geneID,]
+write.csv(table_output_dataframe_omnibus_test, file = "C3_changes_between_W5-W3_within_WT_omnibus_test_filter.csv", row.names = FALSE)
 ```
 
 ### Changes between W7-W3 within WT.
@@ -390,6 +408,9 @@ table_all_genes <- table_all_genes %>%
   )
 table_output_dataframe <- table_all_genes[table_all_genes$geneID %in% table_de_genes$geneID,]
 write.csv(table_output_dataframe, file = "C3_changes_between_W7-W3_within_WT.csv", row.names = FALSE)
+
+table_output_dataframe_omnibus_test <- table_output_dataframe[table_output_dataframe$geneID %in% table_omnibus_de_genes$geneID,]
+write.csv(table_output_dataframe_omnibus_test, file = "C3_changes_between_W7-W3_within_WT_omnibus_test_filter.csv", row.names = FALSE)
 ```
 
 ### Changes between W9-W3 within WT.
@@ -418,6 +439,9 @@ table_all_genes <- table_all_genes %>%
   )
 table_output_dataframe <- table_all_genes[table_all_genes$geneID %in% table_de_genes$geneID,]
 write.csv(table_output_dataframe, file = "C3_changes_between_W9-W3_within_WT.csv", row.names = FALSE)
+
+table_output_dataframe_omnibus_test <- table_output_dataframe[table_output_dataframe$geneID %in% table_omnibus_de_genes$geneID,]
+write.csv(table_output_dataframe_omnibus_test, file = "C3_changes_between_W9-W3_within_WT_omnibus_test_filter.csv", row.names = FALSE)
 ```
 
 ### Changes between W12-W3 within WT.
@@ -446,6 +470,9 @@ table_all_genes <- table_all_genes %>%
   )
 table_output_dataframe <- table_all_genes[table_all_genes$geneID %in% table_de_genes$geneID,]
 write.csv(table_output_dataframe, file = "C3_changes_between_W12-W3_within_WT.csv", row.names = FALSE)
+
+table_output_dataframe_omnibus_test <- table_output_dataframe[table_output_dataframe$geneID %in% table_omnibus_de_genes$geneID,]
+write.csv(table_output_dataframe_omnibus_test, file = "C3_changes_between_W12-W3_within_WT_omnibus_test_filter.csv", row.names = FALSE)
 ```
 
 # Changes in time within HE.
@@ -476,6 +503,9 @@ table_all_genes <- table_all_genes %>%
   )
 table_output_dataframe <- table_all_genes[table_all_genes$geneID %in% table_de_genes$geneID,]
 write.csv(table_output_dataframe, file = "C3_changes_between_W5-W3_within_HE.csv", row.names = FALSE)
+
+table_output_dataframe_omnibus_test <- table_output_dataframe[table_output_dataframe$geneID %in% table_omnibus_de_genes$geneID,]
+write.csv(table_output_dataframe_omnibus_test, file = "C3_changes_between_W5-W3_within_HE_omnibus_test_filter.csv", row.names = FALSE)
 ```
 
 ### Changes between W7-W3 within HE.
@@ -504,6 +534,9 @@ table_all_genes <- table_all_genes %>%
   )
 table_output_dataframe <- table_all_genes[table_all_genes$geneID %in% table_de_genes$geneID,]
 write.csv(table_output_dataframe, file = "C3_changes_between_W7-W3_within_HE.csv", row.names = FALSE)
+
+table_output_dataframe_omnibus_test <- table_output_dataframe[table_output_dataframe$geneID %in% table_omnibus_de_genes$geneID,]
+write.csv(table_output_dataframe_omnibus_test, file = "C3_changes_between_W7-W3_within_HE_omnibus_test_filter.csv", row.names = FALSE)
 ```
 
 ### Changes between W9-W3 within HE.
@@ -532,6 +565,9 @@ table_all_genes <- table_all_genes %>%
   )
 table_output_dataframe <- table_all_genes[table_all_genes$geneID %in% table_de_genes$geneID,]
 write.csv(table_output_dataframe, file = "C3_changes_between_W9-W3_within_HE.csv", row.names = FALSE)
+
+table_output_dataframe_omnibus_test <- table_output_dataframe[table_output_dataframe$geneID %in% table_omnibus_de_genes$geneID,]
+write.csv(table_output_dataframe_omnibus_test, file = "C3_changes_between_W9-W3_within_HE_omnibus_test_filter.csv", row.names = FALSE)
 ```
 
 ### Changes between W12-W3 within HE.
@@ -560,6 +596,9 @@ table_all_genes <- table_all_genes %>%
   )
 table_output_dataframe <- table_all_genes[table_all_genes$geneID %in% table_de_genes$geneID,]
 write.csv(table_output_dataframe, file = "C3_changes_between_W12-W3_within_HE.csv", row.names = FALSE)
+
+table_output_dataframe_omnibus_test <- table_output_dataframe[table_output_dataframe$geneID %in% table_omnibus_de_genes$geneID,]
+write.csv(table_output_dataframe_omnibus_test, file = "C3_changes_between_W12-W3_within_HE_omnibus_test_filter.csv", row.names = FALSE)
 ```
 
 # Disclaimer.
