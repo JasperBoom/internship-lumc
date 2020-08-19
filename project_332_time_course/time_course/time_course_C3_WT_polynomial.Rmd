@@ -1,7 +1,7 @@
 ---
-title: "time_course_C3_HE_3to7_polynomial"
+title: "time_course_C3_WT_polynomial"
 author: "J Boom"
-date: "13/08/2020"
+date: "07/08/2020"
 output: md_document
 ---
 
@@ -26,7 +26,7 @@ library(gtools)
 library(stringr)
 library(ggplot2)
 
-options(scipen = 999)
+options(scipen = 999, width=120)
 ```
 
 ## Descriptives.
@@ -67,13 +67,11 @@ table(table_counts_plus_design_matrix$group, table_counts_plus_design_matrix$age
 # Generate a compelte table that includes the counts, and the information of the design matrix, for just the C3 model.
 # Create a DGEList (EdgeR object) based on the counts and the C3 model groups.
 
-table_filtered_samples_counts <- table_counts_plus_design_matrix[table_counts_plus_design_matrix$group %in% c("C3.HE"),]
-table_filtered_samples_counts <- table_filtered_samples_counts[table_filtered_samples_counts$age %in% c("3w", "5w", "7w"), vector_gene_names]
+table_filtered_samples_counts <- table_counts_plus_design_matrix[table_counts_plus_design_matrix$group %in% c("C3.WT"), vector_gene_names]
 counts <- t(table_filtered_samples_counts)
-table_counts_plus_design_matrix_C3 <- table_counts_plus_design_matrix[table_counts_plus_design_matrix$group %in% c("C3.HE"),]
-table_counts_plus_design_matrix_C3 <- table_counts_plus_design_matrix_C3[table_counts_plus_design_matrix_C3$age %in% c("3w", "5w", "7w"),]
+table_counts_plus_design_matrix_C3 <- table_counts_plus_design_matrix[table_counts_plus_design_matrix$group %in% c("C3.WT"),]
 table_counts_plus_design_matrix_C3$group <- as.factor(table_counts_plus_design_matrix_C3$group)
-table_counts_plus_design_matrix_C3$group <- relevel(table_counts_plus_design_matrix_C3$group, ref = "C3.HE")
+table_counts_plus_design_matrix_C3$group <- relevel(table_counts_plus_design_matrix_C3$group, ref = "C3.WT")
 
 DGEList_Object <- DGEList(counts = counts, group = table_counts_plus_design_matrix_C3$group)
 ```
@@ -120,8 +118,7 @@ DGEList_Object <- calcNormFactors(DGEList_Object)
 
 # Data exploration.
 table_C3_design_matrix_temp <- table_design_matrix[table_design_matrix$mouse_type == "C3",]
-table_C3_design_matrix_temp <- table_C3_design_matrix_temp[table_C3_design_matrix_temp$PMP22_transgene == "HE",]
-table_C3_design_matrix_temp <- table_C3_design_matrix_temp[table_C3_design_matrix_temp$age %in% c("3w", "5w", "7w"),]
+table_C3_design_matrix_temp <- table_C3_design_matrix_temp[table_C3_design_matrix_temp$PMP22_transgene == "WT",]
 table_C3_design_matrix <- table_C3_design_matrix_temp[,-1]
 rownames(table_C3_design_matrix) <- table_C3_design_matrix_temp[,1]
 plotMDS(DGEList_Object, labels = table_C3_design_matrix$age)
@@ -135,7 +132,7 @@ plotMDS(DGEList_Object, labels = table_C3_design_matrix$age)
 table_C3_design_matrix$age <- str_replace_all(table_C3_design_matrix$age, c("w"), "")
 table_C3_design_matrix$age <- as.numeric(table_C3_design_matrix$age)
 
-polynomial <- poly(table_C3_design_matrix$age, df = 2)
+polynomial <- poly(table_C3_design_matrix$age, df = 3)
 table_design <- model.matrix(~ polynomial)
 table_design
 
@@ -173,20 +170,21 @@ plotQLDisp(fit)
 # Here, the design matrix uses 3 natural spline basis vectors to model smooth changes over 
 # time, without assuming any particular pattern to the trend. We test for a trend by conducting
 # F-tests on 3 df for each gene:
-fit <- glmQLFTest(fit, coef=2:3)
+fit <- glmQLFTest(fit, coef=2:4)
 
-# ThetopTagsfunction lists the top set of genes with most significant time effects.
-tab <- as.data.frame(topTags(fit, n=30))
-
+# The topTagsfunction lists the top set of genes with most significant time effects.
+tab <- topTags(fit, n=30)
 tab
-#write.csv(tab, file="TopTagsHE.csv", row.names = FALSE)
-
-#tab_full <- as.data.frame(topTags(fit, n=Inf))
-#write.csv(tab_full, file="CompleteSigListHE.csv", row.names = FALSE)
+tab <- as.data.frame(topTags(fit, n=30))
 
 # The total number of genes with significant (5% FDR) changes at different time points can
 # be examined with decideTests.
 summary(decideTests(fit))
+summarySigGenes <- summary(decideTests(fit))[2]
+
+sigGenes <- as.data.frame(topTags(fit, n=summarySigGenes))
+sigGeneNames <- sigGenes[,c("feature", "geneName")]
+write.csv(sigGeneNames, file = "sigGenes-C3-WT-polynomial.csv", row.names = FALSE)
 
 # Note that all three spline coefficients should be tested together in this way. It is not meaningful
 # to replace the F-tests with t-tests for the individual coefficients, and similarly the logFC columns
@@ -197,10 +195,13 @@ summary(decideTests(fit))
 # the observed and fitted log-CPM values for each gene:
 logCPM.obs <- cpm(DGEList_Object, log=TRUE, prior.count=fit$prior.count)
 logCPM.fit <- cpm(fit, log=TRUE)
+```
 
+```{r plotting}
 # We then loop through the first four genes in the topTags table, plotting the observed and fitted values for each gene:
 par(mfrow=c(2,2))
-for(i in 1:4) {
+par(mar=c(3,3,3,3))
+for(i in 1:30) {
   FlybaseID <- row.names(tab)[i]
   Symbol <- tab$geneName[i]
   logCPM.obs.i <- logCPM.obs[FlybaseID,]

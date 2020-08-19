@@ -1,5 +1,5 @@
 ---
-title: "time_course_C3_HE_7to12_cubic_regression"
+title: "time_course_C3_HE_7to12_polynomial"
 author: "J Boom"
 date: "13/08/2020"
 output: md_document
@@ -134,8 +134,9 @@ plotMDS(DGEList_Object, labels = table_C3_design_matrix$age)
 # To use a cubic regression spline curve with, say 3 degrees of freedom, a design matrix can be constructed as follows.
 table_C3_design_matrix$age <- str_replace_all(table_C3_design_matrix$age, c("w"), "")
 table_C3_design_matrix$age <- as.numeric(table_C3_design_matrix$age)
-cubic_regression <- ns(table_C3_design_matrix$age, df = 2)
-table_design <- model.matrix(~ cubic_regression)
+
+polynomial <- poly(table_C3_design_matrix$age, df = 2)
+table_design <- model.matrix(~ polynomial)
 table_design
 
 # Here the three coefficients do not have any particular meaning. Hypothesis testing would only make sense if the
@@ -174,18 +175,17 @@ plotQLDisp(fit)
 # F-tests on 3 df for each gene:
 fit <- glmQLFTest(fit, coef=2:3)
 
-# ThetopTagsfunction lists the top set of genes with most significant time effects.
+# The topTagsfunction lists the top set of genes with most significant time effects.
 tab <- as.data.frame(topTags(fit, n=30))
-
-tab
-#write.csv(tab, file="TopTagsHE.csv", row.names = FALSE)
-
-#tab_full <- as.data.frame(topTags(fit, n=Inf))
-#write.csv(tab_full, file="CompleteSigListHE.csv", row.names = FALSE)
 
 # The total number of genes with significant (5% FDR) changes at different time points can
 # be examined with decideTests.
 summary(decideTests(fit))
+summarySigGenes <- summary(decideTests(fit))[2]
+
+sigGenes <- as.data.frame(topTags(fit, n=summarySigGenes))
+sigGeneNames <- sigGenes[,c("feature", "geneName")]
+write.csv(sigGeneNames, file = "sigGenes-C3-HE-7to12-polynomial.csv", row.names = FALSE)
 
 # Note that all three spline coefficients should be tested together in this way. It is not meaningful
 # to replace the F-tests with t-tests for the individual coefficients, and similarly the logFC columns
