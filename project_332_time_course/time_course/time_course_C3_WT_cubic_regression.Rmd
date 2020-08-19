@@ -1,5 +1,5 @@
 ---
-title: "time_course_C3_WT_polynomial"
+title: "time_course_C3_WT_cubic_regression"
 author: "J Boom"
 date: "07/08/2020"
 output: md_document
@@ -26,7 +26,7 @@ library(gtools)
 library(stringr)
 library(ggplot2)
 
-options(scipen = 999)
+options(scipen = 999, width=120)
 ```
 
 ## Descriptives.
@@ -131,9 +131,8 @@ plotMDS(DGEList_Object, labels = table_C3_design_matrix$age)
 # To use a cubic regression spline curve with, say 3 degrees of freedom, a design matrix can be constructed as follows.
 table_C3_design_matrix$age <- str_replace_all(table_C3_design_matrix$age, c("w"), "")
 table_C3_design_matrix$age <- as.numeric(table_C3_design_matrix$age)
-
-polynomial <- poly(table_C3_design_matrix$age, df = 3)
-table_design <- model.matrix(~ polynomial)
+cubic_regression <- ns(table_C3_design_matrix$age, df = 3)
+table_design <- model.matrix(~ cubic_regression)
 table_design
 
 # Here the three coefficients do not have any particular meaning. Hypothesis testing would only make sense if the
@@ -172,18 +171,19 @@ plotQLDisp(fit)
 # F-tests on 3 df for each gene:
 fit <- glmQLFTest(fit, coef=2:4)
 
-# ThetopTagsfunction lists the top set of genes with most significant time effects.
-tab <- as.data.frame(topTags(fit, n=30))
-
+# The topTagsfunction lists the top set of genes with most significant time effects.
+tab <- topTags(fit, n=30)
 tab
-#write.csv(tab, file="TopTagsWT.csv", row.names = FALSE)
-
-#tab_full <- as.data.frame(topTags(fit, n=Inf))
-#write.csv(tab_full, file="CompleteSigListWT.csv", row.names = FALSE)
+tab <- as.data.frame(topTags(fit, n=30))
 
 # The total number of genes with significant (5% FDR) changes at different time points can
 # be examined with decideTests.
 summary(decideTests(fit))
+summarySigGenes <- summary(decideTests(fit))[2]
+
+sigGenes <- as.data.frame(topTags(fit, n=summarySigGenes))
+sigGeneNames <- sigGenes[,c("feature", "geneName")]
+write.csv(sigGeneNames, file = "sigGenes-C3-WT-cubicRegression.csv", row.names = FALSE)
 
 # Note that all three spline coefficients should be tested together in this way. It is not meaningful
 # to replace the F-tests with t-tests for the individual coefficients, and similarly the logFC columns
@@ -194,10 +194,13 @@ summary(decideTests(fit))
 # the observed and fitted log-CPM values for each gene:
 logCPM.obs <- cpm(DGEList_Object, log=TRUE, prior.count=fit$prior.count)
 logCPM.fit <- cpm(fit, log=TRUE)
+```
 
+```{r plotting}
 # We then loop through the first four genes in the topTags table, plotting the observed and fitted values for each gene:
 par(mfrow=c(2,2))
-for(i in 1:4) {
+par(mar=c(3,3,3,3))
+for(i in 1:30) {
   FlybaseID <- row.names(tab)[i]
   Symbol <- tab$geneName[i]
   logCPM.obs.i <- logCPM.obs[FlybaseID,]

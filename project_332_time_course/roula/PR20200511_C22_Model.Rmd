@@ -1,0 +1,570 @@
+---
+title: "Project: #20200511 - RNAseq data"
+author: "Roula Tsonaka & Jasper Boom"
+date: "August 19th, 2020"
+output: md_document
+---
+
+In this report we present the analyses of the time-course RNAseq experiment.
+
+# Setup.
+## Libraries.
+```{r}
+library(stringr)
+library(edgeR)
+library(data.table)
+library(tidyverse)
+
+file_location <- "/home/jboom/Temp/lumc-work-storage/time_course/input_files/"
+```
+
+## Load input files.
+```{r}
+all_samples <- as.data.frame(t(read.delim(paste(file_location, "all_samples.fragments_per_gene", sep = ""), row.names = 1)))
+all_samples <- all_samples[, 1:55471]
+gene.nams <- colnames(all_samples)
+all_samples$mid <- rownames(all_samples)
+sample_id <- read.csv(paste(file_location, "/design_matrix.csv", sep = ""))
+sample_id$sample <- str_replace_all(sample_id$sample, c("-"), ".")
+data_long <- merge(all_samples,  sample_id, by.x = "mid", by.y = "sample")
+data_long$group <- paste(data_long$mouse_type, ".", data_long$PMP22_transgene, sep = "")
+data_long$ID <- unclass(data_long$customer_ID)
+```
+
+In this study `r length(unique(data_long$ID))` mice are considered  at `r length(unique(data_long$age))` timepoints.
+The number of mice per time point is as follows:
+
+## Number of mice per time point.
+```{r}
+table(data_long$age)
+```
+
+The distribution of the mice in the treatment groups is as follows:
+
+## Number of samples per group and timepoint.
+```{r}
+table(data_long$group, data_long$age)
+```
+
+# Analysis of the C22 model.
+```{r}
+# Create a table with just samples from the C22 model groups.
+# Isolate the counts for those samples.
+# Generate a complete table that includes the counts, and the information of the design matrix, for just the C22 model.
+# Create a DGEList (EdgeR object) based on the counts and the C22 model groups.
+# Remove all genes that have a count lower than 10.
+data_temp <- data_long[data_long$group %in% c("C22.WT", "C22.HE"), gene.nams]
+counts <- t(data_temp)
+data_long_C22 <- data_long[data_long$group %in% c("C22.WT", "C22.HE"), ]
+data_long_C22$group <- as.factor(data_long_C22$group)
+data_long_C22$group <- relevel(data_long_C22$group, ref = "C22.WT")
+
+d <- DGEList(counts = counts, group = data_long_C22$group) 
+isexpr <- filterByExpr(d, min.count = 10)
+```
+
+## Rshiny app filtering.
+```{r}
+# cpm_value <- 1 # The Log2CPM cutoff.
+# alpha <- 0.05 # The FDR cutoff (adjusted P-Value).
+
+# d <- d[ rowSums( abs( d$counts ) ) > 1, ] # Filter out genes that don't have a count above one in total (sum of all samples).
+
+# The raw data is filtered based on the input values provided.
+# edger <- calcNormFactors( d, method = "TMM") # Calculate Normalization Factors to Align Columns of a Count Matrix. Applies TMM normalization on the counts in the EdgeR object. And put this in a new variable.
+# temp_counts <- cpm(edger, log = TRUE)  # Computes counts per million (CPM) or reads per kilobase per million (RPKM) values. (logical, if TRUE then log2 values are returned.)
+
+# rownames(edger): GeneIDs
+# rownames(edger)[apply(counts, 1, function(v) sum(v >= cpm_value))]: For every sample, the LOG2 CPM of a gene is checked against the threshold, if it passes, so if its TRUE, sum() will return 1, if its FALSE, sum will return 0. sum() will keep track of these 1s and 0s and come up with a total number. So if every sample is TRUE, the number will be 6. This final number is checked against the number described below.
+# >= 1/4 * ncol( counts ): This results in a fraction that is 25% of the total number of samples in a dataset.
+# selectedFeatures <- rownames( edger )[ apply( temp_counts, 1, function( v ) sum( v >= cpm_value ) ) >= 1/4 * ncol( temp_counts ) ]
+
+# Get high expressed features.
+# d <- d[selectedFeatures,, keep.lib.sizes = FALSE] # Filter out the genes that are in the selectedFeatures variable.
+```
+
+Originally the database contains counts measurements for `r nrow(d)` genes.
+Before running the statistical analysis `r  nrow(d) - sum(isexpr)` genes have been
+excluded such that at least 70\% of the samples in the smallest group contain at least 10 cpm.
+
+```{r}
+# Applies the filter of > 9 counts to the EdgeR object.
+# Add time point and customer ID annotation to the EdgeR object.
+d <- d[isexpr,,keep.lib.sizes=FALSE] # Disable this if Rshiny app filtering is needed.
+d$samples$timepoint <- data_long_C22$age
+d$samples$sampleid <- data_long_C22$ID
+```
+
+Thus, `r nrow(d)` genes are further considered for the analysis.
+Before we run the analyses we inspect the distribution of the unnormalized and normalized counts. The total counts per sample are as follows:
+
+```{r}
+d$samples$lib.size # Shows total number of counts per sample for model C22.
+barplot(d$samples$lib.size,names=colnames(d$samples$sampleid),las=2)
+# The las argument allows to change the orientation of the axis labels.
+# 0: always parallel to the axis.
+# 1: always horizontal.
+# 2: always perpendicular to the axis.
+# 3: always vertical.
+title("Barplot of library sizes (unnormalized counts)")
+```
+
+```{r}
+logcounts <- cpm(d,log=TRUE,normalized.lib.sizes = FALSE) # Calculate the CPMs and transform to log scale.
+boxplot(logcounts, xlab="", ylab="Log2 counts per million",
+        las=2,names=d$samples$sampleid)
+abline(h=median(logcounts),col="blue")
+title("Boxplots of logCPMs (unnormalised)")
+```
+
+```{r}
+# calcNormFactors does TMM normalization, after which you calculate CPM.
+d <- calcNormFactors(d)
+logcounts <- cpm(d,log=TRUE)
+boxplot(logcounts, xlab="", ylab="Log2 counts per million",las=2,
+        names=d$samples$sampleid)
+abline(h=median(logcounts),col="blue")
+title("Boxplots of logCPMs (normalised)")
+```
+
+```{r}
+# Per sample in C22 model normalized factor, but what do these values mean?
+# Numeric vector of normalization factors that modify the library sizes.
+hist(d$samples$norm.factors, breaks=21) 
+```
+
+## The performance of the TMM normalization procedure can be examined using mean-difference (MD) plots each sample versus the mean of the other.
+```{r}
+plotMD(cpm(d, log = TRUE), column = 1)
+abline(h =0, col ="red", lty =2, lwd =2)
+```
+
+## The distribution of samples is investigated using multidimensional scaling plot. The coloring is based on the groups.
+```{r}
+plotMDS(d, col=as.numeric(d$samples$group), labels=d$samples$group)
+```
+
+```{r}
+design <- model.matrix(~ age*group, data = data_long_C22)
+colnames(design) <- make.names(colnames(design))
+d <- estimateDisp(d, design, robust = TRUE)
+# Estimate common, trended and tagwise negative binomial dispersions by weighted likelihood empirical bayes.
+# This function calculates a matrix of likelihoods for each tag at a set of dispersion grid points, and then applies
+# weighted likelihood empirical Bayes method to obtain posterior dispersion estimates. If there is no design matrix,
+# it calculates the quantile conditional likelihood for each tag and then maximizes it. In this case, it is similar
+# to the function estimateCommonDisp and estimateTagwiseDisp. If a design matrix is given, it calculates the adjusted
+# profile log-likelihood for each tag and then maximizes it. In this case, it is similar to the
+# functions estimateGLMCommonDisp, estimateGLMTrendedDisp and estimateGLMTagwiseDisp.
+
+# Note that the terms `tag' and `gene' are synonymous here.
+fit <- glmQLFit(d, design, robust = TRUE)
+# Fit a quasi-likelihood negative binomial generalized log-linear model to count data. Conduct genewise statistical
+# tests for a given coefficient or contrast.
+
+# glmQLFit and glmQLFTest implement the quasi-likelihood (QL) methods of Lund et al (2012), with some enhancements
+# and with slightly different glm, trend and FDR methods. See Lun et al (2015) for a tutorial describing the use of
+# glmQLFit and glmQLFit as part of a complete analysis pipeline. Another case study using glmQLFit and glmQLFTest is
+# given in Section 4.7 of the edgeR User's Guide.
+
+# glmQLFit is similar to glmFit except that it also estimates QL dispersion values. It calls the limma function
+# squeezeVar to conduct empirical Bayes moderation of the genewise QL dispersions. If robust=TRUE, then the robust
+# hyperparameter estimation features of squeezeVar are used (Phipson et al, 2013). If abundance.trend=TRUE, then a
+# prior trend is estimated based on the average logCPMs.
+
+# glmQLFit gives special attention to handling of zero counts, and in particular to situations when fitted values
+# of zero provide no useful residual degrees of freedom for estimating the QL dispersion. The usual residual degrees
+# of freedom are returned as df.residual while the adjusted residual degrees of freedom are returned as df.residuals.zeros.
+
+# glmQLFTest is similar to glmLRT except that it replaces likelihood ratio tests with empirical Bayes quasi
+# likelihood F-tests. The p-values from glmQLFTest are always greater than or equal to those that would be obtained
+# from glmLRT using the same negative binomial dispersions.
+```
+
+# Omnibus test: group differences in at least 1 timepoint.
+## Our first goal is to identify genes that are differentially expressed between the two groups in at least one timepoint.
+```{r}
+contrast.matrix <- matrix(0, nrow = ncol(design), ncol = 5)
+rownames(contrast.matrix) <- colnames(design)
+contrast.matrix[c("groupC22.HE"), 1] <- c(1)
+contrast.matrix[c("groupC22.HE", "age5w.groupC22.HE"), 2] <- c(1, 1)
+contrast.matrix[c("groupC22.HE", "age7w.groupC22.HE"), 3] <- c(1, 1)
+contrast.matrix[c("groupC22.HE", "age9w.groupC22.HE"), 4] <- c(1, 1)
+contrast.matrix[c("groupC22.HE", "agevw.groupC22.HE"), 5] <- c(1, 1)
+
+res <- glmQLFTest(fit, contrast = contrast.matrix)
+# Fit a quasi-likelihood negative binomial generalized log-linear model to count data. Conduct genewise statistical
+# tests for a given coefficient or contrast.
+
+# glmQLFit and glmQLFTest implement the quasi-likelihood (QL) methods of Lund et al (2012), with some enhancements
+# and with slightly different glm, trend and FDR methods. See Lun et al (2015) for a tutorial describing the use of
+# glmQLFit and glmQLFit as part of a complete analysis pipeline. Another case study using glmQLFit and glmQLFTest is
+# given in Section 4.7 of the edgeR User's Guide.
+
+# glmQLFit is similar to glmFit except that it also estimates QL dispersion values. It calls the limma function
+# squeezeVar to conduct empirical Bayes moderation of the genewise QL dispersions. If robust=TRUE, then the robust
+# hyperparameter estimation features of squeezeVar are used (Phipson et al, 2013). If abundance.trend=TRUE, then a
+# prior trend is estimated based on the average logCPMs.
+
+# glmQLFit gives special attention to handling of zero counts, and in particular to situations when fitted values
+# of zero provide no useful residual degrees of freedom for estimating the QL dispersion. The usual residual degrees
+# of freedom are returned as df.residual while the adjusted residual degrees of freedom are returned as df.residuals.zeros.
+
+# glmQLFTest is similar to glmLRT except that it replaces likelihood ratio tests with empirical Bayes quasi
+# likelihood F-tests. The p-values from glmQLFTest are always greater than or equal to those that would be obtained
+# from glmLRT using the same negative binomial dispersions.
+topTags(res) # Extracts the top DE tags in a data frame for a given pair of groups, ranked by p-value or absolute log-fold change.
+is.de <- decideTestsDGE(res, p.value = 0.05)
+# Classify a series of related differential expression statistics as up, down or not significant. A number of different
+# multiple testing schemes are offered which adjust for multiple testing down the genes as well as across contrasts for each gene.
+
+# These functions implement multiple testing procedures for determining whether each log-fold change in a matrix of log-fold
+# changes should be considered significantly different from zero.
+summary(is.de)
+```
+
+# Group differences at each timepoint.
+## Next we will study which genes are differentially expressed between the two groups at each timepoint.
+### Group differences at W3.
+```{r}
+contrast.matrix3 <- matrix(0, nrow = ncol(design), ncol = 1)
+rownames(contrast.matrix3) <- colnames(design)
+contrast.matrix3[c("groupC22.HE"), 1] <- c(1)
+res <- glmQLFTest(fit, contrast = contrast.matrix3)
+topTags(res, n = 21)
+is.de <- decideTestsDGE(res, p.value = 0.05)
+summary(is.de)
+plotSmear(res, de.tags = rownames(res)[is.de!=0])
+```
+
+### Group differences at W5.
+```{r}
+contrast.matrix5 <- matrix(0, nrow = ncol(design), ncol = 1)
+rownames(contrast.matrix5) <- colnames(design)
+contrast.matrix5[c("groupC22.HE", "age5w.groupC22.HE"), 1] <- c(1, 1)
+res <- glmQLFTest(fit, contrast = contrast.matrix5)
+topTags(res)
+is.de <- decideTestsDGE(res, p.value = 0.05)
+summary(is.de)
+plotSmear(res, de.tags = rownames(res)[is.de!=0])
+```
+
+### Group differences at W7.
+```{r}
+contrast.matrix7 <- matrix(0, nrow = ncol(design), ncol = 1)
+rownames(contrast.matrix7) <- colnames(design)
+contrast.matrix7[c("groupC22.HE", "age7w.groupC22.HE"), 1] <- c(1, 1)
+res <- glmQLFTest(fit, contrast = contrast.matrix7)
+topTags(res)
+is.de <- decideTestsDGE(res, p.value = 0.05)
+summary(is.de)
+plotSmear(res, de.tags = rownames(res)[is.de!=0])
+```
+
+### Group differences at W9.
+```{r}
+contrast.matrix9 <- matrix(0, nrow = ncol(design), ncol = 1)
+rownames(contrast.matrix9) <- colnames(design)
+contrast.matrix9[c("groupC22.HE", "age9w.groupC22.HE"), 1] <- c(1, 1)
+res <- glmQLFTest(fit, contrast = contrast.matrix9)
+topTags(res)
+is.de <- decideTestsDGE(res, p.value = 0.05)
+summary(is.de)
+plotSmear(res, de.tags = rownames(res)[is.de!=0])
+```
+
+### Group differences at W12.
+```{r}
+contrast.matrix12 <- matrix(0, nrow = ncol(design), ncol = 1)
+rownames(contrast.matrix12) <- colnames(design)
+contrast.matrix12[c("groupC22.HE", "agevw.groupC22.HE"), 1] <- c(1, 1)
+res <- glmQLFTest(fit, contrast = contrast.matrix12)
+topTags(res)
+is.de <- decideTestsDGE(res, p.value = 0.05)
+summary(is.de)
+plotSmear(res, de.tags = rownames(res)[is.de!=0])
+```
+
+# Group differences in slopes
+## Next we will test for which genes the mean change at each timepoint versus week 3 is statistically different between HE and WT. 
+### Group differences in changes between W5-W3.
+````{r}
+contrast.matrix <- matrix(0, nrow = ncol(design), ncol = 1)
+rownames(contrast.matrix) <- colnames(design)
+contrast.matrix[c("age5w.groupC22.HE"), 1] <- c(1)
+res <- glmQLFTest(fit, contrast = contrast.matrix)
+topTags(res)
+is.de <- decideTestsDGE(res, p.value = 0.05)
+summary(is.de)
+plotSmear(res, de.tags = rownames(res)[is.de!=0])
+```
+
+### Group differences in changes between W7-W3.
+```{r}
+contrast.matrix <- matrix(0, nrow = ncol(design), ncol = 1)
+rownames(contrast.matrix) <- colnames(design)
+contrast.matrix[c("age7w.groupC22.HE"), 1] <- c(1)
+res <- glmQLFTest(fit, contrast = contrast.matrix)
+topTags(res)
+is.de <- decideTestsDGE(res, p.value = 0.05)
+summary(is.de)
+plotSmear(res, de.tags = rownames(res)[is.de!=0])
+```
+
+### Group differences in changes between W9-W3.
+```{r}
+contrast.matrix <- matrix(0, nrow = ncol(design), ncol = 1)
+rownames(contrast.matrix) <- colnames(design)
+contrast.matrix[c("age9w.groupC22.HE"), 1] <- c(1)
+res <- glmQLFTest(fit, contrast = contrast.matrix)
+topTags(res)
+is.de <- decideTestsDGE(res, p.value = 0.05)
+summary(is.de)
+plotSmear(res, de.tags = rownames(res)[is.de!=0])
+```
+
+### Group differences in changes between W12-W3.
+```{r}
+contrast.matrix <- matrix(0, nrow = ncol(design), ncol = 1)
+rownames(contrast.matrix) <- colnames(design)
+contrast.matrix[c("agevw.groupC22.HE"), 1] <- c(1)
+res <- glmQLFTest(fit, contrast = contrast.matrix)
+topTags(res)
+is.de <- decideTestsDGE(res, p.value = 0.05)
+summary(is.de)
+plotSmear(res, de.tags = rownames(res)[is.de!=0])
+```
+
+# Changes in time within WT.
+## Next we test which genes show a statistically significant change at each timepoint versus week 3 within WT. 
+### Changes between W5-W3 within WT.
+```{r}
+contrast.matrix <- matrix(0, nrow = ncol(design), ncol = 1)
+rownames(contrast.matrix) <- colnames(design)
+contrast.matrix[c("age5w"), 1] <- c(1)
+res <- glmQLFTest(fit, contrast = contrast.matrix)
+topTags(res)
+is.de <- decideTestsDGE(res, p.value = 0.05)
+summary(is.de)
+plotSmear(res, de.tags = rownames(res)[is.de!=0])
+
+# Output the DE genes based on `summary(is.de) and take them from the `topTags` function.
+table_gene_designators <- setDT(as.data.frame(is.de), keep.rownames = TRUE)[]
+table_gene_designators <- table_gene_designators %>%
+  rename(
+    geneID = "rn",
+    geneDesignator = "1*age5w"
+  )
+table_de_genes <- subset(table_gene_designators, geneDesignator == 1 | geneDesignator == -1)
+table_all_genes <- setDT(as.data.frame(topTags(res, n = Inf)), keep.rownames = TRUE)[]
+table_all_genes <- table_all_genes %>%
+  rename(
+    geneID = "rn",
+  )
+table_output_dataframe <- table_all_genes[table_all_genes$geneID %in% table_de_genes$geneID,]
+write.csv(table_output_dataframe, file = "C22_changes_between_W5-W3_within_WT.csv", row.names = FALSE)
+```
+
+### Changes between W7-W3 within WT.
+```{r}
+contrast.matrix <- matrix(0, nrow = ncol(design), ncol = 1)
+rownames(contrast.matrix) <- colnames(design)
+contrast.matrix[c("age7w"), 1] <- c(1)
+res <- glmQLFTest(fit, contrast = contrast.matrix)
+topTags(res)
+is.de <- decideTestsDGE(res, p.value = 0.05)
+summary(is.de)
+plotSmear(res, de.tags = rownames(res)[is.de!=0])
+
+# Output the DE genes based on `summary(is.de) and take them from the `topTags` function.
+table_gene_designators <- setDT(as.data.frame(is.de), keep.rownames = TRUE)[]
+table_gene_designators <- table_gene_designators %>%
+  rename(
+    geneID = "rn",
+    geneDesignator = "1*age7w"
+  )
+table_de_genes <- subset(table_gene_designators, geneDesignator == 1 | geneDesignator == -1)
+table_all_genes <- setDT(as.data.frame(topTags(res, n = Inf)), keep.rownames = TRUE)[]
+table_all_genes <- table_all_genes %>%
+  rename(
+    geneID = "rn",
+  )
+table_output_dataframe <- table_all_genes[table_all_genes$geneID %in% table_de_genes$geneID,]
+write.csv(table_output_dataframe, file = "C22_changes_between_W7-W3_within_WT.csv", row.names = FALSE)
+```
+
+### Changes between W9-W3 within WT.
+```{r}
+contrast.matrix <- matrix(0, nrow = ncol(design), ncol = 1)
+rownames(contrast.matrix) <- colnames(design)
+contrast.matrix[c("age9w"), 1] <- c(1)
+res <- glmQLFTest(fit, contrast = contrast.matrix)
+topTags(res)
+is.de <- decideTestsDGE(res, p.value = 0.05)
+summary(is.de)
+plotSmear(res, de.tags = rownames(res)[is.de!=0])
+
+# Output the DE genes based on `summary(is.de) and take them from the `topTags` function.
+table_gene_designators <- setDT(as.data.frame(is.de), keep.rownames = TRUE)[]
+table_gene_designators <- table_gene_designators %>%
+  rename(
+    geneID = "rn",
+    geneDesignator = "1*age9w"
+  )
+table_de_genes <- subset(table_gene_designators, geneDesignator == 1 | geneDesignator == -1)
+table_all_genes <- setDT(as.data.frame(topTags(res, n = Inf)), keep.rownames = TRUE)[]
+table_all_genes <- table_all_genes %>%
+  rename(
+    geneID = "rn",
+  )
+table_output_dataframe <- table_all_genes[table_all_genes$geneID %in% table_de_genes$geneID,]
+write.csv(table_output_dataframe, file = "C22_changes_between_W9-W3_within_WT.csv", row.names = FALSE)
+```
+
+### Changes between W12-W3 within WT.
+```{r}
+contrast.matrix <- matrix(0, nrow = ncol(design), ncol = 1)
+rownames(contrast.matrix) <- colnames(design)
+contrast.matrix[c("agevw"), 1] <- c(1)
+res <- glmQLFTest(fit, contrast = contrast.matrix)
+topTags(res)
+is.de <- decideTestsDGE(res, p.value = 0.05)
+summary(is.de)
+plotSmear(res, de.tags = rownames(res)[is.de!=0])
+
+# Output the DE genes based on `summary(is.de) and take them from the `topTags` function.
+table_gene_designators <- setDT(as.data.frame(is.de), keep.rownames = TRUE)[]
+table_gene_designators <- table_gene_designators %>%
+  rename(
+    geneID = "rn",
+    geneDesignator = "1*agevw"
+  )
+table_de_genes <- subset(table_gene_designators, geneDesignator == 1 | geneDesignator == -1)
+table_all_genes <- setDT(as.data.frame(topTags(res, n = Inf)), keep.rownames = TRUE)[]
+table_all_genes <- table_all_genes %>%
+  rename(
+    geneID = "rn",
+  )
+table_output_dataframe <- table_all_genes[table_all_genes$geneID %in% table_de_genes$geneID,]
+write.csv(table_output_dataframe, file = "C22_changes_between_W12-W3_within_WT.csv", row.names = FALSE)
+```
+
+# Changes in time within HE.
+## Next we test which genes show a statistically significant change at each timepoint versus week 3 within HE. 
+### Changes between W5-W3 within HE.
+```{r}
+contrast.matrix <- matrix(0, nrow = ncol(design), ncol = 1)
+rownames(contrast.matrix) <- colnames(design)
+contrast.matrix[c("age5w", "age5w.groupC22.HE"), 1] <- c(1, 1)
+res <- glmQLFTest(fit, contrast = contrast.matrix)
+topTags(res)
+is.de <- decideTestsDGE(res, p.value = 0.05)
+summary(is.de)
+plotSmear(res, de.tags = rownames(res)[is.de!=0])
+
+# Output the DE genes based on `summary(is.de) and take them from the `topTags` function.
+table_gene_designators <- setDT(as.data.frame(is.de), keep.rownames = TRUE)[]
+table_gene_designators <- table_gene_designators %>%
+  rename(
+    geneID = "rn",
+    geneDesignator = "1*age5w 1*age5w.groupC22.HE"
+  )
+table_de_genes <- subset(table_gene_designators, geneDesignator == 1 | geneDesignator == -1)
+table_all_genes <- setDT(as.data.frame(topTags(res, n = Inf)), keep.rownames = TRUE)[]
+table_all_genes <- table_all_genes %>%
+  rename(
+    geneID = "rn",
+  )
+table_output_dataframe <- table_all_genes[table_all_genes$geneID %in% table_de_genes$geneID,]
+write.csv(table_output_dataframe, file = "C22_changes_between_W5-W3_within_HE.csv", row.names = FALSE)
+```
+
+### Changes between W7-W3 within HE.
+```{r}
+contrast.matrix <- matrix(0, nrow = ncol(design), ncol = 1)
+rownames(contrast.matrix) <- colnames(design)
+contrast.matrix[c("age7w", "age7w.groupC22.HE"), 1] <- c(1, 1)
+res <- glmQLFTest(fit, contrast = contrast.matrix)
+topTags(res)
+is.de <- decideTestsDGE(res, p.value = 0.05)
+summary(is.de)
+plotSmear(res, de.tags = rownames(res)[is.de!=0])
+
+# Output the DE genes based on `summary(is.de) and take them from the `topTags` function.
+table_gene_designators <- setDT(as.data.frame(is.de), keep.rownames = TRUE)[]
+table_gene_designators <- table_gene_designators %>%
+  rename(
+    geneID = "rn",
+    geneDesignator = "1*age7w 1*age7w.groupC22.HE"
+  )
+table_de_genes <- subset(table_gene_designators, geneDesignator == 1 | geneDesignator == -1)
+table_all_genes <- setDT(as.data.frame(topTags(res, n = Inf)), keep.rownames = TRUE)[]
+table_all_genes <- table_all_genes %>%
+  rename(
+    geneID = "rn",
+  )
+table_output_dataframe <- table_all_genes[table_all_genes$geneID %in% table_de_genes$geneID,]
+write.csv(table_output_dataframe, file = "C22_changes_between_W7-W3_within_HE.csv", row.names = FALSE)
+```
+
+### Changes between W9-W3 within HE.
+```{r}
+contrast.matrix <- matrix(0, nrow = ncol(design), ncol = 1)
+rownames(contrast.matrix) <- colnames(design)
+contrast.matrix[c("age9w", "age9w.groupC22.HE"), 1] <- c(1, 1)
+res <- glmQLFTest(fit, contrast = contrast.matrix)
+topTags(res)
+is.de <- decideTestsDGE(res, p.value = 0.05)
+summary(is.de)
+plotSmear(res, de.tags = rownames(res)[is.de!=0])
+
+# Output the DE genes based on `summary(is.de) and take them from the `topTags` function.
+table_gene_designators <- setDT(as.data.frame(is.de), keep.rownames = TRUE)[]
+table_gene_designators <- table_gene_designators %>%
+  rename(
+    geneID = "rn",
+    geneDesignator = "1*age9w 1*age9w.groupC22.HE"
+  )
+table_de_genes <- subset(table_gene_designators, geneDesignator == 1 | geneDesignator == -1)
+table_all_genes <- setDT(as.data.frame(topTags(res, n = Inf)), keep.rownames = TRUE)[]
+table_all_genes <- table_all_genes %>%
+  rename(
+    geneID = "rn",
+  )
+table_output_dataframe <- table_all_genes[table_all_genes$geneID %in% table_de_genes$geneID,]
+write.csv(table_output_dataframe, file = "C22_changes_between_W9-W3_within_HE.csv", row.names = FALSE)
+```
+
+### Changes between W12-W3 within HE.
+```{r}
+contrast.matrix <- matrix(0, nrow = ncol(design), ncol = 1)
+rownames(contrast.matrix) <- colnames(design)
+contrast.matrix[c("agevw", "agevw.groupC22.HE"), 1] <- c(1, 1)
+res <- glmQLFTest(fit, contrast = contrast.matrix)
+topTags(res)
+is.de <- decideTestsDGE(res, p.value = 0.05)
+summary(is.de)
+plotSmear(res, de.tags = rownames(res)[is.de!=0])
+
+# Output the DE genes based on `summary(is.de) and take them from the `topTags` function.
+table_gene_designators <- setDT(as.data.frame(is.de), keep.rownames = TRUE)[]
+table_gene_designators <- table_gene_designators %>%
+  rename(
+    geneID = "rn",
+    geneDesignator = "1*agevw 1*agevw.groupC22.HE"
+  )
+table_de_genes <- subset(table_gene_designators, geneDesignator == 1 | geneDesignator == -1)
+table_all_genes <- setDT(as.data.frame(topTags(res, n = Inf)), keep.rownames = TRUE)[]
+table_all_genes <- table_all_genes %>%
+  rename(
+    geneID = "rn",
+  )
+table_output_dataframe <- table_all_genes[table_all_genes$geneID %in% table_de_genes$geneID,]
+write.csv(table_output_dataframe, file = "C22_changes_between_W12-W3_within_HE.csv", row.names = FALSE)
+```
+
+# Disclaimer.
+This report has been developed for the purposes of this project only. For changes you are advised to contact the author.
+
+```{r}
+sessionInfo()
+```
