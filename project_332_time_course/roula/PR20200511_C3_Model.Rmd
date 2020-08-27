@@ -311,6 +311,25 @@ topTags(res)
 is.de <- decideTestsDGE(res, p.value = 0.05)
 summary(is.de)
 plotSmear(res, de.tags = rownames(res)[is.de!=0])
+
+# Output the DE genes based on `summary(is.de) and take them from the `topTags` function.
+table_gene_designators <- setDT(as.data.frame(is.de), keep.rownames = TRUE)[]
+table_gene_designators <- table_gene_designators %>%
+  rename(
+    geneID = "rn",
+    geneDesignator = "1*age5w.groupC3.HE"
+  )
+table_de_genes <- subset(table_gene_designators, geneDesignator == 1 | geneDesignator == -1)
+table_all_genes <- setDT(as.data.frame(topTags(res, n = Inf)), keep.rownames = TRUE)[]
+table_all_genes <- table_all_genes %>%
+  rename(
+    geneID = "rn",
+  )
+table_output_dataframe <- table_all_genes[table_all_genes$geneID %in% table_de_genes$geneID,]
+write.csv(table_output_dataframe, file = "C3_changes_between_W5-W3_between_HE_and_WT.csv", row.names = FALSE)
+
+table_output_dataframe_omnibus_test <- table_output_dataframe[table_output_dataframe$geneID %in% table_omnibus_de_genes$geneID,]
+write.csv(table_output_dataframe_omnibus_test, file = "C3_changes_between_W5-W3_between_HE_and_WT_omnibus_test_filter.csv", row.names = FALSE)
 ```
 
 ### Group differences in changes between W7-W3.
@@ -323,6 +342,25 @@ topTags(res)
 is.de <- decideTestsDGE(res, p.value = 0.05)
 summary(is.de)
 plotSmear(res, de.tags = rownames(res)[is.de!=0])
+
+# Output the DE genes based on `summary(is.de) and take them from the `topTags` function.
+table_gene_designators <- setDT(as.data.frame(is.de), keep.rownames = TRUE)[]
+table_gene_designators <- table_gene_designators %>%
+  rename(
+    geneID = "rn",
+    geneDesignator = "1*age7w.groupC3.HE"
+  )
+table_de_genes <- subset(table_gene_designators, geneDesignator == 1 | geneDesignator == -1)
+table_all_genes <- setDT(as.data.frame(topTags(res, n = Inf)), keep.rownames = TRUE)[]
+table_all_genes <- table_all_genes %>%
+  rename(
+    geneID = "rn",
+  )
+table_output_dataframe <- table_all_genes[table_all_genes$geneID %in% table_de_genes$geneID,]
+write.csv(table_output_dataframe, file = "C3_changes_between_W7-W3_between_HE_and_WT.csv", row.names = FALSE)
+
+table_output_dataframe_omnibus_test <- table_output_dataframe[table_output_dataframe$geneID %in% table_omnibus_de_genes$geneID,]
+write.csv(table_output_dataframe_omnibus_test, file = "C3_changes_between_W7-W3_between_HE_and_WT_omnibus_test_filter.csv", row.names = FALSE)
 ```
 
 ### Group differences in changes between W9-W3.
@@ -335,6 +373,25 @@ topTags(res)
 is.de <- decideTestsDGE(res, p.value = 0.05)
 summary(is.de)
 plotSmear(res, de.tags = rownames(res)[is.de!=0])
+
+# Output the DE genes based on `summary(is.de) and take them from the `topTags` function.
+table_gene_designators <- setDT(as.data.frame(is.de), keep.rownames = TRUE)[]
+table_gene_designators <- table_gene_designators %>%
+  rename(
+    geneID = "rn",
+    geneDesignator = "1*age9w.groupC3.HE"
+  )
+table_de_genes <- subset(table_gene_designators, geneDesignator == 1 | geneDesignator == -1)
+table_all_genes <- setDT(as.data.frame(topTags(res, n = Inf)), keep.rownames = TRUE)[]
+table_all_genes <- table_all_genes %>%
+  rename(
+    geneID = "rn",
+  )
+table_output_dataframe <- table_all_genes[table_all_genes$geneID %in% table_de_genes$geneID,]
+write.csv(table_output_dataframe, file = "C3_changes_between_W9-W3_between_HE_and_WT.csv", row.names = FALSE)
+
+table_output_dataframe_omnibus_test <- table_output_dataframe[table_output_dataframe$geneID %in% table_omnibus_de_genes$geneID,]
+write.csv(table_output_dataframe_omnibus_test, file = "C3_changes_between_W9-W3_between_HE_and_WT_omnibus_test_filter.csv", row.names = FALSE)
 ```
 
 ### Group differences in changes between W12-W3.
@@ -347,6 +404,25 @@ topTags(res)
 is.de <- decideTestsDGE(res, p.value = 0.05)
 summary(is.de)
 plotSmear(res, de.tags = rownames(res)[is.de!=0])
+
+# Output the DE genes based on `summary(is.de) and take them from the `topTags` function.
+table_gene_designators <- setDT(as.data.frame(is.de), keep.rownames = TRUE)[]
+table_gene_designators <- table_gene_designators %>%
+  rename(
+    geneID = "rn",
+    geneDesignator = "1*agevw.groupC3.HE"
+  )
+table_de_genes <- subset(table_gene_designators, geneDesignator == 1 | geneDesignator == -1)
+table_all_genes <- setDT(as.data.frame(topTags(res, n = Inf)), keep.rownames = TRUE)[]
+table_all_genes <- table_all_genes %>%
+  rename(
+    geneID = "rn",
+  )
+table_output_dataframe <- table_all_genes[table_all_genes$geneID %in% table_de_genes$geneID,]
+write.csv(table_output_dataframe, file = "C3_changes_between_W12-W3_between_HE_and_WT.csv", row.names = FALSE)
+
+table_output_dataframe_omnibus_test <- table_output_dataframe[table_output_dataframe$geneID %in% table_omnibus_de_genes$geneID,]
+write.csv(table_output_dataframe_omnibus_test, file = "C3_changes_between_W12-W3_between_HE_and_WT_omnibus_test_filter.csv", row.names = FALSE)
 ```
 
 # Changes in time within WT.
