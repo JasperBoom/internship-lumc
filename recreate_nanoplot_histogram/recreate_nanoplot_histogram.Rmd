@@ -1,0 +1,49 @@
+---
+    title: "Recreate NanoPlot histograms."
+    author: "Jasper Boom"
+    date: "`r format(Sys.time(), '%d %B %Y %T')`"
+    output:
+        md_document:
+            toc: true
+        html_document:
+            toc: true
+---
+
+# Loading libraries:
+```{r}
+library(data.table)
+library(tidyverse)
+```
+
+# Loading input files:
+```{r}
+KOE4641 <- read.table("KOE4641_NanoPlot-data.tsv.gz", header = TRUE, sep = "\t")
+KOE4642 <- read.table("KOE4642_NanoPlot-data.tsv.gz", header = TRUE, sep = "\t")
+KOE4643 <- read.table("KOE4643_NanoPlot-data.tsv.gz", header = TRUE, sep = "\t")
+KOE4644 <- read.table("KOE4644_NanoPlot-data.tsv.gz", header = TRUE, sep = "\t")
+MON3618 <- read.table("MON3618_NanoPlot-data.tsv.gz", header = TRUE, sep = "\t")
+MON3619 <- read.table("MON3619_NanoPlot-data.tsv.gz", header = TRUE, sep = "\t")
+```
+
+# Generating plots:
+```{r}
+df1 <- data.frame(x = KOE4641$lengths, label = rep("KOE4641", 1243918))
+df2 <- data.frame(x = KOE4642$lengths, label = rep("KOE4642", 1910425))
+df3 <- data.frame(x = MON3618$lengths, label = rep("MON3618", 1611306))
+
+cytokines <- rbind(df1, df2, df3)
+
+ggplot(cytokines, aes(x, fill = label)) +
+  geom_density(color = "black", alpha = 0.7) +
+  scale_fill_manual(values = c("dodgerblue1", "dodgerblue2", "dodgerblue3"))
+
+df4 <- data.frame(x = KOE4643$lengths, label = rep("KOE4643", 1240925))
+df5 <- data.frame(x = KOE4644$lengths, label = rep("KOE4644", 1466103))
+df6 <- data.frame(x = MON3619$lengths, label = rep("MON3619", 1806616))
+
+control <- rbind(df4, df5, df6)
+
+ggplot(control, aes(x, fill = label)) +
+  geom_density(color = "black", alpha = 0.7) +
+  scale_fill_manual(values = c("coral1", "coral2", "coral3"))
+```
