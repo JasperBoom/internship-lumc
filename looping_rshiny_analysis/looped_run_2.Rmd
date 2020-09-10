@@ -57,7 +57,7 @@ data_counts <- read.table("all_samples.fragments_per_gene.gz", row.names="featur
 data_annotation <- read.table("annotation.tsv", row.names="feature", header=T, check.names=F, sep="\t")
 
 designs <- list(list(design="C22_HE_3w5w.csv", matrix_v1="5w", matrix_v2="3w", name="C22_HE_3w5w"),
-	            list(design="C22_HE_7w9w.csv", matrix_v1="9w", matrix_v2="7w", name="C22_HE_7w9w"),
+	        list(design="C22_HE_7w9w.csv", matrix_v1="9w", matrix_v2="7w", name="C22_HE_7w9w"),
                 list(design="C22_WT_3w5w.csv", matrix_v1="5w", matrix_v2="3w", name="C22_WT_3w5w"),
                 list(design="C22_WT_7w9w.csv", matrix_v1="9w", matrix_v2="7w", name="C22_WT_7w9w"),
                 list(design="C3_HE_3w5w.csv", matrix_v1="5w", matrix_v2="3w", name="C3_HE_3w5w"),
