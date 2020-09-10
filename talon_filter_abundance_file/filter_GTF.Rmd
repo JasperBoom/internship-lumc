@@ -1,6 +1,6 @@
 ---
     title: "Filter GTF file Sofia."
-    author: "Jasper Boom"
+    author: "J Boom"
     date: "`r format(Sys.time(), '%d %B %Y %T')`"
     output:
         md_document:
@@ -9,28 +9,30 @@
             toc: true
 ---
 
-# Loading libraries:
-```{r setup, message = FALSE, warning = FALSE}
+# Loading libraries.
+```{r}
 library(data.table)
 library(tidyverse)
+
+options(scipen = 999)
 ```
 
-# Filters steps:
+# Filters steps.
 ## Remove all transcripts that are not from TALON.
 ## Create 2 tables, one for group one (KOE4641, KOE4642, MON3618) & one for group two (KOE4643, KOE4644, MON3619).
 ## Sum counts of both groups. Remove transcript if less than three.
 ## Check if remaining transcripts have counts in atleast 2 out of 3 samples per group.
 ## Generate one list of remaining transcripts and two tables with remaining transcripts per group.
 
-# Loading input files:
-```{r warning = FALSE}
+# Loading input files.
+```{r}
 talon_abundance <- read.table( "/exports/sasc/project-334-Thomaidou/analysis/08_RERUN_TALON/filter_abundance/Thomaidou_talon_abundance.tsv", header = TRUE, sep = "\t" )
 transcript_ids <- talon_abundance["annot_transcript_id"]
 transcripts_counts <- talon_abundance[,c("annot_transcript_id", "KOE4641.lib1.rg1_clean", "KOE4642.lib1.rg1_clean", "MON3618.lib1.rg1_clean", "KOE4643.lib1.rg1_clean", "KOE4644.lib1.rg1_clean", "MON3619.lib1.rg1_clean")]
 ```
 
-# Remove all transcripts that are not from TALON
-```{r warning = false}
+# Remove all transcripts that are not from TALON.
+```{r}
 transcript_ids_vector <- as.vector(talon_abundance[,"annot_transcript_id"])
 check_ids <- as.data.frame(cbind(startsWith(transcript_ids_vector, "TALON")))
 transcript_ids_filtered <- data.frame(transcript_ids = transcript_ids$annot_transcript_id, check_ids = check_ids$V1)
@@ -41,13 +43,13 @@ transcripts_counts_filtered <- transcripts_counts[(transcripts_counts$annot_tran
 ```
 
 ## Create 2 tables, one for group one (KOE4641, KOE4642, MON3618) & one for group two (KOE4643, KOE4644, MON3619).
-```{r warning = false}
+```{r}
 cytokines <- transcripts_counts_filtered[,c("annot_transcript_id", "KOE4641.lib1.rg1_clean", "KOE4642.lib1.rg1_clean", "MON3618.lib1.rg1_clean")]
 control <- transcripts_counts_filtered[,c("annot_transcript_id", "KOE4643.lib1.rg1_clean", "KOE4644.lib1.rg1_clean", "MON3619.lib1.rg1_clean")]
 ```
 
 ## Sum counts of both groups. Remove transcript if less than three.
-```{r warning = false}
+```{r}
 cytokines$rowSum <- rowSums(cytokines[,c("KOE4641.lib1.rg1_clean", "KOE4642.lib1.rg1_clean", "MON3618.lib1.rg1_clean")])
 control$rowSum <- rowSums(control[,c("KOE4643.lib1.rg1_clean", "KOE4644.lib1.rg1_clean", "MON3619.lib1.rg1_clean")])
 cytokines_filtered <- subset(cytokines, cytokines$rowSum > 2)
@@ -57,7 +59,7 @@ control_filtered <- control_filtered[,c("annot_transcript_id", "KOE4643.lib1.rg1
 ```
 
 ## Check if remaining transcripts have counts in atleast 2 out of 3 samples per group.
-```{r warning = false}
+```{r}
 cytokines_filtered[cytokines_filtered == 0] <- NA
 control_filtered[control_filtered == 0] <- NA
 cytokines_final <- cytokines_filtered[rowSums(is.na(cytokines_filtered)) < 2,]
@@ -65,7 +67,7 @@ control_final <- control_filtered[rowSums(is.na(control_filtered)) < 2,]
 ```
 
 ## Generate one list of remaining transcripts and two tables with remaining transcripts per group.
-```{r warning = false}
+```{r}
 cytokines_final[is.na(cytokines_final)] <- 0
 control_final[is.na(control_final)] <- 0
 cytokines_ids <- as.vector(cytokines_final$annot_transcript_id)
@@ -86,7 +88,7 @@ write.csv(total_list_ids_unique, file="TALON_transcripts_complete_list.csv")
 ```
 
 ## Add gene ids to transcript list.
-```{r warning = false}
+```{r}
 gene_ids_transcript_ids <- talon_abundance[,c("annot_transcript_id", "gene_ID", "transcript_ID")]
 whitelist <- left_join(total_list_ids_unique, gene_ids_transcript_ids, by = "annot_transcript_id")
 whitelist_output <- whitelist[,c("gene_ID", "transcript_ID")]
@@ -95,20 +97,20 @@ write.csv(whitelist_output, file="TALON_whitelist.csv", row.names = FALSE)
 
 # Workflow for new GTF based on 10 reads thresholds.
 ## Average of the group should be at least 10.
-## Loading input files:
-```{r warning = FALSE}
+## Loading input files.
+```{r}
 threshold_talon_abundance <- read.table( "/exports/sasc/project-334-Thomaidou/analysis/10_TALON_Strict/filter_08_abundance/Thomaidou_talon_abundance.tsv", header = TRUE, sep = "\t" )
 threshold_transcripts_counts <- threshold_talon_abundance[,c("transcript_ID", "KOE4641.lib1.rg1_clean", "KOE4642.lib1.rg1_clean", "MON3618.lib1.rg1_clean", "KOE4643.lib1.rg1_clean", "KOE4644.lib1.rg1_clean", "MON3619.lib1.rg1_clean")]
 ```
 
 ## Create 2 tables, one for group one (KOE4641, KOE4642, MON3618) & one for group two (KOE4643, KOE4644, MON3619).
-```{r warning = false}
+```{r}
 cytokines <- threshold_transcripts_counts[,c("transcript_ID", "KOE4641.lib1.rg1_clean", "KOE4642.lib1.rg1_clean", "MON3618.lib1.rg1_clean")]
 control <- threshold_transcripts_counts[,c("transcript_ID", "KOE4643.lib1.rg1_clean", "KOE4644.lib1.rg1_clean", "MON3619.lib1.rg1_clean")]
 ```
 
 ## Get sums for every transcript in the two groups.
-```{r warning = false}
+```{r}
 cytokines_rownames <- cytokines[,-1]
 rownames(cytokines_rownames) <- cytokines[,1]
 control_rownames <- control[,-1]
@@ -122,13 +124,13 @@ control_sums <- control_sums %>%
 ```
 
 ## Divide sums by 3.
-```{r warning = false}
+```{r}
 cytokines_sums$group_average <- cytokines_sums$group_sum / 3
 control_sums$group_average <- control_sums$group_sum / 3
 ```
 
 ## Remove all transcripts that are below a average of 10.
-```{r warning = false}
+```{r}
 cytokines_filtered_on_average <- cytokines_sums[!(cytokines_sums$group_average<10),]
 control_filtered_on_average <- control_sums[!(control_sums$group_average<10),]
 
@@ -143,7 +145,7 @@ control_filtered_on_average$transcript_ID <- as.character(control_filtered_on_av
 ```
 
 ## Add talon gene IDs to data frames and output the csv files.
-```{r warning = false}
+```{r}
 cytokines_final <- cytokines_filtered_on_average[,c("transcript_ID")]
 control_final <- control_filtered_on_average[,c("transcript_ID")]
 combined_transcript_ids <- rbind(cytokines_final, control_final)
@@ -160,7 +162,7 @@ write.csv(final_output, file = "transcript_ids_filtered_on_read_threshold_10.csv
 ```
 
 ## Remove transcript which have a ISM category.
-```{r warning = false}
+```{r}
 categories_talon <- threshold_talon_abundance[,c("transcript_ID", "transcript_novelty")]
 final_output_plus_categories <- left_join(final_output, categories_talon, by = "transcript_ID")
 unique_categories <- unique(final_output_plus_categories$transcript_novelty)

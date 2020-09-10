@@ -1,12 +1,16 @@
 ---
-title: "gviz_package"
-author: "J Boom"
-date: "03/06/2020"
-output: html_document
+    title: "gviz_package"
+    author: "J Boom"
+    date: "`r format(Sys.time(), '%d %B %Y %T')`"
+    output:
+        md_document:
+            toc: true
+        html_document:
+            toc: true
 ---
 
-# Loading libraries:
-```{r setup}
+# Loading libraries.
+```{r}
 # sudo apt-get install libxml2-dev
 # sudo apt-get install libssl-dev
 # sudo apt-get install libcurl4-openssl-dev
@@ -35,7 +39,7 @@ library(GenomicFeatures)
 options(scipen = 999)
 ```
 
-# Test the Gviz_package
+# Test the Gviz_package.
 ```{r}
 #data(cpgIslands)
 #class(cpgIslands)
@@ -49,7 +53,7 @@ options(scipen = 999)
 #plotTracks(list(test_itrack, test_grtrack, test_atrack, test_gtrack))
 ```
 
-# Import TALON GTF, either as a GRanges object or a TXDB object (TXDB seems to work better after some conversions)
+# Import TALON GTF, either as a GRanges object or a TXDB object (TXDB seems to work better after some conversions).
 ```{r}
 #talon_gtf <- rtracklayer::import("TALON_Transcript_Filtered_Fixed.gtf")
 talon_txdb <- makeTxDbFromGFF("TALON_Transcript_Filtered_Fixed.sorted.gtf", format="gtf")
@@ -57,19 +61,19 @@ talon_txdb <- makeTxDbFromGFF("TALON_Transcript_Filtered_Fixed.sorted.gtf", form
 #talon_gtf_df <- as.data.frame(talon_gtf)
 ```
 
-# Check which chromosomes are in the dataset
+# Check which chromosomes are in the dataset.
 ```{r}
 seqlevels(talon_txdb) <- seqlevels0(talon_txdb)
 seqlevels(talon_txdb)
 ```
 
-# Select just a specific region (there is too much data to show all at once)
+# Select just a specific region (there is too much data to show all at once).
 ```{r}
 seqlevels(talon_txdb) <- "chrM"
 talon_transcripts <- transcripts(talon_txdb)
 ```
 
-# Create the plot showing the transcripts
+# Create the plot showing the transcripts.
 ```{r}
 talon_chr <- as.character(unique(seqlevels(talon_transcripts)))
 talon_gen <- "hg38"

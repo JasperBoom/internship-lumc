@@ -1,33 +1,38 @@
 ---
-title: "Filter_miRNA_exonlength"
-author: "J Boom"
-date: "10/08/2020"
-output: html_document
+    title: "filter_miRNA_exonlength"
+    author: "J Boom"
+    date: "`r format(Sys.time(), '%d %B %Y %T')`"
+    output:
+        md_document:
+            toc: true
+        html_document:
+            toc: true
 ---
 
-```{r setup}
+# Loading libraries.
+```{r}
 library(data.table)
 library(tidyverse)
 
 options(scipen = 999)
 ```
 
-```{r files}
+```{r}
 table_annotation <- read.table("annotation.tsv.gz", sep = "\t", header = TRUE)
 table_counts <- read.table("merged_counts_Homo_sapiens.GRCh38.99.gtf.tsv", sep = "\t", header = TRUE)
 ```
 
-```{r filter_annotation}
+```{r}
 table_annotation_filtered <- table_annotation %>%
   filter(exonLength <= 100)
 ```
 
-```{r filter_count_table}
+```{r}
 table_counts_filtered <- table_counts[table_counts$feature %in% table_annotation_filtered$feature,]
 table_combined <- left_join(table_counts_filtered, table_annotation_filtered, by = "feature")
 ```
 
-```{r to_file}
+```{r}
 write.csv(table_counts_filtered, file = "merged_counts_homo_sapiens_GRCh38_99_exonlength_below_101.csv", row.names = FALSE)
 write.csv(table_combined, file = "annotation_counts_combined.csv", row.names = FALSE)
 ```
