@@ -1,12 +1,16 @@
 ---
-title: "generate_count_table"
-author: "J Boom"
-date: "28/05/2020"
-output: html_document
+    title: "generate_count_table"
+    author: "J Boom"
+    date: "`r format(Sys.time(), '%d %B %Y %T')`"
+    output:
+        md_document:
+            toc: true
+        html_document:
+            toc: true
 ---
 
-# Loading libraries:
-```{r setup}
+# Loading libraries.
+```{r}
 # sudo apt-get install libxml2-dev
 # sudo apt-get install libssl-dev
 # sudo apt-get install libcurl4-openssl-dev
@@ -28,7 +32,7 @@ library(dplyr)
 options(scipen = 999)
 ```
 
-# Loading input files:
+# Loading input files.
 ```{r}
 table_GSE96058 <- read.table("/home/jboom/Temp/lumc-work-storage/generate_count_table/GSE96058_Count_Table_3409.csv", header = TRUE, sep = ",")
 table_mapping <- read.table("/home/jboom/Temp/lumc-work-storage/generate_count_table/GSE96058_Sample_Mapping.csv", header = TRUE, sep = ",")
@@ -36,7 +40,7 @@ table_interesting <- read.table("/home/jboom/Temp/lumc-work-storage/generate_cou
 table_f_ids <- read.table("/home/jboom/Temp/lumc-work-storage/generate_count_table/Staaf2019_GSE96058-GPL18573-GPL11154_mappingavailable.tsv", header = TRUE, sep = "\t")
 ```
 
-# Translate headers
+# Translate headers.
 ```{r}
 s_ids_column <- table_interesting[c("S_ID")]
 f_ids_column <- table_f_ids[c("S_ID", "F_ID")]
@@ -46,7 +50,7 @@ selected_samples_f_ids <- as.vector(s_and_f_ids_column$F_ID)
 selected_samples_f_ids <- c("X", selected_samples_f_ids)
 ```
 
-# Get additional sample information
+# Get additional sample information.
 ```{r}
 table_information <- table_interesting[c("S_ID", "isBRCA1Monoallelic", "isBRCA1Biallelic", "BRCA1Germline", "HRDetect.prob", "BRCA1_PromMetPc_Class")]
 table_information_with_f_ids <- left_join(s_and_f_ids_column, table_information, by = "S_ID")
@@ -61,24 +65,24 @@ table_transposed_information_removed_row_one_2 <- as.data.frame(table_transposed
 table_transposed_information_removed_row_one_3 <- cbind(Gene = c("isBRCA1Monoallelic", "isBRCA1Biallelic", "BRCA1Germline", "HRDetect.prob", "BRCA1_PromMetPc_Class"), table_transposed_information_removed_row_one_2)
 ```
 
-# Subset specific samples
+# Subset specific samples.
 ```{r}
 selected_samples <- table_GSE96058[, selected_samples_f_ids]
 selected_samples <- selected_samples %>%
   rename(Gene = "X")
 ```
 
-# Combine count table and sample information
+# Combine count table and sample information.
 ```{r}
 table_count_table_plus_information <- rbind(selected_samples, table_transposed_information_removed_row_one_3)
 ```
 
-# Output new file
+# Output new file.
 ```{r}
 write.csv(table_count_table_plus_information, "GSE96058_interesting_samples_with_extra_information.csv", row.names = FALSE)
 ```
 
-# Rename columns count table
+# Rename columns count table.
 ```{r}
 #table_mapping_with_rownames_1 <- table_mapping[,c("ID", "Sample")]
 #table_mapping_with_rownames_2 <- as.data.frame(table_mapping_with_rownames_1[,-1])

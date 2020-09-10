@@ -1,0 +1,146 @@
+---
+    title: "time_course_plusDOX_treated"
+    author: "J Boom"
+    date: "`r format(Sys.time(), '%d %B %Y %T')`"
+    output:
+        md_document:
+            toc: true
+        html_document:
+            toc: true
+---
+
+# In this report we present the analyses of the time-course RNAseq experiment.
+## Loading libraries.
+```{r}
+#if (!requireNamespace("BiocManager", quietly = TRUE))
+#    install.packages("BiocManager")
+#BiocManager::install("org.Dm.eg.db")
+
+#install.packages("tidyverse")
+#install.packages("gtools")
+
+library(edgeR)
+library(org.Dm.eg.db)
+library(splines)
+library(tidyverse)
+library(reshape2)
+library(RColorBrewer)
+library(data.table)
+library(gtools)
+library(stringr)
+library(ggplot2)
+
+options(scipen = 999, width = 120)
+```
+
+## Load input files.
+```{r}
+count_table <- read.table("/home/jboom/Temp/lumc-work-storage/project_342_time_course/input_files/all_samples.fragments_per_gene", sep = "\t", header = TRUE)
+count_table_rownames <- count_table[,-1]
+rownames(count_table_rownames) <- count_table[,1]
+annotation_table <- read.table("/home/jboom/Temp/lumc-work-storage/project_342_time_course/input_files/annotation.tsv.gz", sep = "\t", header = TRUE)
+design_table <- read.table("/home/jboom/Temp/lumc-work-storage/project_342_time_course/input_files/design_matrix.csv", sep = ",", header = TRUE)
+design_table$sample <- str_replace_all(design_table$sample, c("-"), ".")
+```
+
+## Filter input files.
+```{r}
+design_table_filtered <- design_table[design_table$cell_line == "HEM-pIND-NRAS-Q61R",]
+zero_days_row <- design_table_filtered[1,]
+design_table_filtered <- design_table_filtered[design_table_filtered$induction_DOX == "plus_DOX",]
+design_table_filtered <- design_table_filtered %>%
+  add_row(zero_days_row, .before = 1)
+
+remaining_samples <- design_table_filtered$sample
+count_table_rownames_filtered <- count_table_rownames[, remaining_samples]
+```
+
+## Create DGE object.
+```{r}
+dge_list <- DGEList(counts = count_table_rownames_filtered, group = design_table_filtered$timepoint)
+```
+
+## Gene annotation.
+```{r}
+gene_names <- annotation_table[,c("feature", "geneName")]
+gene_names_rownames <- as.data.frame(gene_names[,-1])
+rownames(gene_names_rownames) <- gene_names[,1]
+gene_names_rownames <- gene_names_rownames %>%
+    rename( gene_names = "gene_names[, -1]")
+dge_list$genes <- gene_names_rownames
+```
+
+## Filter out unmapped IDs to gene symbols.
+```{r}
+check_gene_names <- dge_list$genes$gene_names != "NA"
+dge_list <- dge_list[check_gene_names, , keep.lib.sizes = FALSE]
+```
+
+## Filter out lowly expressed genes.
+```{r}
+check_expressions <- filterByExpr(dge_list)
+dge_list <- dge_list[check_expressions, , keep.lib.sizes = FALSE]
+```
+
+## Apply TMM normalization.
+```{r}
+dge_list <- calcNormFactors(dge_list)
+```
+
+## Create MDS plot.
+```{r}
+age <- c(0, 7, 10, 13)
+plotMDS(dge_list)
+```
+
+## The design matrix.
+```{r}
+# Polynomial
+polynomial <- poly(age, degree = 2)
+polynomial_design <- model.matrix(~ polynomial)
+
+# Cubic regression
+# X <- ns(Hours, df=3)
+# design <- model.matrix(~ X)
+```
+
+## Estimate dispersion.
+```{r}
+dge_list <- estimateDisp(dge_list, polynomial_design)
+sqrt(dge_list$common.dispersion)
+#plotBCV(dge_list)
+```
+
+## Perform QL dispersion calculation.
+```{r}
+glmQL_fit <- glmQLFit(dge_list, polynomial_design, robust = TRUE)
+plotQLDisp(glmQL_fit)
+```
+
+## Conduct F-tests.
+```{r}
+glmQLF_fit <- glmQLFTest(glmQL_fit, coef=2:3)
+
+tab <- as.data.frame(topTags(glmQLF_fit, n = 30))
+tab
+summary(decideTests(glmQLF_fit))
+```
+
+## Compute the observed and fitted log-CPM values for each gene.
+```{r}
+logCPM.obs <- cpm(dge_list, log = TRUE, prior.count = glmQLF_fit$prior.count)
+logCPM.fit <- cpm(glmQLF_fit, log = TRUE)
+```
+
+## Create plots.
+```{r}
+par(mfrow=c(2,2))
+for(i in 1:20) {
+    FlybaseID <- row.names(tab)[i]
+    Symbol <- tab$gene_names[i]
+    logCPM.obs.i <- logCPM.obs[FlybaseID,]
+    logCPM.fit.i <- logCPM.fit[FlybaseID,]
+    plot(age, logCPM.obs.i, ylab="log-CPM", main=Symbol, pch=16)
+    lines(age, logCPM.fit.i, col="red", lwd=2)
+    }
+```

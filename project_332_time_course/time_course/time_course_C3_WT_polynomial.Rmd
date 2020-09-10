@@ -31,7 +31,7 @@ options(scipen = 999, width=120)
 
 ## Descriptives.
 ```{r, echo=FALSE, cache=FALSE, warning=FALSE, message=FALSE, results='hide'}
-file_location <- "/home/jboom/Documents/time_course/"
+file_location <- "/home/jboom/Temp/lumc-work-storage/project_332_time_course/input_files/"
 ```
 
 ```{r, echo=TRUE, cache=FALSE, warning=FALSE, message=FALSE,results='hide'}
@@ -45,7 +45,7 @@ table_counts_plus_design_matrix <- merge(table_samples_as_rows,  table_design_ma
 table_counts_plus_design_matrix$group <- paste(table_counts_plus_design_matrix$mouse_type, ".", table_counts_plus_design_matrix$PMP22_transgene, sep = "")
 table_counts_plus_design_matrix$ID <- unclass(table_counts_plus_design_matrix$customer_ID)
 
-table_annotation <- read.table("/home/jboom/Documents/time_course/annotation.tsv", sep = "\t", header = TRUE)
+table_annotation <- read.table("/home/jboom/Temp/lumc-work-storage/project_332_time_course/input_files/annotation.tsv", sep = "\t", header = TRUE)
 ```
 
 # In this study `r length(unique(table_counts_plus_design_matrix$ID))` mice are considered  at `r length(unique(table_counts_plus_design_matrix$age))` timepoints. The number of mice per time point is as follows.

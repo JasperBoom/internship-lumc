@@ -1,11 +1,16 @@
 ---
-title: "gprofiler"
-author: "J Boom"
-date: "10/08/2020"
-output: html_document
+    title: "gprofiler"
+    author: "J Boom"
+    date: "`r format(Sys.time(), '%d %B %Y %T')`"
+    output:
+        md_document:
+            toc: true
+        html_document:
+            toc: true
 ---
 
-```{r setup}
+# Loading libraries.
+```{r}
 #install.packages("gprofiler2")
 #install.packages("gdata")
 
@@ -16,12 +21,12 @@ library(data.table)
 options(scipen = 999)
 ```
 
-```{r files}
+```{r}
 table_rshiny_de_genes <- read.table("T24_T4_vs_EV_shiny_analysis_deg.csv", sep = ",", header = TRUE)
 table_pathways <- read.xls("Cancer_pathways_gene_signature.xlsx")
 ```
 
-```{r gprofile_gconvert}
+```{r}
 test_genes <- c("SCYL3", "NIPAL3", "SEMA3F", "LASP1", "SNX11")
 
 test_gconvert <- gconvert(
@@ -34,7 +39,7 @@ test_gconvert <- gconvert(
 )
 ```
 
-```{r gprofile_gost}
+```{r}
 test_gost <- gost(
   test_genes,
   organism = "hsapiens",
@@ -54,7 +59,7 @@ test_gost <- gost(
 )
 ```
 
-```{r gprofile_gostplot}
+```{r}
 test_gostplot <- gostplot(
   test_gost,
   capped = TRUE,
