@@ -1,6 +1,6 @@
 ---
     title: "lookalike_timecourse_plots"
-    author: "Jasper Boom"
+    author: "J Boom"
     date: "`r format(Sys.time(), '%d %B %Y %T')`"
     output:
         md_document:
