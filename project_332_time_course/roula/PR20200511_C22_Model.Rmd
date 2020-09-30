@@ -71,22 +71,7 @@ isexpr <- filterByExpr(d, min.count = 10)
 
 ## Rshiny app filtering.
 ```{r}
-# cpm_value <- 1 # The Log2CPM cutoff.
-# alpha <- 0.05 # The FDR cutoff (adjusted P-Value).
-
-# d <- d[ rowSums( abs( d$counts ) ) > 1, ] # Filter out genes that don't have a count above one in total (sum of all samples).
-
-# The raw data is filtered based on the input values provided.
-# edger <- calcNormFactors( d, method = "TMM") # Calculate Normalization Factors to Align Columns of a Count Matrix. Applies TMM normalization on the counts in the EdgeR object. And put this in a new variable.
-# temp_counts <- cpm(edger, log = TRUE)  # Computes counts per million (CPM) or reads per kilobase per million (RPKM) values. (logical, if TRUE then log2 values are returned.)
-
-# rownames(edger): GeneIDs
-# rownames(edger)[apply(counts, 1, function(v) sum(v >= cpm_value))]: For every sample, the LOG2 CPM of a gene is checked against the threshold, if it passes, so if its TRUE, sum() will return 1, if its FALSE, sum will return 0. sum() will keep track of these 1s and 0s and come up with a total number. So if every sample is TRUE, the number will be 6. This final number is checked against the number described below.
-# >= 1/4 * ncol( counts ): This results in a fraction that is 25% of the total number of samples in a dataset.
-# selectedFeatures <- rownames( edger )[ apply( temp_counts, 1, function( v ) sum( v >= cpm_value ) ) >= 1/4 * ncol( temp_counts ) ]
-
-# Get high expressed features.
-# d <- d[selectedFeatures,, keep.lib.sizes = FALSE] # Filter out the genes that are in the selectedFeatures variable.
+# INSERT CODE HERE (SEE COLLECTIONS)
 ```
 
 Originally the database contains counts measurements for `r nrow(d)` genes.
@@ -228,31 +213,12 @@ is.de <- decideTestsDGE(res, p.value = 0.05)
 summary(is.de)
 
 # Output the DE genes based on `summary(is.de) and take them from the `topTags` function.
-table_gene_designators <- setDT(as.data.frame(is.de), keep.rownames = TRUE)[]
-table_gene_designators <- table_gene_designators %>%
-  rename(
-    geneID = "rn",
-    geneDesignator = "LR test on 5 degrees of freedom"
-  )
-table_de_genes <- subset(table_gene_designators, geneDesignator == 1 | geneDesignator == -1)
-table_all_genes <- setDT(as.data.frame(topTags(res, n = Inf)), keep.rownames = TRUE)[]
-table_all_genes <- table_all_genes %>%
-  rename(
-    geneID = "rn",
-  )
-table_omnibus_de_genes <- table_all_genes[table_all_genes$geneID %in% table_de_genes$geneID,]
+# INSERT CODE HERE (SEE COLLECTIONS)
 ```
 
 # Check CPM counts.
 ```{r}
-cpm_test <- as.data.frame(logcounts)
-colnames(cpm_test) <- data_long_C22$mid
-cpm_design_matrix <- sample_id[sample_id$sample %in% colnames(cpm_test),]
-cpm_design_matrix <- cpm_design_matrix[,c("sample", "age")]
-cpm_design_matrix$age <- str_replace_all(cpm_design_matrix$age, c("w"), "")
-cpm_design_matrix$age <- str_replace_all(cpm_design_matrix$age, c("v"), "12")
-write.csv(cpm_test, file="cpm_table_C22.csv", row.names = TRUE)
-write.csv(cpm_design_matrix, file="design_matrix_cpm_plot_C22.csv", row.names = TRUE)
+# INSERT CODE HERE (SEE COLLECTIONS)
 ```
 
 # Group differences at each timepoint.
@@ -331,28 +297,7 @@ summary(is.de)
 plotSmear(res, de.tags = rownames(res)[is.de!=0])
 
 # Output the DE genes based on `summary(is.de) and take them from the `topTags` function.
-table_gene_designators <- setDT(as.data.frame(is.de), keep.rownames = TRUE)[]
-table_gene_designators <- table_gene_designators %>%
-  rename(
-    geneID = "rn",
-    geneDesignator = "1*age5w.groupC22.HE"
-  )
-table_de_genes <- subset(table_gene_designators, geneDesignator == 1 | geneDesignator == -1)
-table_all_genes <- setDT(as.data.frame(topTags(res, n = Inf)), keep.rownames = TRUE)[]
-table_all_genes <- table_all_genes %>%
-  rename(
-    geneID = "rn",
-  )
-table_output_dataframe <- table_all_genes[table_all_genes$geneID %in% table_de_genes$geneID,]
-#write.csv(table_output_dataframe, file = "C22_changes_between_W5-W3_between_HE_and_WT.csv", row.names = FALSE)
-
-table_output_dataframe_omnibus_test <- table_output_dataframe[table_output_dataframe$geneID %in% table_omnibus_de_genes$geneID,]
-#write.csv(table_output_dataframe_omnibus_test, file = "C22_changes_between_W5-W3_between_HE_and_WT_omnibus_test_filter.csv", row.names = FALSE)
-
-# Generate new table based on PValue instead of FDR
-tab_inf <- as.data.frame(topTags(res, n = Inf))
-tab_inf_filtered <- tab_inf[tab_inf$PValue < 0.05,]
-write.csv(tab_inf_filtered, file = "C22_changes_between_W5-W3_between_HE_and_WT_filter_on_PValue.csv", row.names = TRUE)
+# INSERT CODE HERE (SEE COLLECTIONS)
 ```
 
 ### Group differences in changes between W7-W3.
@@ -367,28 +312,7 @@ summary(is.de)
 plotSmear(res, de.tags = rownames(res)[is.de!=0])
 
 # Output the DE genes based on `summary(is.de) and take them from the `topTags` function.
-table_gene_designators <- setDT(as.data.frame(is.de), keep.rownames = TRUE)[]
-table_gene_designators <- table_gene_designators %>%
-  rename(
-    geneID = "rn",
-    geneDesignator = "1*age7w.groupC22.HE"
-  )
-table_de_genes <- subset(table_gene_designators, geneDesignator == 1 | geneDesignator == -1)
-table_all_genes <- setDT(as.data.frame(topTags(res, n = Inf)), keep.rownames = TRUE)[]
-table_all_genes <- table_all_genes %>%
-  rename(
-    geneID = "rn",
-  )
-table_output_dataframe <- table_all_genes[table_all_genes$geneID %in% table_de_genes$geneID,]
-#write.csv(table_output_dataframe, file = "C22_changes_between_W7-W3_between_HE_and_WT.csv", row.names = FALSE)
-
-table_output_dataframe_omnibus_test <- table_output_dataframe[table_output_dataframe$geneID %in% table_omnibus_de_genes$geneID,]
-#write.csv(table_output_dataframe_omnibus_test, file = "C22_changes_between_W7-W3_between_HE_and_WT_omnibus_test_filter.csv", row.names = FALSE)
-
-# Generate new table based on PValue instead of FDR
-tab_inf <- as.data.frame(topTags(res, n = Inf))
-tab_inf_filtered <- tab_inf[tab_inf$PValue < 0.05,]
-write.csv(tab_inf_filtered, file = "C22_changes_between_W7-W3_between_HE_and_WT_filter_on_PValue.csv", row.names = TRUE)
+# INSERT CODE HERE (SEE COLLECTIONS)
 ```
 
 ### Group differences in changes between W9-W3.
@@ -403,28 +327,7 @@ summary(is.de)
 plotSmear(res, de.tags = rownames(res)[is.de!=0])
 
 # Output the DE genes based on `summary(is.de) and take them from the `topTags` function.
-table_gene_designators <- setDT(as.data.frame(is.de), keep.rownames = TRUE)[]
-table_gene_designators <- table_gene_designators %>%
-  rename(
-    geneID = "rn",
-    geneDesignator = "1*age9w.groupC22.HE"
-  )
-table_de_genes <- subset(table_gene_designators, geneDesignator == 1 | geneDesignator == -1)
-table_all_genes <- setDT(as.data.frame(topTags(res, n = Inf)), keep.rownames = TRUE)[]
-table_all_genes <- table_all_genes %>%
-  rename(
-    geneID = "rn",
-  )
-table_output_dataframe <- table_all_genes[table_all_genes$geneID %in% table_de_genes$geneID,]
-#write.csv(table_output_dataframe, file = "C22_changes_between_W9-W3_between_HE_and_WT.csv", row.names = FALSE)
-
-table_output_dataframe_omnibus_test <- table_output_dataframe[table_output_dataframe$geneID %in% table_omnibus_de_genes$geneID,]
-#write.csv(table_output_dataframe_omnibus_test, file = "C22_changes_between_W9-W3_between_HE_and_WT_omnibus_test_filter.csv", row.names = FALSE)
-
-# Generate new table based on PValue instead of FDR
-tab_inf <- as.data.frame(topTags(res, n = Inf))
-tab_inf_filtered <- tab_inf[tab_inf$PValue < 0.05,]
-write.csv(tab_inf_filtered, file = "C22_changes_between_W9-W3_between_HE_and_WT_filter_on_PValue.csv", row.names = TRUE)
+# INSERT CODE HERE (SEE COLLECTIONS)
 ```
 
 ### Group differences in changes between W12-W3.
@@ -439,28 +342,7 @@ summary(is.de)
 plotSmear(res, de.tags = rownames(res)[is.de!=0])
 
 # Output the DE genes based on `summary(is.de) and take them from the `topTags` function.
-table_gene_designators <- setDT(as.data.frame(is.de), keep.rownames = TRUE)[]
-table_gene_designators <- table_gene_designators %>%
-  rename(
-    geneID = "rn",
-    geneDesignator = "1*agevw.groupC22.HE"
-  )
-table_de_genes <- subset(table_gene_designators, geneDesignator == 1 | geneDesignator == -1)
-table_all_genes <- setDT(as.data.frame(topTags(res, n = Inf)), keep.rownames = TRUE)[]
-table_all_genes <- table_all_genes %>%
-  rename(
-    geneID = "rn",
-  )
-table_output_dataframe <- table_all_genes[table_all_genes$geneID %in% table_de_genes$geneID,]
-#write.csv(table_output_dataframe, file = "C22_changes_between_W12-W3_between_HE_and_WT.csv", row.names = FALSE)
-
-table_output_dataframe_omnibus_test <- table_output_dataframe[table_output_dataframe$geneID %in% table_omnibus_de_genes$geneID,]
-#write.csv(table_output_dataframe_omnibus_test, file = "C22_changes_between_W12-W3_between_HE_and_WT_omnibus_test_filter.csv", row.names = FALSE)
-
-# Generate new table based on PValue instead of FDR
-tab_inf <- as.data.frame(topTags(res, n = Inf))
-tab_inf_filtered <- tab_inf[tab_inf$PValue < 0.05,]
-write.csv(tab_inf_filtered, file = "C22_changes_between_W12-W3_between_HE_and_WT_filter_on_PValue.csv", row.names = TRUE)
+# INSERT CODE HERE (SEE COLLECTIONS)
 ```
 
 # Changes in time within WT.
@@ -477,23 +359,7 @@ summary(is.de)
 plotSmear(res, de.tags = rownames(res)[is.de!=0])
 
 # Output the DE genes based on `summary(is.de) and take them from the `topTags` function.
-table_gene_designators <- setDT(as.data.frame(is.de), keep.rownames = TRUE)[]
-table_gene_designators <- table_gene_designators %>%
-  rename(
-    geneID = "rn",
-    geneDesignator = "1*age5w"
-  )
-table_de_genes <- subset(table_gene_designators, geneDesignator == 1 | geneDesignator == -1)
-table_all_genes <- setDT(as.data.frame(topTags(res, n = Inf)), keep.rownames = TRUE)[]
-table_all_genes <- table_all_genes %>%
-  rename(
-    geneID = "rn",
-  )
-table_output_dataframe <- table_all_genes[table_all_genes$geneID %in% table_de_genes$geneID,]
-#write.csv(table_output_dataframe, file = "C22_changes_between_W5-W3_within_WT.csv", row.names = FALSE)
-
-table_output_dataframe_omnibus_test <- table_output_dataframe[table_output_dataframe$geneID %in% table_omnibus_de_genes$geneID,]
-#write.csv(table_output_dataframe_omnibus_test, file = "C22_changes_between_W5-W3_within_WT_omnibus_test_filter.csv", row.names = FALSE)
+# INSERT CODE HERE (SEE COLLECTIONS)
 ```
 
 ### Changes between W7-W3 within WT.
@@ -508,23 +374,7 @@ summary(is.de)
 plotSmear(res, de.tags = rownames(res)[is.de!=0])
 
 # Output the DE genes based on `summary(is.de) and take them from the `topTags` function.
-table_gene_designators <- setDT(as.data.frame(is.de), keep.rownames = TRUE)[]
-table_gene_designators <- table_gene_designators %>%
-  rename(
-    geneID = "rn",
-    geneDesignator = "1*age7w"
-  )
-table_de_genes <- subset(table_gene_designators, geneDesignator == 1 | geneDesignator == -1)
-table_all_genes <- setDT(as.data.frame(topTags(res, n = Inf)), keep.rownames = TRUE)[]
-table_all_genes <- table_all_genes %>%
-  rename(
-    geneID = "rn",
-  )
-table_output_dataframe <- table_all_genes[table_all_genes$geneID %in% table_de_genes$geneID,]
-#write.csv(table_output_dataframe, file = "C22_changes_between_W7-W3_within_WT.csv", row.names = FALSE)
-
-table_output_dataframe_omnibus_test <- table_output_dataframe[table_output_dataframe$geneID %in% table_omnibus_de_genes$geneID,]
-#write.csv(table_output_dataframe_omnibus_test, file = "C22_changes_between_W7-W3_within_WT_omnibus_test_filter.csv", row.names = FALSE)
+# INSERT CODE HERE (SEE COLLECTIONS)
 ```
 
 ### Changes between W9-W3 within WT.
@@ -539,23 +389,7 @@ summary(is.de)
 plotSmear(res, de.tags = rownames(res)[is.de!=0])
 
 # Output the DE genes based on `summary(is.de) and take them from the `topTags` function.
-table_gene_designators <- setDT(as.data.frame(is.de), keep.rownames = TRUE)[]
-table_gene_designators <- table_gene_designators %>%
-  rename(
-    geneID = "rn",
-    geneDesignator = "1*age9w"
-  )
-table_de_genes <- subset(table_gene_designators, geneDesignator == 1 | geneDesignator == -1)
-table_all_genes <- setDT(as.data.frame(topTags(res, n = Inf)), keep.rownames = TRUE)[]
-table_all_genes <- table_all_genes %>%
-  rename(
-    geneID = "rn",
-  )
-table_output_dataframe <- table_all_genes[table_all_genes$geneID %in% table_de_genes$geneID,]
-#write.csv(table_output_dataframe, file = "C22_changes_between_W9-W3_within_WT.csv", row.names = FALSE)
-
-table_output_dataframe_omnibus_test <- table_output_dataframe[table_output_dataframe$geneID %in% table_omnibus_de_genes$geneID,]
-#write.csv(table_output_dataframe_omnibus_test, file = "C22_changes_between_W9-W3_within_WT_omnibus_test_filter.csv", row.names = FALSE)
+# INSERT CODE HERE (SEE COLLECTIONS)
 ```
 
 ### Changes between W12-W3 within WT.
@@ -570,23 +404,7 @@ summary(is.de)
 plotSmear(res, de.tags = rownames(res)[is.de!=0])
 
 # Output the DE genes based on `summary(is.de) and take them from the `topTags` function.
-table_gene_designators <- setDT(as.data.frame(is.de), keep.rownames = TRUE)[]
-table_gene_designators <- table_gene_designators %>%
-  rename(
-    geneID = "rn",
-    geneDesignator = "1*agevw"
-  )
-table_de_genes <- subset(table_gene_designators, geneDesignator == 1 | geneDesignator == -1)
-table_all_genes <- setDT(as.data.frame(topTags(res, n = Inf)), keep.rownames = TRUE)[]
-table_all_genes <- table_all_genes %>%
-  rename(
-    geneID = "rn",
-  )
-table_output_dataframe <- table_all_genes[table_all_genes$geneID %in% table_de_genes$geneID,]
-#write.csv(table_output_dataframe, file = "C22_changes_between_W12-W3_within_WT.csv", row.names = FALSE)
-
-table_output_dataframe_omnibus_test <- table_output_dataframe[table_output_dataframe$geneID %in% table_omnibus_de_genes$geneID,]
-#write.csv(table_output_dataframe_omnibus_test, file = "C22_changes_between_W12-W3_within_WT_omnibus_test_filter.csv", row.names = FALSE)
+# INSERT CODE HERE (SEE COLLECTIONS)
 ```
 
 # Changes in time within HE.
@@ -603,23 +421,7 @@ summary(is.de)
 plotSmear(res, de.tags = rownames(res)[is.de!=0])
 
 # Output the DE genes based on `summary(is.de) and take them from the `topTags` function.
-table_gene_designators <- setDT(as.data.frame(is.de), keep.rownames = TRUE)[]
-table_gene_designators <- table_gene_designators %>%
-  rename(
-    geneID = "rn",
-    geneDesignator = "1*age5w 1*age5w.groupC22.HE"
-  )
-table_de_genes <- subset(table_gene_designators, geneDesignator == 1 | geneDesignator == -1)
-table_all_genes <- setDT(as.data.frame(topTags(res, n = Inf)), keep.rownames = TRUE)[]
-table_all_genes <- table_all_genes %>%
-  rename(
-    geneID = "rn",
-  )
-table_output_dataframe <- table_all_genes[table_all_genes$geneID %in% table_de_genes$geneID,]
-#write.csv(table_output_dataframe, file = "C22_changes_between_W5-W3_within_HE.csv", row.names = FALSE)
-
-table_output_dataframe_omnibus_test <- table_output_dataframe[table_output_dataframe$geneID %in% table_omnibus_de_genes$geneID,]
-#write.csv(table_output_dataframe_omnibus_test, file = "C22_changes_between_W5-W3_within_HE_omnibus_test_filter.csv", row.names = FALSE)
+# INSERT CODE HERE (SEE COLLECTIONS)
 ```
 
 ### Changes between W7-W3 within HE.
@@ -634,23 +436,7 @@ summary(is.de)
 plotSmear(res, de.tags = rownames(res)[is.de!=0])
 
 # Output the DE genes based on `summary(is.de) and take them from the `topTags` function.
-table_gene_designators <- setDT(as.data.frame(is.de), keep.rownames = TRUE)[]
-table_gene_designators <- table_gene_designators %>%
-  rename(
-    geneID = "rn",
-    geneDesignator = "1*age7w 1*age7w.groupC22.HE"
-  )
-table_de_genes <- subset(table_gene_designators, geneDesignator == 1 | geneDesignator == -1)
-table_all_genes <- setDT(as.data.frame(topTags(res, n = Inf)), keep.rownames = TRUE)[]
-table_all_genes <- table_all_genes %>%
-  rename(
-    geneID = "rn",
-  )
-table_output_dataframe <- table_all_genes[table_all_genes$geneID %in% table_de_genes$geneID,]
-#write.csv(table_output_dataframe, file = "C22_changes_between_W7-W3_within_HE.csv", row.names = FALSE)
-
-table_output_dataframe_omnibus_test <- table_output_dataframe[table_output_dataframe$geneID %in% table_omnibus_de_genes$geneID,]
-#write.csv(table_output_dataframe_omnibus_test, file = "C22_changes_between_W7-W3_within_HE_omnibus_test_filter.csv", row.names = FALSE)
+# INSERT CODE HERE (SEE COLLECTIONS)
 ```
 
 ### Changes between W9-W3 within HE.
@@ -665,23 +451,7 @@ summary(is.de)
 plotSmear(res, de.tags = rownames(res)[is.de!=0])
 
 # Output the DE genes based on `summary(is.de) and take them from the `topTags` function.
-table_gene_designators <- setDT(as.data.frame(is.de), keep.rownames = TRUE)[]
-table_gene_designators <- table_gene_designators %>%
-  rename(
-    geneID = "rn",
-    geneDesignator = "1*age9w 1*age9w.groupC22.HE"
-  )
-table_de_genes <- subset(table_gene_designators, geneDesignator == 1 | geneDesignator == -1)
-table_all_genes <- setDT(as.data.frame(topTags(res, n = Inf)), keep.rownames = TRUE)[]
-table_all_genes <- table_all_genes %>%
-  rename(
-    geneID = "rn",
-  )
-table_output_dataframe <- table_all_genes[table_all_genes$geneID %in% table_de_genes$geneID,]
-#write.csv(table_output_dataframe, file = "C22_changes_between_W9-W3_within_HE.csv", row.names = FALSE)
-
-table_output_dataframe_omnibus_test <- table_output_dataframe[table_output_dataframe$geneID %in% table_omnibus_de_genes$geneID,]
-#write.csv(table_output_dataframe_omnibus_test, file = "C22_changes_between_W9-W3_within_HE_omnibus_test_filter.csv", row.names = FALSE)
+# INSERT CODE HERE (SEE COLLECTIONS)
 ```
 
 ### Changes between W12-W3 within HE.
@@ -696,23 +466,7 @@ summary(is.de)
 plotSmear(res, de.tags = rownames(res)[is.de!=0])
 
 # Output the DE genes based on `summary(is.de) and take them from the `topTags` function.
-table_gene_designators <- setDT(as.data.frame(is.de), keep.rownames = TRUE)[]
-table_gene_designators <- table_gene_designators %>%
-  rename(
-    geneID = "rn",
-    geneDesignator = "1*agevw 1*agevw.groupC22.HE"
-  )
-table_de_genes <- subset(table_gene_designators, geneDesignator == 1 | geneDesignator == -1)
-table_all_genes <- setDT(as.data.frame(topTags(res, n = Inf)), keep.rownames = TRUE)[]
-table_all_genes <- table_all_genes %>%
-  rename(
-    geneID = "rn",
-  )
-table_output_dataframe <- table_all_genes[table_all_genes$geneID %in% table_de_genes$geneID,]
-#write.csv(table_output_dataframe, file = "C22_changes_between_W12-W3_within_HE.csv", row.names = FALSE)
-
-table_output_dataframe_omnibus_test <- table_output_dataframe[table_output_dataframe$geneID %in% table_omnibus_de_genes$geneID,]
-#write.csv(table_output_dataframe_omnibus_test, file = "C22_changes_between_W12-W3_within_HE_omnibus_test_filter.csv", row.names = FALSE)
+# INSERT CODE HERE (SEE COLLECTIONS)
 ```
 
 # Disclaimer.

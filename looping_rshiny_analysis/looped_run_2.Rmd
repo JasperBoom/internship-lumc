@@ -10,7 +10,7 @@
 ---
 
 ```{r}
-setwd("/exports/sasc/project-332-RNAseqFrank/src/08_looped_DESeq2/")
+#setwd("/exports/sasc/project-332-RNAseqFrank/src/08_looped_DESeq2/")
 #remove.packages("broom")
 
 #install.packages("rmarkdown")
@@ -53,8 +53,8 @@ options(scipen = 999)
 ```
 
 ```{r}
-data_counts <- read.table("all_samples.fragments_per_gene.gz", row.names="feature", header=T, check.names=F, sep="\t")
-data_annotation <- read.table("annotation.tsv", row.names="feature", header=T, check.names=F, sep="\t")
+data_counts <- read.table("/home/jboom/Temp/lumc-work-storage/project_332_time_course/input_files/all_samples.fragments_per_gene.gz", row.names="feature", header=T, check.names=F, sep="\t")
+data_annotation <- read.table("/home/jboom/Temp/lumc-work-storage/project_332_time_course/input_files/annotation.tsv", row.names="feature", header=T, check.names=F, sep="\t")
 
 designs <- list(list(design="C22_HE_3w5w.csv", matrix_v1="5w", matrix_v2="3w", name="C22_HE_3w5w"),
 	        list(design="C22_HE_7w9w.csv", matrix_v1="9w", matrix_v2="7w", name="C22_HE_7w9w"),
@@ -78,7 +78,7 @@ for (comp in designs) {
     dir.create(comp$name)
     data_samples <- read.csv(comp$design, row.names="sample", header=T, check.names=F)
 
-    render("analysisDESeq2.Rmd", knit_root_dir=comp$name, 
+    render("/home/jboom/Temp/lumc-work-storage/project_332_time_course/input_files/analysisDESeq2.Rmd", knit_root_dir=comp$name, 
         output_file=paste0("", comp$name, "/", comp$name, ".html"),
         params=list(
             data_samples=data_samples,
