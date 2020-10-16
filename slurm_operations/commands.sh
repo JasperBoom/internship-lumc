@@ -17,4 +17,12 @@ squeue  -o '%.18i %.9P %.8j %.8u %.8T %.8C %.8m %.10M %.9l %.6D %R'
 sacct -j 197001 -l -u jboom | less -SN
 sacct -j 197001 --format JobID,JobName%30,Submit,Start,End,Elapsed,ExitCode,MaxRSS,NCPUS,MaxVMSize,ReqMem
 
-java -Xmx3G -Dconfig.file=/exports/sasc/common/cromwell_config/SLURM_46.1_singularity.conf -jar /exports/sasc/common/cromwell_jars/cromwell-46.1/cromwell-46.1.jar run -i inputs.json -o options.json workflow.wdl 2>&1 | tee pipeline.log
+java \
+    -Xmx3G \
+    -Dconfig.file=/exports/sasc/common/cromwell_config/SLURM_51_singularity.conf \
+    -jar /exports/sasc/common/cromwell_jars/cromwell-51/cromwell-51.jar \
+    run \
+    -i inputs.json \
+    -o options.json \
+    workflow.wdl \
+    2>&1 | tee pipeline.log
