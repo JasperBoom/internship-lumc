@@ -1,0 +1,65 @@
+---
+    title: "Merge count tables"
+    author: "Jasper Boom"
+    date: "`r format(Sys.time(), '%d %B %Y %T')`"
+    output:
+        md_document:
+            toc: true
+        html_document:
+            toc: true
+---
+
+# Setup.
+## Libraries.
+```{r}
+library(data.table)
+library(dplyr)
+library(stringr)
+
+options(scipen = 999, width=120)
+```
+
+## Load input files.
+```{r}
+HSA_01 <- read.table("/exports/sasc/jboom/04_merge_01_03/01/merged_counts_hsa.gff3.tsv", header = TRUE, sep = "\t")
+HSA_03 <- read.table("/exports/sasc/jboom/04_merge_01_03/03/merged_counts_hsa.gff3.tsv", header = TRUE, sep = "\t")
+Ensembl_01 <- read.table("/exports/sasc/jboom/04_merge_01_03/01/merged_counts_Homo_sapiens.GRCh38.100.gtf.tsv", header = TRUE, sep = "\t")
+Ensembl_03 <- read.table("/exports/sasc/jboom/04_merge_01_03/03/merged_counts_Homo_sapiens.GRCh38.100.gtf.tsv", header = TRUE, sep = "\t")
+
+design_matrix <- read.table("/exports/sasc/jboom/04_merge_01_03/design_matrix_merged.csv", header = TRUE, sep = ",")
+```
+
+## Rename samples.
+```{r}
+HSA_03_colnames <- colnames(HSA_03)
+HSA_03_colnames_new <- str_replace_all(HSA_03_colnames, c("X"), "S_")
+HSA_03_new <- HSA_03
+colnames(HSA_03_new) <- HSA_03_colnames_new
+
+Ensembl_03_colnames <- colnames(Ensembl_03)
+Ensembl_03_colnames_new <- str_replace_all(Ensembl_03_colnames, c("X"), "S_")
+Ensembl_03_new <- Ensembl_03
+colnames(Ensembl_03_new) <- Ensembl_03_colnames_new
+```
+
+## Merge.
+```{r}
+HSA_merged <- right_join(HSA_01, HSA_03_new, by = "feature")
+Ensembl_merged <- right_join(Ensembl_01, Ensembl_03_new, by = "feature")
+```
+
+## Fix design matrix.
+```{r}
+sample_names <- colnames(Ensembl_merged)
+sample_names_new <- sample_names[(2:174)]
+design_matrix$Sample <- str_replace_all(design_matrix$Sample, c("-"), ".")
+
+setdiff(sample_names_new, design_matrix$Sample)
+```
+
+## To file.
+```{r}
+write.table(HSA_merged, file = "/exports/sasc/jboom/04_merge_01_03/HSA_merged.tsv", sep = "\t", row.names = FALSE)
+write.table(Ensembl_merged, file = "/exports/sasc/jboom/04_merge_01_03/Ensembl_merged.tsv", sep = "\t", row.names = FALSE)
+write.table(design_matrix, file = "/exports/sasc/jboom/04_merge_01_03/design_matrix_merged_fixed.csv", sep = ",", row.names = FALSE)
+```

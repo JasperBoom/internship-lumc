@@ -1,0 +1,399 @@
+---
+title: "Project: #20200511 - Time-course RNAseq data"
+author: "Roula Tsonaka (Biomedical Data Sciences, s.tsonaka@lumc.nl)"
+date: "June 16th, 2020"
+output: html_document
+---
+
+<br><br>
+
+In this report we present the analyses of the time-course RNAseq experiment.
+
+
+# Descriptives
+```{r, echo=FALSE, cache=FALSE, warning=FALSE, message=FALSE,results='hide'}
+
+file. <- "/home/jboom/Temp/lumc-work-storage/project_332_time_course/input_files"
+
+```
+
+```{r, echo=TRUE, cache=FALSE, warning=FALSE, message=FALSE,results='hide'}
+library(stringr)
+all_samples <- as.data.frame(t(read.delim(paste(file., "/all_samples.fragments_per_gene", sep = ""), row.names = 1)))
+all_samples <- all_samples[, 1:55471]
+gene.nams <- colnames(all_samples)
+all_samples$mid <- rownames(all_samples)
+sample_id <- read.csv(paste(file., "/design_matrix.csv", sep = ""))
+sample_id$sample <- str_replace_all(sample_id$sample, c("-"), ".")
+data_long <- merge(all_samples,  sample_id, by.x = "mid", by.y = "sample")
+data_long$group <- paste(data_long$mouse_type, ".", data_long$PMP22_transgene, sep = "")
+data_long$ID <- unclass(data_long$customer_ID)
+
+
+```
+
+
+In this study `r length(unique(data_long$ID))` mice are considered  at `r length(unique(data_long$age))` timepoints. The number of mice per time point is as follows:
+
+```{r, echo=TRUE, cache=FALSE, warning=FALSE}
+# Number of mice per time point
+table(data_long$age)
+
+```
+<br><br>
+
+
+The distribution of the mice in the treatment groups is as follows:
+
+```{r, echo=TRUE, cache=FALSE, warning=FALSE}
+# Number of samples per group and timepoint
+table(data_long$group, data_long$age)
+
+```
+
+
+<br><br>
+
+# Analysis of the C3 model
+
+```{r, echo=TRUE, cache=FALSE, warning=FALSE}
+library(edgeR)
+data_temp <- data_long[data_long$group %in% c("C3.WT", "C3.HE"), gene.nams]
+counts <- t(data_temp)
+data_long_c3 <- data_long[data_long$group %in% c("C3.WT", "C3.HE"), ]
+data_long_c3$group <- as.factor(data_long_c3$group)
+data_long_c3$group <- relevel(data_long_c3$group, ref = "C3.WT")
+
+d <- DGEList(counts = counts, group = data_long_c3$group) 
+#isexpr <- rowSums(cpm(d) > 1) >= 3
+isexpr <- filterByExpr(d, min.count = 10)
+#table(isexpr)
+
+```
+
+<br><br>
+
+Originally the database contains counts measurements for `r nrow(d)` genes. Before running the statistical analysis 
+`r  nrow(d) - sum(isexpr)` genes have been excluded such that at least 70\% of the samples in the smallest group contain at least 10 cpm.
+
+
+```{r, echo=TRUE, cache=FALSE, warning=FALSE}
+d <- d[isexpr,,keep.lib.sizes=FALSE]
+d$samples$timepoint <- data_long_c3$age
+d$samples$sampleid <- data_long_c3$ID
+
+```
+
+
+Thus, `r nrow(d)` genes are further considered for the analysis.
+
+
+Before we run the analyses we inspect the distribution of the unnormalized and normalized counts. The total counts per sample are as follows:
+
+```{r, echo=TRUE, cache=FALSE, warning=FALSE}
+d$samples$lib.size
+barplot(d$samples$lib.size,names=colnames(d$samples$sampleid),las=2)
+title("Barplot of library sizes (unnormalized counts)")
+
+```
+
+```{r, echo=FALSE, cache=FALSE, warning=FALSE,fig.show='hide'}
+logcounts <- cpm(d,log=TRUE,normalized.lib.sizes = FALSE)
+boxplot(logcounts, xlab="", ylab="Log2 counts per million",
+        las=2,names=d$samples$sampleid)
+abline(h=median(logcounts),col="blue")
+title("Boxplots of logCPMs (unnormalised)")
+
+```
+
+```{r, echo=TRUE, cache=FALSE, warning=FALSE}
+d <- calcNormFactors(d)
+logcounts <- cpm(d,log=TRUE)
+boxplot(logcounts, xlab="", ylab="Log2 counts per million",las=2,
+        names=d$samples$sampleid)
+abline(h=median(logcounts),col="blue")
+title("Boxplots of logCPMs (normalised)")
+
+```
+
+```{r, echo=TRUE, cache=FALSE, warning=FALSE}
+hist(d$samples$norm.factors, breaks=21) 
+```
+
+
+
+The performance of the TMM normalization procedure can be examined using mean-difference (MD) plots each sample versus the mean of the other
+```{r, echo=TRUE, cache=FALSE, warning=FALSE}
+plotMD(cpm(d, log = TRUE), column = 1)
+abline(h =0, col ="red", lty =2, lwd =2)
+```
+
+
+The distribution of samples is investigated using multidimensional scaling plot. The coloring is based on the groups.
+
+```{r, echo=TRUE, cache=FALSE, warning=FALSE}
+plotMDS(d, col=as.numeric(d$samples$group), labels=d$samples$group)
+```
+
+
+```{r, echo=TRUE, cache=FALSE, warning=FALSE}
+design <- model.matrix(~ age*group, data = data_long_c3)
+colnames(design) <- make.names(colnames(design))
+d <- estimateDisp(d, design, robust = TRUE)
+fit <- glmQLFit(d, design, robust = TRUE)
+```
+
+
+
+# Omnibus test: group differences in at least 1 timepoint
+Our first goal is to identify genes that are differentially expressed between the two groups in at least one timepoint.
+
+```{r, echo=TRUE, cache=FALSE, warning=FALSE}
+
+contrast.matrix <- matrix(0, nrow = ncol(design), ncol = 5)
+rownames(contrast.matrix) <- colnames(design)
+contrast.matrix[c("groupC3.HE"), 1] <- c(1)
+contrast.matrix[c("groupC3.HE", "age5w.groupC3.HE"), 2] <- c(1, 1)
+contrast.matrix[c("groupC3.HE", "age7w.groupC3.HE"), 3] <- c(1, 1)
+contrast.matrix[c("groupC3.HE", "age9w.groupC3.HE"), 4] <- c(1, 1)
+contrast.matrix[c("groupC3.HE", "agevw.groupC3.HE"), 5] <- c(1, 1)
+
+res <- glmQLFTest(fit, contrast = contrast.matrix)
+topTags(res)
+is.de <- decideTestsDGE(res, p.value = 0.05)
+summary(is.de)
+```
+
+
+# Group differences at each timepoint
+Next we will study which genes are differentially expressed between the two groups at each timepoint:
+
+```{r, echo=TRUE, cache=FALSE, warning=FALSE}
+#Group differences at W3
+contrast.matrix3 <- matrix(0, nrow = ncol(design), ncol = 1)
+rownames(contrast.matrix3) <- colnames(design)
+contrast.matrix3[c("groupC3.HE"), 1] <- c(1)
+res <- glmQLFTest(fit, contrast = contrast.matrix3)
+topTags(res, n = 21)
+is.de <- decideTestsDGE(res, p.value = 0.05)
+summary(is.de)
+plotSmear(res, de.tags = rownames(res)[is.de!=0])
+```
+
+```{r, echo=TRUE, cache=FALSE, warning=FALSE}
+#Group differences at W5
+contrast.matrix5 <- matrix(0, nrow = ncol(design), ncol = 1)
+rownames(contrast.matrix5) <- colnames(design)
+contrast.matrix5[c("groupC3.HE", "age5w.groupC3.HE"), 1] <- c(1, 1)
+res <- glmQLFTest(fit, contrast = contrast.matrix5)
+topTags(res)
+is.de <- decideTestsDGE(res, p.value = 0.05)
+summary(is.de)
+plotSmear(res, de.tags = rownames(res)[is.de!=0])
+```
+
+```{r, echo=TRUE, cache=FALSE, warning=FALSE}
+#Group differences at W7
+contrast.matrix7 <- matrix(0, nrow = ncol(design), ncol = 1)
+rownames(contrast.matrix7) <- colnames(design)
+contrast.matrix7[c("groupC3.HE", "age7w.groupC3.HE"), 1] <- c(1, 1)
+res <- glmQLFTest(fit, contrast = contrast.matrix7)
+topTags(res)
+is.de <- decideTestsDGE(res, p.value = 0.05)
+summary(is.de)
+plotSmear(res, de.tags = rownames(res)[is.de!=0])
+```
+
+```{r, echo=TRUE, cache=FALSE, warning=FALSE}
+#Group differences at W9
+contrast.matrix9 <- matrix(0, nrow = ncol(design), ncol = 1)
+rownames(contrast.matrix9) <- colnames(design)
+contrast.matrix9[c("groupC3.HE", "age9w.groupC3.HE"), 1] <- c(1, 1)
+res <- glmQLFTest(fit, contrast = contrast.matrix9)
+topTags(res)
+is.de <- decideTestsDGE(res, p.value = 0.05)
+summary(is.de)
+plotSmear(res, de.tags = rownames(res)[is.de!=0])
+```
+
+```{r, echo=TRUE, cache=FALSE, warning=FALSE}
+#Group differences at W12
+contrast.matrix12 <- matrix(0, nrow = ncol(design), ncol = 1)
+rownames(contrast.matrix12) <- colnames(design)
+contrast.matrix12[c("groupC3.HE", "agevw.groupC3.HE"), 1] <- c(1, 1)
+res <- glmQLFTest(fit, contrast = contrast.matrix12)
+topTags(res)
+is.de <- decideTestsDGE(res, p.value = 0.05)
+summary(is.de)
+plotSmear(res, de.tags = rownames(res)[is.de!=0])
+```
+
+# Group differences in slopes
+Next we will test for which genes the mean change at each timepoint versus week 3 is statistically different between HE and WT. 
+
+```{r, echo=TRUE, cache=FALSE, warning=FALSE}
+#Group differences in changes between W5-W3
+contrast.matrix <- matrix(0, nrow = ncol(design), ncol = 1)
+rownames(contrast.matrix) <- colnames(design)
+contrast.matrix[c("age5w.groupC3.HE"), 1] <- c(1)
+res <- glmQLFTest(fit, contrast = contrast.matrix)
+topTags(res)
+is.de <- decideTestsDGE(res, p.value = 0.05)
+summary(is.de)
+plotSmear(res, de.tags = rownames(res)[is.de!=0])
+```
+
+```{r, echo=TRUE, cache=FALSE, warning=FALSE}
+#Group differences in changes between W7-W3
+contrast.matrix <- matrix(0, nrow = ncol(design), ncol = 1)
+rownames(contrast.matrix) <- colnames(design)
+contrast.matrix[c("age7w.groupC3.HE"), 1] <- c(1)
+res <- glmQLFTest(fit, contrast = contrast.matrix)
+topTags(res)
+is.de <- decideTestsDGE(res, p.value = 0.05)
+summary(is.de)
+plotSmear(res, de.tags = rownames(res)[is.de!=0])
+```
+
+```{r, echo=TRUE, cache=FALSE, warning=FALSE}
+#Group differences in changes between W9-W3
+contrast.matrix <- matrix(0, nrow = ncol(design), ncol = 1)
+rownames(contrast.matrix) <- colnames(design)
+contrast.matrix[c("age9w.groupC3.HE"), 1] <- c(1)
+res <- glmQLFTest(fit, contrast = contrast.matrix)
+topTags(res)
+is.de <- decideTestsDGE(res, p.value = 0.05)
+summary(is.de)
+plotSmear(res, de.tags = rownames(res)[is.de!=0])
+```
+
+```{r, echo=TRUE, cache=FALSE, warning=FALSE}
+#Group differences in changes between W12-W3
+contrast.matrix <- matrix(0, nrow = ncol(design), ncol = 1)
+rownames(contrast.matrix) <- colnames(design)
+contrast.matrix[c("agevw.groupC3.HE"), 1] <- c(1)
+res <- glmQLFTest(fit, contrast = contrast.matrix)
+topTags(res)
+is.de <- decideTestsDGE(res, p.value = 0.05)
+summary(is.de)
+plotSmear(res, de.tags = rownames(res)[is.de!=0])
+```
+
+# Changes in time within WT
+Next we test which genes show a statistically significant change at each timepoint versus week 3 within WT. 
+
+
+```{r, echo=TRUE, cache=FALSE, warning=FALSE}
+
+#Changes between W5-W3 within WT
+contrast.matrix <- matrix(0, nrow = ncol(design), ncol = 1)
+rownames(contrast.matrix) <- colnames(design)
+contrast.matrix[c("age5w"), 1] <- c(1)
+res <- glmQLFTest(fit, contrast = contrast.matrix)
+topTags(res)
+is.de <- decideTestsDGE(res, p.value = 0.05)
+summary(is.de)
+plotSmear(res, de.tags = rownames(res)[is.de!=0])
+```
+
+
+```{r, echo=TRUE, cache=FALSE, warning=FALSE}
+
+#Changes between W7-W3 within WT
+contrast.matrix <- matrix(0, nrow = ncol(design), ncol = 1)
+rownames(contrast.matrix) <- colnames(design)
+contrast.matrix[c("age7w"), 1] <- c(1)
+res <- glmQLFTest(fit, contrast = contrast.matrix)
+topTags(res)
+is.de <- decideTestsDGE(res, p.value = 0.05)
+summary(is.de)
+plotSmear(res, de.tags = rownames(res)[is.de!=0])
+```
+
+```{r, echo=TRUE, cache=FALSE, warning=FALSE}
+
+#Changes between W9-W3 within WT
+contrast.matrix <- matrix(0, nrow = ncol(design), ncol = 1)
+rownames(contrast.matrix) <- colnames(design)
+contrast.matrix[c("age9w"), 1] <- c(1)
+res <- glmQLFTest(fit, contrast = contrast.matrix)
+topTags(res)
+is.de <- decideTestsDGE(res, p.value = 0.05)
+summary(is.de)
+plotSmear(res, de.tags = rownames(res)[is.de!=0])
+```
+
+```{r, echo=TRUE, cache=FALSE, warning=FALSE}
+
+#Changes between W12-W3 within WT
+contrast.matrix <- matrix(0, nrow = ncol(design), ncol = 1)
+rownames(contrast.matrix) <- colnames(design)
+contrast.matrix[c("agevw"), 1] <- c(1)
+res <- glmQLFTest(fit, contrast = contrast.matrix)
+topTags(res)
+is.de <- decideTestsDGE(res, p.value = 0.05)
+summary(is.de)
+plotSmear(res, de.tags = rownames(res)[is.de!=0])
+```
+
+
+# Changes in time within HE
+Next we test which genes show a statistically significant change at each timepoint versus week 3 within HE. 
+
+```{r, echo=TRUE, cache=FALSE, warning=FALSE}
+
+#Changes between W5-W3 within HE
+contrast.matrix <- matrix(0, nrow = ncol(design), ncol = 1)
+rownames(contrast.matrix) <- colnames(design)
+contrast.matrix[c("age5w", "age5w.groupC3.HE"), 1] <- c(1, 1)
+res <- glmQLFTest(fit, contrast = contrast.matrix)
+topTags(res)
+is.de <- decideTestsDGE(res, p.value = 0.05)
+summary(is.de)
+plotSmear(res, de.tags = rownames(res)[is.de!=0])
+
+
+#Changes between W7-W3 within HE
+contrast.matrix <- matrix(0, nrow = ncol(design), ncol = 1)
+rownames(contrast.matrix) <- colnames(design)
+contrast.matrix[c("age7w", "age7w.groupC3.HE"), 1] <- c(1, 1)
+res <- glmQLFTest(fit, contrast = contrast.matrix)
+topTags(res)
+is.de <- decideTestsDGE(res, p.value = 0.05)
+summary(is.de)
+plotSmear(res, de.tags = rownames(res)[is.de!=0])
+
+
+#Changes between W9-W3 within HE
+contrast.matrix <- matrix(0, nrow = ncol(design), ncol = 1)
+rownames(contrast.matrix) <- colnames(design)
+contrast.matrix[c("age9w", "age9w.groupC3.HE"), 1] <- c(1, 1)
+res <- glmQLFTest(fit, contrast = contrast.matrix)
+topTags(res)
+is.de <- decideTestsDGE(res, p.value = 0.05)
+summary(is.de)
+plotSmear(res, de.tags = rownames(res)[is.de!=0])
+
+#Changes between W12-W3 within HE
+contrast.matrix <- matrix(0, nrow = ncol(design), ncol = 1)
+rownames(contrast.matrix) <- colnames(design)
+contrast.matrix[c("agevw", "agevw.groupC3.HE"), 1] <- c(1, 1)
+res <- glmQLFTest(fit, contrast = contrast.matrix)
+topTags(res)
+is.de <- decideTestsDGE(res, p.value = 0.05)
+summary(is.de)
+plotSmear(res, de.tags = rownames(res)[is.de!=0])
+```
+
+#Disclaimer:
+
+This report has been developed for the purposes of this project only. For changes you are advised to contact the author.
+
+```{r, echo=TRUE, cache=FALSE, warning=FALSE}
+
+sessionInfo()
+```
+
+
+
+
