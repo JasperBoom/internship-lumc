@@ -4,6 +4,7 @@
 #SBATCH --cpus-per-task=6
 #SBATCH --export=ALL
 #SBATCH --output=log.log
+#SBATCH --error=error.error
 #SBATCH --time=120:0:0
 #SBATCH --partition=all,highmem,short
 
@@ -26,3 +27,9 @@ java \
     -o options.json \
     workflow.wdl \
     2>&1 | tee pipeline.log
+
+/share/software/singularity/3.6.3/bin/singularity exec --containall --bind /exports docker://quay.io/biocontainers/star:2.7.5a--0 \
+
+source /exports/sasc/jboom/miniconda3/bin/activate fastqc
+
+/share/software/singularity/3.6.3/bin/singularity exec --containall --bind /exports docker://biocontainers/talon:v4.4.2_cv1 \
