@@ -27,7 +27,7 @@ These corrections are based on what the reference genome indicates.
 INDELS are modified to match the reference.
 This is done for INDELs with a maximum length of 5 base pairs.
 Mismatches are replaced with the reference base.
-And local realignments is performed on noncanonical splice-junctions, so they match the nearest high-confidence junctions.
+And local realignment is performed on noncanonical splice-junctions, so they match the nearest high-confidence junctions.
 This also has a threshold of 5 base pairs.
 
 TranscriptClean can preserve known variants based on a VCF file.
@@ -42,7 +42,7 @@ This screenshot of IGV shows how TranscriptClean corrects the reads based on the
 The bottom track is a SAM file from Minimap2.
 The top track is a SAM file after TranscriptClean is done with correction.
 As you can see, most mismatches & INDELs have been corrected.
-Except a few which are likely to be known variants or exceed the thresholds.
+Except for a few which are likely to be known variants or exceed the thresholds.
 
 # 6
 The TALON pipeline is centered around an SQLite database, which is initialized at the start.
@@ -162,3 +162,6 @@ For the project with Sofia, we filtered even more strictly.
 We took the average of 2 sample groups and applied the 10 read filter on those averages.
 
 This shows that a huge amount of transcripts are detected that are only supported by a couple of reads.
+
+# 19
+Thank you for listening.

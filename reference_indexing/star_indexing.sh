@@ -4,10 +4,11 @@
 #SBATCH --cpus-per-task=6
 #SBATCH --export=ALL
 #SBATCH --output=/exports/sasc/project-355-RNAseq-Centrifuge-Knevel/data/reference/star_indexing.log
+#SBATCH --error=star_indexing.error
 #SBATCH --time=120:0:0
 #SBATCH --partition=all,highmem,short
 
-/share/software/singularity/3.6.1/bin/singularity exec --containall --bind /exports docker://quay.io/biocontainers/star:2.7.5a--0 \
+/share/software/singularity/3.6.3/bin/singularity exec --containall --bind /exports docker://quay.io/biocontainers/star:2.7.5a--0 \
 STAR \
     --runThreadN 6 \
     --runMode genomeGenerate \

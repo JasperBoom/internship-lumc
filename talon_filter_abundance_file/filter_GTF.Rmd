@@ -82,9 +82,9 @@ total_list_ids_unique <- total_list_ids_unique %>%
 total_list_ids_unique <- as.data.frame(total_list_ids_unique[order(total_list_ids_unique$annot_transcript_id),])
 total_list_ids_unique <- total_list_ids_unique %>%
     rename(annot_transcript_id = "total_list_ids_unique[order(total_list_ids_unique$annot_transcript_id), ]")
-write.csv(cytokines_final, file="TALON_transcripts_cytokines.csv")
-write.csv(control_final, file="TALON_transcripts_control.csv")
-write.csv(total_list_ids_unique, file="TALON_transcripts_complete_list.csv")
+#write.csv(cytokines_final, file="TALON_transcripts_cytokines.csv")
+#write.csv(control_final, file="TALON_transcripts_control.csv")
+#write.csv(total_list_ids_unique, file="TALON_transcripts_complete_list.csv")
 ```
 
 ## Add gene ids to transcript list.
@@ -92,7 +92,7 @@ write.csv(total_list_ids_unique, file="TALON_transcripts_complete_list.csv")
 gene_ids_transcript_ids <- talon_abundance[,c("annot_transcript_id", "gene_ID", "transcript_ID")]
 whitelist <- left_join(total_list_ids_unique, gene_ids_transcript_ids, by = "annot_transcript_id")
 whitelist_output <- whitelist[,c("gene_ID", "transcript_ID")]
-write.csv(whitelist_output, file="TALON_whitelist.csv", row.names = FALSE)
+#write.csv(whitelist_output, file="TALON_whitelist.csv", row.names = FALSE)
 ```
 
 # Workflow for new GTF based on 10 reads thresholds.
@@ -158,7 +158,7 @@ combined_transcript_ids_unique_final <- left_join(combined_transcript_ids_unique
 final_output <- combined_transcript_ids_unique_final[,c("gene_ID", "transcript_ID")]
 final_output$transcript_ID <- as.integer(final_output$transcript_ID)
 
-write.csv(final_output, file = "transcript_ids_filtered_on_read_threshold_10.csv", row.names = FALSE)
+#write.csv(final_output, file = "transcript_ids_filtered_on_read_threshold_10.csv", row.names = FALSE)
 ```
 
 ## Remove transcript which have a ISM category.
@@ -169,5 +169,5 @@ unique_categories <- unique(final_output_plus_categories$transcript_novelty)
 final_output_no_ism <- final_output_plus_categories[!(final_output_plus_categories$transcript_novelty=="ISM")]
 final_output_no_ism_output <- final_output_no_ism[,c("gene_ID", "transcript_ID")]
 
-write.csv(final_output_no_ism_output, file = "transcript_ids_filtered_on_read_threshold_10_no_ism.csv", row.names = FALSE)
+#write.csv(final_output_no_ism_output, file = "transcript_ids_filtered_on_read_threshold_10_no_ism.csv", row.names = FALSE)
 ```
