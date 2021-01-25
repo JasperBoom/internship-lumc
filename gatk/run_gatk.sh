@@ -28,4 +28,4 @@
 gatk CombineGenotypingArrayVcfs \
     INPUT=/exports/sasc/jboom/SRR7257156.vcf.gz \
     INPUT=/exports/sasc/jboom/SRR7257158.vcf.gz \
-    OUTPUT=/exports/sasc/jboom/multi-sample.vcf \
+    OUTPUT=/exports/sasc/jboom/multi-sample.vcf
