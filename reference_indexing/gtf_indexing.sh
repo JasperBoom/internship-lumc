@@ -23,7 +23,7 @@ chmod 777 gtfToGenePred
 # Run gtfToGenePred:
 gtfToGenePred \
     -genePredExt \
-    Homo_sapiens.GRCh38.101.plusEBV.gtf \
+    Mus_musculus.GRCm38.102.gtf \
     genePredFile.file
 
-awk 'BEGIN { OFS="\t"} {print $12, $1, $2, $3, $4, $5, $6, $7, $8, $9, $10}' genePredFile.file > Homo_sapiens.GRCh38.101.plusEBV.refflat
+awk 'BEGIN { OFS="\t"} {print $12, $1, $2, $3, $4, $5, $6, $7, $8, $9, $10}' genePredFile.file > Mus_musculus.GRCm38.102.refflat

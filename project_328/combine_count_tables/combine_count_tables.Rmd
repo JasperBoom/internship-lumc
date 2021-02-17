@@ -1,0 +1,34 @@
+---
+    title: "combine_count_tables"
+    author: "J Boom"
+    date: "`r format(Sys.time(), '%d %B %Y %T')`"
+    output:
+        md_document:
+            toc: true
+        html_document:
+            toc: true
+---
+
+# Loading libraries:
+```{r}
+library(data.table)
+library(tidyverse)
+```
+
+# Loading input files:
+```{r}
+table_FR <- read.table("/exports/sasc/jboom/all_samples.fragments_per_gene_FR", header = TRUE, sep = "\t")
+table_RF <- read.table("/exports/sasc/jboom/all_samples.fragments_per_gene_RF", header = TRUE, sep = "\t")
+```
+
+# Isolate correctly counted samples:
+```{r}
+table_FR_correct_stranding <- table_FR[c("feature", "ARH10_S10", "ARH11_S11", "ARH12_S12", "ARH13_S13", "ARH14_S14", "ARH15_S15", "ARH16_S16", "ARH17_S17", "ARH18_S18", "ARH19_S19", "ARH1_S1", "ARH20_S20", "ARH21_S21", "ARH22_S22", "ARH23_S23", "ARH24_S24", "ARH2_S2", "ARH3_S3", "ARH4_S4", "ARH5_S5", "ARH6_S6", "ARH7_S7", "ARH8_S8", "ARH9_S9")]
+table_RF_correct_stranding <- table_RF[c("feature", "ARH25_S25")]
+```
+
+# Combine new count table:
+```{r}
+table_corrected <- left_join(table_FR_correct_stranding, table_RF_correct_stranding, by = "feature")
+write_csv(table_corrected, file = "all_samples.fragments_per_gene_corrected.csv")
+```

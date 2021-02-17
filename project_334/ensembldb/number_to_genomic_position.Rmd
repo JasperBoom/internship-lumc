@@ -24,6 +24,8 @@ library(data.table)
 library(tidyverse)
 library(ensembldb)
 library(AnnotationHub)
+
+# https://www.bioconductor.org/packages/release/bioc/vignettes/ensembldb/inst/doc/coordinate-mapping.html
 ```
 
 # Loading input files:

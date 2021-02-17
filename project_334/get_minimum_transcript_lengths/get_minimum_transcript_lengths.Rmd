@@ -1,0 +1,94 @@
+---
+    title: "get_minimum_transcript_lengths"
+    author: "J Boom"
+    date: "`r format(Sys.time(), '%d %B %Y %T')`"
+    output:
+        md_document:
+            toc: true
+        html_document:
+            toc: true
+---
+
+# Loading libraries:
+```{r}
+library(data.table)
+library(tidyverse)
+```
+
+# Loading input files:
+```{r}
+table_annotation <- read.table("/home/jboom/Develop/lumc-work-storage/project_334/get_minimum_transcript_lengths/ensembl_102_transcript_annotation.tsv", header = TRUE, sep = "\t")
+```
+
+# Generate biotype groups:
+```{r}
+table_Mt_tRNA <- table_annotation[table_annotation$Transcript_Type == "Mt_tRNA",]
+table_Mt_rRNA <- table_annotation[table_annotation$Transcript_Type == "Mt_rRNA",]
+table_protein_coding <- table_annotation[table_annotation$Transcript_Type == "protein_coding",]
+table_rRNA <- table_annotation[table_annotation$Transcript_Type == "rRNA",]
+table_lncRNA <- table_annotation[table_annotation$Transcript_Type == "lncRNA",]
+table_processed_transcript <- table_annotation[table_annotation$Transcript_Type == "processed_transcript",]
+table_nonsense_mediated_decay <- table_annotation[table_annotation$Transcript_Type == "nonsense_mediated_decay",]
+table_retained_intron <- table_annotation[table_annotation$Transcript_Type == "retained_intron",]
+table_unprocessed_pseudogene <- table_annotation[table_annotation$Transcript_Type == "unprocessed_pseudogene",]
+table_transcribed_processed_pseudogene <- table_annotation[table_annotation$Transcript_Type == "transcribed_processed_pseudogene",]
+table_snoRNA <- table_annotation[table_annotation$Transcript_Type == "snoRNA",]
+table_processed_pseudogene <- table_annotation[table_annotation$Transcript_Type == "processed_pseudogene",]
+table_snRNA <- table_annotation[table_annotation$Transcript_Type == "snRNA",]
+table_transcribed_unprocessed_pseudogene <- table_annotation[table_annotation$Transcript_Type == "transcribed_unprocessed_pseudogene",]
+table_polymorphic_pseudogene <- table_annotation[table_annotation$Transcript_Type == "polymorphic_pseudogene",]
+table_TEC <- table_annotation[table_annotation$Transcript_Type == "TEC",]
+table_misc_RNA <- table_annotation[table_annotation$Transcript_Type == "misc_RNA",]
+table_pseudogene <- table_annotation[table_annotation$Transcript_Type == "pseudogene",]
+table_rRNA_pseudogene <- table_annotation[table_annotation$Transcript_Type == "rRNA_pseudogene",]
+table_non_stop_decay <- table_annotation[table_annotation$Transcript_Type == "non_stop_decay",]
+table_IG_V_pseudogene <- table_annotation[table_annotation$Transcript_Type == "IG_V_pseudogene",]
+table_IG_V_gene <- table_annotation[table_annotation$Transcript_Type == "IG_V_gene",]
+table_TR_V_pseudogene <- table_annotation[table_annotation$Transcript_Type == "TR_V_pseudogene",]
+table_TR_V_gene <- table_annotation[table_annotation$Transcript_Type == "TR_V_gene",]
+table_TR_D_gene <- table_annotation[table_annotation$Transcript_Type == "TR_D_gene",]
+table_TR_J_gene <- table_annotation[table_annotation$Transcript_Type == "TR_J_gene",]
+table_TR_C_gene <- table_annotation[table_annotation$Transcript_Type == "TR_C_gene",]
+table_unitary_pseudogene <- table_annotation[table_annotation$Transcript_Type == "unitary_pseudogene",]
+table_IG_C_gene <- table_annotation[table_annotation$Transcript_Type == "IG_C_gene",]
+table_IG_C_pseudogene <- table_annotation[table_annotation$Transcript_Type == "IG_C_pseudogene",]
+table_IG_J_gene <- table_annotation[table_annotation$Transcript_Type == "IG_J_gene",]
+table_IG_J_pseudogene <- table_annotation[table_annotation$Transcript_Type == "IG_J_pseudogene",]
+table_IG_D_gene <- table_annotation[table_annotation$Transcript_Type == "IG_D_gene",]
+table_transcribed_unitary_pseudogene <- table_annotation[table_annotation$Transcript_Type == "transcribed_unitary_pseudogene",]
+table_scaRNA <- table_annotation[table_annotation$Transcript_Type == "scaRNA",]
+table_miRNA <- table_annotation[table_annotation$Transcript_Type == "miRNA",]
+table_sRNA <- table_annotation[table_annotation$Transcript_Type == "sRNA",]
+table_ribozyme <- table_annotation[table_annotation$Transcript_Type == "ribozyme",]
+table_TR_J_pseudogene <- table_annotation[table_annotation$Transcript_Type == "TR_J_pseudogene",]
+table_translated_unprocessed_pseudogene <- table_annotation[table_annotation$Transcript_Type == "translated_unprocessed_pseudogene",]
+table_translated_processed_pseudogene <- table_annotation[table_annotation$Transcript_Type == "translated_processed_pseudogene",]
+table_IG_pseudogene <- table_annotation[table_annotation$Transcript_Type == "IG_pseudogene",]
+table_vault_RNA <- table_annotation[table_annotation$Transcript_Type == "vault_RNA",]
+table_scRNA <- table_annotation[table_annotation$Transcript_Type == "scRNA",]
+```
+
+# Get minimum length transcript per biotype:
+```{r}
+unique_biotype_names <- unique(table_annotation$Transcript_Type)
+
+isolate_transcript_length <- function(annotation, unique_list){
+  new_dataframe <- data.frame(matrix(ncol = 8, nrow = 0))
+  colnames(new_dataframe) <- colnames(annotation)
+  rowCount = 1
+  for(item in unique_list){
+    current_biotype_dataframe <- annotation[annotation$Transcript_Type == item,]
+    minimum_transcript <- current_biotype_dataframe[current_biotype_dataframe$Transcript_Length_Including_UTRs_And_CDS == min(current_biotype_dataframe$Transcript_Length_Including_UTRs_And_CDS),]
+    new_dataframe[rowCount, ] <- minimum_transcript
+    rowCount = rowCount + 1
+  }
+  return(new_dataframe)
+}
+
+minimum_transcripts_dataframe <- isolate_transcript_length(table_annotation, unique_biotype_names)
+```
+
+# Write to file:
+```{r}
+write.csv(minimum_transcripts_dataframe, file = "minimum_lengths_transcript_biotypes_ensembl_102.csv", row.names = FALSE)
+```

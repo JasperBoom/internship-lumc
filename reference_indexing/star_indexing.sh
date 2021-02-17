@@ -29,5 +29,5 @@ STAR \
     --runMode genomeGenerate \
     --limitGenomeGenerateRAM 40000000000 \
     --genomeDir star_index \
-    --genomeFastaFiles Homo_sapiens.GRCh38.dna.primary_assembly.plusEBV.fa \
-    --sjdbGTFfile Homo_sapiens.GRCh38.101.plusEBV.gtf
+    --genomeFastaFiles Mus_musculus.GRCm38.dna.primary_assembly.fa \
+    --sjdbGTFfile Mus_musculus.GRCm38.102.gtf

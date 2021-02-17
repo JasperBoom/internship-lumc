@@ -103,8 +103,14 @@ threshold_talon_abundance <- read.table( "/exports/sasc/project-334-Thomaidou/an
 ```
 
 ## Filter out transcripts with a length below 10 bp.
+#```{r}
+#lengthThreshold <- 9
+#threshold_talon_abundance_length_trimmed <- subset(threshold_talon_abundance, threshold_talon_abundance["length"] > lengthThreshold)
+#```
+
+## Filter out transcripts with a length below 30 bp.
 ```{r}
-lengthThreshold <- 9
+lengthThreshold <- 29
 threshold_talon_abundance_length_trimmed <- subset(threshold_talon_abundance, threshold_talon_abundance["length"] > lengthThreshold)
 ```
 
