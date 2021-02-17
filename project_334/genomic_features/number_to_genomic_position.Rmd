@@ -1,0 +1,235 @@
+---
+    title: "number_to_genomic_position"
+    author: "J Boom"
+    date: "`r format(Sys.time(), '%d %B %Y %T')`"
+    output:
+        md_document:
+            toc: true
+        html_document:
+            toc: true
+---
+
+# Loading libraries:
+```{r}
+#if (!requireNamespace("BiocManager", quietly = TRUE))
+#    install.packages("BiocManager")
+#BiocManager::install("GenomicFeatures")
+#if (!requireNamespace("BiocManager", quietly = TRUE))
+#    install.packages("BiocManager")
+#BiocManager::install("BSgenome")
+
+library(BiocManager)
+library(data.table)
+library(tidyverse)
+library(GenomicFeatures)
+library(rtracklayer)
+library(BSgenome)
+
+# https://bioconductor.org/packages/release/bioc/html/GenomicFeatures.html
+# https://www.biostars.org/p/251076/
+```
+
+# Loading input files:
+```{r}
+table_2 <- read.table("/home/jboom/Documents/supplementary_table_2_all_psites_n_47570.csv", header = TRUE, sep = ",")
+table_5 <- read.table("/home/jboom/Documents/supplementary_table_5_all_psites.csv", header = TRUE, sep = ",")
+
+gtf_info <- read.table("/home/jboom/Develop/lumc-work-storage/project_334/genomic_features/strandInfoGtfVersion99.tsv", header = TRUE, sep = "\t")
+strand_file <- gtf_info[c("transcript", "strand")]
+chromosome_file <- gtf_info[c("transcript", "chromosome")]
+
+gtf_info_table_5 <- read.table("/home/jboom/Develop/lumc-work-storage/project_334/genomic_features/strandInfoGtf_read_threshold_10_talon.tsv", header = TRUE, sep = "\t")
+strand_file_table_5 <- gtf_info_table_5[c("transcript", "strand")]
+chromosome_file_table_5 <- gtf_info_table_5[c("transcript", "chromosome")]
+```
+
+# Extract transcript IDs, start sites and strand information from the input files.
+```{r}
+tableToIDs <- function(oldTable){
+  vectorIDs <- c()
+  listID <- as.data.frame(oldTable["ID"])
+  for(row in 1:nrow(listID)){
+    stringID <- listID[row,]
+    code <- sub("\\_.*", "", stringID)
+    vectorIDs[row] <- code
+  }
+  return(vectorIDs)
+}
+
+tableToPositions <- function(oldTable){
+  startSites <- list()
+  listID <- as.data.frame(oldTable["ID"])
+  for(row in 1:nrow(listID)){
+    stringID <- listID[row,]
+    position <- sub(".*_", "", stringID)
+    positionValue <- c(as.integer(position):as.integer(position))
+    startSites[[row]] <- positionValue
+  }
+  return(startSites)
+}
+
+tableToStrandInfo <- function(ids, strands){
+  vectorStrandInfo <- c()
+  intCount = 1
+  for(item in (ids)){
+    rowContent <- strands[strands$transcript == item ,]
+    strandInfo <- toString(rowContent["strand"])
+    vectorStrandInfo[intCount] <- strandInfo
+    intCount = intCount + 1
+  }
+  return(vectorStrandInfo)
+}
+
+#test_table <- head(table_2, n = 5)
+#listIDs <- tableToIDs(test_table)
+#listStartSites <- tableToPositions(test_table)
+#listStartSites
+#testinput <- head(listIDs, n = 5)
+#test <- tableToStrandInfo(testinput, as.data.frame(strand_file))
+```
+
+# Table 2 prework.
+```{r}
+listIDs <- tableToIDs(table_2)
+listStartSites <- tableToPositions(table_2)
+listStrandInfo <- tableToStrandInfo(listIDs, strand_file)
+```
+
+# Table 5 prework.
+```{r}
+listIDs_table_5 <- tableToIDs(table_5)
+listStartSites_table_5 <- tableToPositions(table_5)
+listStrandInfo_table_5 <- tableToStrandInfo(listIDs_table_5, strand_file_table_5)
+```
+
+# Rename input information table 2.
+```{r}
+#my_tx_names <- head(listIDs, n = 5)
+#my_start_sites <- head(listStartSites, n = 5)
+#my_strand_info <- head(listStrandInfo, n = 5)
+my_tx_names <- listIDs
+my_start_sites <- listStartSites
+my_strand_info <- listStrandInfo
+```
+
+# Rename input information table 5.
+```{r}
+my_tx_names_table_5 <- listIDs_table_5
+my_start_sites_table_5 <- listStartSites_table_5
+my_strand_info_table_5 <- listStrandInfo_table_5
+```
+
+# Setup the annotation database table 2.
+```{r}
+txdb <- makeTxDbFromGFF(file="/home/jboom/Documents/Homo_sapiens.GRCh38.99.with.chr.gtf")
+my_tx <- transcripts(txdb, filter=list(tx_name=my_tx_names))
+```
+
+# Setup the annotation database table 5.
+```{r}
+txdb_table_5 <- makeTxDbFromGFF(file="/home/jboom/Documents/read_threshold_10_talon.sorted.gtf")
+my_tx_table_5 <- transcripts(txdb_table_5, filter=list(tx_name=my_tx_names_table_5))
+```
+
+# Test to see which transcripts are causing issues in exonsBy.
+```{r}
+#intCount = 1
+#for(item in (my_tx_names)){
+#  print(item)
+#  print(intCount)
+#  intCount = intCount + 1
+#  test <- exonsBy(txdb, use.names=TRUE, by = "tx")[item]
+#}
+```
+
+# Extract exon information from the genomic features database table 2.
+```{r}
+#install("BSgenome.Hsapiens.UCSC.hg38")
+
+ex_by_tx <- exonsBy(txdb, use.names=TRUE)[my_tx_names]
+genome <- getBSgenome("hg38")
+tx_seqs <- extractTranscriptSeqs(genome, ex_by_tx)
+```
+
+# Extract exon information from the genomic features database table 5.
+```{r}
+#install("BSgenome.Hsapiens.UCSC.hg38")
+
+ex_by_tx_table_5 <- exonsBy(txdb_table_5, use.names=TRUE)[my_tx_names_table_5]
+genome_table_5 <- getBSgenome("hg38")
+tx_seqs_table_5 <- extractTranscriptSeqs(genome_table_5, ex_by_tx_table_5)
+```
+
+# Separate exon start and end sites into variables table 2.
+```{r}
+exon_starts <- start(ex_by_tx)
+exon_ends <- end(ex_by_tx)
+#transcriptWidths(exonStarts=exon_starts, exonEnds=exon_ends)
+```
+
+# Separate exon start and end sites into variables table 5.
+```{r}
+exon_starts_table_5 <- start(ex_by_tx_table_5)
+exon_ends_table_5 <- end(ex_by_tx_table_5)
+#transcriptWidths(exonStarts=exon_starts, exonEnds=exon_ends)
+```
+
+# Get the final genomic locations from the transcriptLocs2refLocs function table 2.
+```{r}
+#finalStartSites <- transcriptLocs2refLocs(list(c(282:282), c(46:46), c(141:141), c(95:95), c(141:141)), exonStarts=exon_starts, exonEnds=exon_ends, strand=my_strand_info)
+#test <- list(c(282:282), c(46:46), c(141:141), c(95:95), c(141:141))
+finalStartSites <- transcriptLocs2refLocs(my_start_sites, exonStarts=exon_starts, exonEnds=exon_ends, strand=my_strand_info)
+```
+
+# Get the final genomic locations from the transcriptLocs2refLocs function table 5.
+```{r}
+finalStartSites_table_5 <- transcriptLocs2refLocs(my_start_sites_table_5, exonStarts=exon_starts_table_5, exonEnds=exon_ends_table_5, strand=my_strand_info_table_5)
+```
+
+# Generate a new dataframe with the genomic positions table 2.
+```{r}
+ids_plus_start <- table_2$ID
+countIDs = 1
+finalResults <- data.frame(matrix(ncol = 2, nrow = 0))
+colnames(finalResults) <- c("ID", "NewID")
+for(listItem in (finalStartSites)){
+  genomicLocation <- listItem
+  transcriptID <- my_tx_names[countIDs]
+  transcriptID_plusStart <- ids_plus_start[as.integer(countIDs)]
+  chromosomeNumber <- chromosome_file$chromosome[chromosome_file$transcript == transcriptID]
+  location <- paste(chromosomeNumber, ":", genomicLocation, sep = "")
+  finalResults[countIDs, ] <- c(transcriptID_plusStart, location)
+  countIDs = countIDs + 1
+}
+```
+
+# Generate a new dataframe with the genomic positions table 5.
+```{r}
+ids_plus_start_table_5 <- table_5$ID
+countIDs_table_5 = 1
+finalResults_table_5 <- data.frame(matrix(ncol = 2, nrow = 0))
+colnames(finalResults_table_5) <- c("ID", "NewID")
+for(listItem_table_5 in (finalStartSites_table_5)){
+  genomicLocation_table_5 <- listItem_table_5
+  transcriptID_table_5 <- my_tx_names_table_5[countIDs_table_5]
+  transcriptID_plusStart_table_5 <- ids_plus_start_table_5[as.integer(countIDs_table_5)]
+  chromosomeNumber_table_5 <- chromosome_file_table_5$chromosome[chromosome_file_table_5$transcript == transcriptID_table_5]
+  location_table_5 <- paste(chromosomeNumber_table_5, ":", genomicLocation_table_5, sep = "")
+  finalResults_table_5[countIDs_table_5, ] <- c(transcriptID_plusStart_table_5, location_table_5)
+  countIDs_table_5 = countIDs_table_5 + 1
+}
+```
+
+# Output the new results table 2.
+```{r}
+new_table_2 <- left_join(table_2, finalResults, by = "ID")
+new_table_2_reformatted <- new_table_2[c("ID", "NewID", "gene_name", "transcript", "transcript_biotype", "cds_start", "cds_stop", "psite_from_start", "psite_region", "p_site_codon", "a_site_codon", "e_site_codon", "frame", "logFC", "PValue", "Enrichment.E._control", "Pvalue.E._control", "Enrichment.E._cytokines", "Pvalue.E._cytokines", "length..aa.", "protein_processed")]
+write_csv(new_table_2_reformatted, file = "Supplementary_Table_2_psites_transcriptome.csv")
+```
+
+# Output the new results table 5.
+```{r}
+new_table_5 <- left_join(table_5, finalResults_table_5, by = "ID")
+new_table_5_reformatted <- new_table_5[c("ID", "NewID", "gene_name", "transcript", "transcript_novelty", "p_site_codon", "a_site_codon", "e_site_codon", "logFC", "PValue", "Enrichment..E._control", "Pvalue.E._control", "Enrichment.E._cytokines", "Pvalue.E._cytokines", "length.aa.", "protein_processed")]
+write_csv(new_table_5_reformatted, file = "Supplementary_Table_5_psites_transcriptome.csv")
+```

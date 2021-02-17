@@ -25,4 +25,4 @@
 
 /share/software/singularity/3.7.0/bin/singularity exec --containall --bind /exports docker://quay.io/biocontainers/samtools:1.11--h6270b1f_0 \
 samtools faidx \
-    Homo_sapiens.GRCh38.dna.primary_assembly.plusEBV.fa
+    Mus_musculus.GRCm38.dna.primary_assembly.fa

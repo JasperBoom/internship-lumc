@@ -25,5 +25,5 @@
 
 /share/software/singularity/3.7.0/bin/singularity exec --containall --bind /exports docker://quay.io/biocontainers/picard:2.23.2--0 \
 picard CreateSequenceDictionary \
-    R=Homo_sapiens.GRCh38.dna.primary_assembly.plusEBV.fa \
-    O=Homo_sapiens.GRCh38.dna.primary_assembly.plusEBV.fa.dict
+    R=Mus_musculus.GRCm38.dna.primary_assembly.fa \
+    O=Mus_musculus.GRCm38.dna.primary_assembly.fa.dict
