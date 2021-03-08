@@ -71,3 +71,7 @@ samtools index \
     -@ 5 \
     -b \
     KOE4641_PASS.sorted.bam
+
+# Additional information:
+# =======================
+#
