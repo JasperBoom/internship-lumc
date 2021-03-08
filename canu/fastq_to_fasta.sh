@@ -14,14 +14,19 @@
 # You should have received a copy of the GNU Affero General Public License
 # along with this program. If not, see <https://www.gnu.org/licenses/>.
 
-#SBATCH --job-name="Sed"
+#SBATCH --job-name="fastq_to_fasta"
 #SBATCH --mem=25G
 #SBATCH --cpus-per-task=1
 #SBATCH --export=ALL
-#SBATCH --output=Sed.log
-#SBATCH --error=Sed.error
+#SBATCH --output=fastq_to_fasta.log
+#SBATCH --error=fastq_to_fasta.error
 #SBATCH --time=120:0:0
 #SBATCH --partition=all,highmem,short
 
-# Fastq to fasta:
+# Run sed (fastq_to_fasta):
+# =========================
 sed -n '1~4s/^@/>/p;2~4p' /exports/sasc/jboom/project-karoly/data/CHM1_PacBio_hg19_REGION.fastq > /exports/sasc/jboom/project-karoly/data/CHM1_PacBio_hg19_REGION.fasta
+
+# Additional information:
+# =======================
+#

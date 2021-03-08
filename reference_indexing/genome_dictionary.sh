@@ -14,16 +14,22 @@
 # You should have received a copy of the GNU Affero General Public License
 # along with this program. If not, see <https://www.gnu.org/licenses/>.
 
-#SBATCH --job-name="Dictionary"
+#SBATCH --job-name="genome_dictionary"
 #SBATCH --mem=10G
 #SBATCH --cpus-per-task=1
 #SBATCH --export=ALL
-#SBATCH --output=Dictionary.log
-#SBATCH --error=Dictionary.error
+#SBATCH --output=genome_dictionary.log
+#SBATCH --error=genome_dictionary.error
 #SBATCH --time=120:0:0
 #SBATCH --partition=all,highmem,short
 
+# Create dictionary:
+# ==================
 /share/software/singularity/3.7.0/bin/singularity exec --containall --bind /exports docker://quay.io/biocontainers/picard:2.23.2--0 \
 picard CreateSequenceDictionary \
     R=Mus_musculus.GRCm38.dna.primary_assembly.fa \
     O=Mus_musculus.GRCm38.dna.primary_assembly.fa.dict
+
+# Additional information:
+# =======================
+#

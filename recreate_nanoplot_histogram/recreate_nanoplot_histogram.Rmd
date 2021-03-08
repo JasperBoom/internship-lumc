@@ -47,3 +47,9 @@ ggplot(control, aes(x, fill = label)) +
   geom_density(color = "black", alpha = 0.7) +
   scale_fill_manual(values = c("coral1", "coral2", "coral3"))
 ```
+
+```
+# Additional information:
+# =======================
+# 
+```

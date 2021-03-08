@@ -15,11 +15,17 @@
 # along with this program. If not, see <https://www.gnu.org/licenses/>.
 
 # Ega java client:
+# ================
 files dataset EGAD00001003121
 request file ... abc
 download ...
 decryptkeep ... 'abc'
 
 # Login codes:
+# ============
 <ega-username>
 <ega-password>
+
+# Additional information:
+# =======================
+#

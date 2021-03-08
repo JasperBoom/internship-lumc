@@ -14,11 +14,13 @@
 # You should have received a copy of the GNU Affero General Public License
 # along with this program. If not, see <https://www.gnu.org/licenses/>.
 
-# Imports.
+# Imports:
+# ========
 import argparse
 import pandas as pd
 
-# The filterGtf function.
+# The filterGtf function:
+# =======================
 def filterGtf(gtfFile, strSource):
     lstTranscriptId = []
     lstChromosomeNumber = []
@@ -54,7 +56,8 @@ def filterGtf(gtfFile, strSource):
                                  "Strand": lstStrandInformation})
     return dfAnnotation
 
-# The argvs function.
+# The argvs function:
+# ===================
 def parseArgvs():
     strDescription = "A python package that extracts transcripts and specific\
                       metadata about those transcripts and puts them in a file."
@@ -100,7 +103,8 @@ def parseArgvs():
     argvs = parser.parse_args()
     return argvs
 
-# The main function.
+# The main function:
+# ==================
 def main():
     argvs = parseArgvs()
     dfAnnotation = filterGtf(argvs.flAnnotation, argvs.strSource)
@@ -108,3 +112,7 @@ def main():
 
 if __name__ == "__main__":
     main()
+
+# Additional information:
+# =======================
+# 

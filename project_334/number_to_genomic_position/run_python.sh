@@ -14,16 +14,22 @@
 # You should have received a copy of the GNU Affero General Public License
 # along with this program. If not, see <https://www.gnu.org/licenses/>.
 
-# Table 2:
+# Run number_to_genomic_position on table 2:
+# ==========================================
 /home/jboom/Temp/lumc-work-storage/dna_to_protein/number_to_genomic/number_to_genomic_position.py \
     -i /home/jboom/Temp/lumc-work-storage/dna_to_protein/number_to_genomic/Table2.csv \
     -a /home/jboom/Temp/lumc-work-storage/dna_to_protein/number_to_genomic/gtf_files/Homo_sapiens.GRCh38.99.gtf \
     -o /home/jboom/Temp/lumc-work-storage/dna_to_protein/number_to_genomic/gtf_files/filteredAnnotationFileV99.csv \
     -s "DOWNLOAD"
 
-# Table 5:
+# Run number_to_genomic_position on table 5:
+# ==========================================
 /home/jboom/Temp/lumc-work-storage/dna_to_protein/number_to_genomic/number_to_genomic_position.py \
     -i /home/jboom/Temp/lumc-work-storage/dna_to_protein/number_to_genomic/Table5.csv \
     -a /home/jboom/Temp/lumc-work-storage/dna_to_protein/number_to_genomic/gtf_files/read_threshold_10_talon.sorted.gtf \
     -o /home/jboom/Temp/lumc-work-storage/dna_to_protein/number_to_genomic/gtf_files/filteredAnnotationFileTALON.csv \
     -s "TALON"
+
+# Additional information:
+# =======================
+#

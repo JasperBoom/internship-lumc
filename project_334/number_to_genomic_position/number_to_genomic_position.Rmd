@@ -30,7 +30,7 @@ table_5_annotation <- read.table("/home/jboom/Develop/lumc-work-storage/dna_to_p
 ## Grab the start position and add the position number to it.
 ## Paste a formatted genomic position into a temporary dataframe.
 
-# OLD:
+# Old:
 ## Based on strandedness: add or subtract the position number.
 ## Paste a formatted genomic position into a temporary dataframe.
 ```{r}
@@ -72,7 +72,7 @@ newIDs_table2 <- functionName2(table_2, table_2_annotation)
 ## Grab the start position and add the position number to it.
 ## Paste a formatted genomic position into a temporary dataframe.
 
-# OLD:
+# Old:
 ## Based on strandedness: add or subtract the position number.
 ## Paste a formatted genomic position into a temporary dataframe.
 ```{r}
@@ -126,4 +126,10 @@ new_table_5_reformatted <- new_table_5_reformatted %>%
 ```{r}
 write_csv(new_table_2_reformatted, file = "Supplementary_Table_2_psites_transcriptome.csv")
 write_csv(new_table_5_reformatted, file = "Supplementary_Table_5_psites_nanopore.csv")
+```
+
+```
+# Additional information:
+# =======================
+# 
 ```

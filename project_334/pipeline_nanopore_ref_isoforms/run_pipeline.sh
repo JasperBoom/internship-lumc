@@ -14,17 +14,21 @@
 # You should have received a copy of the GNU Affero General Public License
 # along with this program. If not, see <https://www.gnu.org/licenses/>.
 
-#SBATCH --job-name="Oxford"
+#SBATCH --job-name="run_pipeline"
 #SBATCH --mem=100G
 #SBATCH --cpus-per-task=20
 #SBATCH --export=ALL
-#SBATCH --output=/exports/sasc/project-334-Thomaidou/src/35_oxford/log.log
-#SBATCH --error=/exports/sasc/project-334-Thomaidou/src/35_oxford/error.error
+#SBATCH --output=run_pipeline.log
+#SBATCH --error=run_pipeline.error
 #SBATCH --time=120:0:0
 #SBATCH --partition=all,highmem
 
+# Run pipeline:
+# =============
+snakemake --use-conda -j 15 all
+
+# Additional information:
+# =======================
 # conda create -n oxford
 # conda activate oxford
 # conda env update --file env.yml
-
-snakemake --use-conda -j 15 all

@@ -91,3 +91,9 @@ write.csv(table_count_table_plus_information, "GSE96058_interesting_samples_with
 #}
 #colnames(table_GSE96058)[1] <- "Gene"
 ```
+
+```
+# Additional information:
+# =======================
+#
+```

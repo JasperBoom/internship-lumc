@@ -14,11 +14,13 @@
 # You should have received a copy of the GNU Affero General Public License
 # along with this program. If not, see <https://www.gnu.org/licenses/>.
 
-# Imports.
+# Imports:
+# ========
 import argparse
 import pandas as pd
 
-# The parseGTF function.
+# The parseGTF function:
+# ======================
 def parseGTF(gtfFile):
     print("transcript" + "\t" + "strand" + "\t" "chromosome")
     with open(gtfFile) as oisFile:
@@ -38,7 +40,8 @@ def parseGTF(gtfFile):
                         print(strFilteredTranscriptID + "\t" + strStrandInfo + "\t" + strChromosome)
                 intCount += 1
 
-# The argvs function.
+# The argvs function:
+# ===================
 def parseArgvs():
     strDescription = "Transform a GTF file to transcript annotation."
     parser = argparse.ArgumentParser(
@@ -59,10 +62,15 @@ def parseArgvs():
     argvs = parser.parse_args()
     return argvs
 
-# The main function.
+# The main function:
+# ==================
 def main():
     argvs = parseArgvs()
     parseGTF(argvs.flInput)
 
 if __name__ == "__main__":
     main()
+
+# Additional information:
+# =======================
+#
