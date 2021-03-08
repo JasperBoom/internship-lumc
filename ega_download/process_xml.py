@@ -14,12 +14,14 @@
 # You should have received a copy of the GNU Affero General Public License
 # along with this program. If not, see <https://www.gnu.org/licenses/>.
 
-# Imports.
+# Imports:
+# ========
 import os
 import sys
 import xml.etree.ElementTree as ET
 
-# The getFile function.
+# The getFile function:
+# =====================
 def getFile(strDirName):
     for strFileName in os.listdir(strDirName):
         tree = ET.parse(strDirName + "/" + strFileName)
@@ -30,11 +32,14 @@ def getFile(strDirName):
             line = first + "  " + add + "_" + second
             print(line)
 
-# The main function.
+# The main function:
+# ==================
 def main():
     getFile(sys.argv[1])
 
 if __name__ == "__main__":
     main()
 
+# Additional information:
+# =======================
 # The input should be a directory containing .xml files.

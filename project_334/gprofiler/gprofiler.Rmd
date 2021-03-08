@@ -19,11 +19,13 @@ library(gprofiler2)
 library(data.table)
 ```
 
+# Loading input files:
 ```{r}
 table_rshiny_de_genes <- read.table("T24_T4_vs_EV_shiny_analysis_deg.csv", sep = ",", header = TRUE)
 table_pathways <- read.xls("Cancer_pathways_gene_signature.xlsx")
 ```
 
+# Run gconvert:
 ```{r}
 test_genes <- c("SCYL3", "NIPAL3", "SEMA3F", "LASP1", "SNX11")
 
@@ -37,6 +39,7 @@ test_gconvert <- gconvert(
 )
 ```
 
+# Run gost:
 ```{r}
 test_gost <- gost(
   test_genes,
@@ -57,6 +60,7 @@ test_gost <- gost(
 )
 ```
 
+# Run gostplot:
 ```{r}
 test_gostplot <- gostplot(
   test_gost,
@@ -66,4 +70,10 @@ test_gostplot <- gostplot(
 )
 
 test_gostplot
+```
+
+```
+# Additional information:
+# =======================
+# 
 ```

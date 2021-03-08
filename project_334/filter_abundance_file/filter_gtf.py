@@ -14,13 +14,14 @@
 # You should have received a copy of the GNU Affero General Public License
 # along with this program. If not, see <https://www.gnu.org/licenses/>.
 
-# Imports
+# Imports:
+# ========
 import argparse
 import re
 import pandas as pd
 
-
-# The processGtf function.
+# The processGtf function:
+# ========================
 def processGtf(lstIds, flGtf, flOutput):
     oosWriter = open(flOutput, "w")
     with open(flGtf) as oisFile:
@@ -38,15 +39,15 @@ def processGtf(lstIds, flGtf, flOutput):
                 pass
     oosWriter.close()
 
-
-# The getTranscriptIds function.
+# The getTranscriptIds function:
+# ==============================
 def getTranscriptIds(flInput):
     flTranscripts = pd.read_csv(flInput)
     lstIds = list(flTranscripts["annot_transcript_id"])
     return lstIds
 
-
-# The argvs function.
+# The argvs function:
+# ===================
 def parseArgvs():
     strDescription = "A python package that generates a GTF of just transcripts\
                       based on a provided transcript ID list."
@@ -84,13 +85,12 @@ def parseArgvs():
     argvs = parser.parse_args()
     return argvs
 
-
-# The main function.
+# The main function:
+# ==================
 def main():
     argvs = parseArgvs()
     lstIds = getTranscriptIds(argvs.flInput)
     processGtf(lstIds, argvs.flGtf, argvs.flOutput)
-
 
 if __name__ == "__main__":
     main()

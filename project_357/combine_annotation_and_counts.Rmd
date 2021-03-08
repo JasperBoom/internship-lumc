@@ -16,18 +16,23 @@
 #BiocManager::install("ComplexHeatmap")
 #if(!require(devtools)) install.packages("devtools")
 #devtools::install_github("AAlhendi1707/countToFPKM", build_vignettes = TRUE)
+#if (!requireNamespace("BiocManager", quietly = TRUE))
+#    install.packages("BiocManager")
+#BiocManager::install("edgeR")
 
 library("edgeR")
-library("ComplexHeatmap")
-library("devtools")
-library("countToFPKM")
+#library("ComplexHeatmap")
+#library("devtools")
+#library("countToFPKM")
 library("tidyverse")
+library(data.table)
 ```
 
 # Loading input files:
 ```{r}
 rnaseq_counts <- read.table( "/exports/sasc/project-357-glycoRNA-Vered/doc/count_table_rnaseq_pipeline.tsv", header = TRUE, sep = "\t" )
 smallrna_counts <- read.table("/exports/sasc/project-357-glycoRNA-Vered/doc/count_table_smallrna_pipeline.tsv", header = TRUE, sep = "\t")
+rnaseq_counts_dedup <- read.table( "/exports/sasc/project-357-glycoRNA-Vered/doc/count_table_rnaseq_pipeline_deduplication.tsv", header = TRUE, sep = "\t" )
 
 v102_annotation <- read.table("/exports/sasc/project-357-glycoRNA-Vered/doc/annotation_v102.tsv", header = TRUE, sep = "\t")
 v100_annotation <- read.table("/exports/sasc/project-357-glycoRNA-Vered/doc/annotation_v100.tsv", header = TRUE, sep = "\t")
@@ -44,6 +49,7 @@ v100_annotation_filtered <- v100_annotation_filtered %>%
 ```{r}
 rnaseq_combined <- left_join(rnaseq_counts, v102_annotation_filtered, by = "feature")
 smallrna_combined <- left_join(smallrna_counts, v100_annotation_filtered, by = "feature")
+rnaseq_dedup_combined <- left_join(rnaseq_counts_dedup, v102_annotation_filtered, by = "feature")
 ```
 
 # Normalize rna-seq:
@@ -183,10 +189,116 @@ resultsFPKM <- getFPKM(sampleNames, counts, featureLengths, featureLibSizes)
 resultsFPKM_smallrna_combined <- left_join(resultsFPKM, v100_annotation_filtered, by = "feature")
 ```
 
+# Normalize rna-seq-dedup:
+```{r}
+# https://rna-seqblog.com/rpkm-fpkm-and-tpm-clearly-explained/
+# Library should be all aligned reads.
+# Feature length should be all exons.
+# Counts should be the raw HTSeq counts.
+
+## Remove the stats that are added by HTSeq at the bottom of the file.
+rnaseq_dedup_combined_removed_stats <- head(rnaseq_dedup_combined, -5)
+
+## Select just the feature column and the counts per sample.
+counts <- rnaseq_dedup_combined_removed_stats[c("feature", "RPI10", "RPI11", "RPI2", "RPI4", "RPI5", "RPI6", "RPI7", "RPI9", "Undetermined")]
+## Feature column is now rownames.
+featureCounts <- counts[,-1]
+rownames(featureCounts) <- counts[,1]
+
+## Select just the exon lengths.
+lengths <- rnaseq_dedup_combined_removed_stats[c("feature", "exonLength")]
+featureLengths <- as.data.frame(lengths["exonLength"])
+## Feature column is now rownames.
+rownames(featureLengths) <- lengths[,1]
+## Feature names are now columns
+featureLengths <- as.data.frame(t(featureLengths))
+
+## Set sample names.
+sampleNames <- c("RPI10", "RPI11", "RPI2", "RPI4", "RPI5", "RPI6", "RPI7", "RPI9", "Undetermined")
+## Isolate the stats added by HTSeq count.
+htseqStats <- tail(rnaseq_combined, n = 5)
+## Add up all reads from the HTSeq count table.
+## "__no_feature" + "__ambiguous" + "__alignment_not_unique" + "sum of all assigned reads".
+RPI10 <- sum(c(htseqStats$RPI10[1], htseqStats$RPI10[2], htseqStats$RPI10[5], sum(featureCounts$RPI10)))
+RPI11 <- sum(c(htseqStats$RPI11[1], htseqStats$RPI11[2], htseqStats$RPI11[5], sum(featureCounts$RPI11)))
+RPI2 <- sum(c(htseqStats$RPI2[1], htseqStats$RPI2[2], htseqStats$RPI2[5], sum(featureCounts$RPI2)))
+RPI4 <- sum(c(htseqStats$RPI4[1], htseqStats$RPI4[2], htseqStats$RPI4[5], sum(featureCounts$RPI4)))
+RPI5 <- sum(c(htseqStats$RPI5[1], htseqStats$RPI5[2], htseqStats$RPI5[5], sum(featureCounts$RPI5)))
+RPI6 <- sum(c(htseqStats$RPI6[1], htseqStats$RPI6[2], htseqStats$RPI6[5], sum(featureCounts$RPI6)))
+RPI7 <- sum(c(htseqStats$RPI7[1], htseqStats$RPI7[2], htseqStats$RPI7[5], sum(featureCounts$RPI7)))
+RPI9 <- sum(c(htseqStats$RPI9[1], htseqStats$RPI9[2], htseqStats$RPI9[5], sum(featureCounts$RPI9)))
+Undetermined <- sum(c(htseqStats$Undetermined[1], htseqStats$Undetermined[2], htseqStats$Undetermined[5], sum(featureCounts$Undetermined)))
+## Add all total read counts to one vector.
+libSizes <- c(RPI10, RPI11, RPI2, RPI4, RPI5, RPI6, RPI7, RPI9, Undetermined)
+## Combine the sample names and read counts.
+libSizesDT <- data.frame(sampleNames, libSizes)
+## Sample names as row names.
+featureLibSizes <- as.data.frame(libSizesDT["libSizes"])
+rownames(featureLibSizes) <- libSizesDT[,1]
+## Sample names as columns.
+featureLibSizes <- as.data.frame(t(featureLibSizes))
+
+## Function to get FPKM values.
+## Input: sample name list, raw counts with feature column, exon lengths dataframe,
+## library size dataframe.
+getFPKM <- function(samplesObject, countsObject, lengthsObject, libsObject) {
+  dataframe <- data.frame(feature = countsObject["feature"])
+  for(name in samplesObject){
+    fpkmVector <- c()
+    scalingFactor <- libsObject[name] / 1000000
+    countList <- as.data.frame(countsObject[c("feature", name)])
+    for(row in 1:nrow(countList)){
+      featureID <- countList[row,][1]
+      featureIDstring <- as.character(featureID)
+      featureCount <- countList[row,][2]
+      featureLength <- lengthsObject[featureIDstring] / 1000
+      RPM <- featureCount / scalingFactor
+      fpkmValue <- RPM / featureLength
+      fpkmVector[row] <- as.character(fpkmValue)
+    }
+    dataframe <- cbind(dataframe, fpkmVector)
+    names(dataframe)[names(dataframe) == "fpkmVector"] <- name
+  }
+  return(dataframe)
+}
+
+resultsFPKM <- getFPKM(sampleNames, counts, featureLengths, featureLibSizes)
+resultsFPKM_rnaseq_dedup_combined <- left_join(resultsFPKM, v102_annotation_filtered, by = "feature")
+```
+
 # Write to file:
 ```{r}
+# RAW:
 write.csv(rnaseq_combined, file="raw_counts_rnaseq_pipeline.csv", row.names = FALSE)
 write.csv(smallrna_combined, file="raw_counts_smallrna_pipeline.csv", row.names = FALSE)
+write.csv(rnaseq_dedup_combined, file="raw_counts_rnaseq_pipeline_deduplication.csv", row.names = FALSE)
+
+# FPKM:
 write.csv(resultsFPKM_rnaseq_combined, file="fpkm_rnaseq_pipeline.csv", row.names = FALSE)
 write.csv(resultsFPKM_smallrna_combined, file="fpkm_smallrna_pipeline.csv", row.names = FALSE)
+write.csv(resultsFPKM_rnaseq_dedup_combined, file="fpkm_rnaseq_pipeline_deduplication.csv", row.names = FALSE)
+```
+
+# Caculate CPMs from RNAseq deduplication:
+```{r}
+## Remove the stats that are added by HTSeq at the bottom of the file.
+rnaseq_counts_dedup_removed_stats <- head(rnaseq_counts_dedup, -5)
+cpm_table <- rnaseq_counts_dedup_removed_stats[,-1]
+rownames(cpm_table) <- rnaseq_counts_dedup_removed_stats[,1]
+
+cpm_output_dedup <- cpm(cpm_table, normalized.lib.sizes = FALSE, log = FALSE)
+#cpm_output_dedup_manual <- apply(cpm_table, 2, function(x) (x/sum(x))*1000000)
+
+cpm_output_dedup_dt <- setDT(as.data.frame(cpm_output_dedup), keep.rownames = TRUE)
+cpm_output_dedup_dt <- cpm_output_dedup_dt %>%
+  rename("feature" = "rn")
+
+cpm_output_dedup_combined <- left_join(cpm_output_dedup_dt, v102_annotation_filtered, by = "feature")
+write.csv(cpm_output_dedup_combined, file="cpm_rnaseq_pipeline_deduplication.csv", row.names = FALSE)
+```
+
+```
+# Additional information:
+# =======================
+# 
 ```

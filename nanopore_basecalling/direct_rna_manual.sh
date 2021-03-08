@@ -14,15 +14,17 @@
 # You should have received a copy of the GNU Affero General Public License
 # along with this program. If not, see <https://www.gnu.org/licenses/>.
 
-#SBATCH --job-name="Guppy"
+#SBATCH --job-name="direct_rna_manual"
 #SBATCH --mem=30G
 #SBATCH --cpus-per-task=7
 #SBATCH --export=ALL
-#SBATCH --output=Guppy.log
-#SBATCH --error=Guppy.error
+#SBATCH --output=direct_rna_manual.log
+#SBATCH --error=direct_rna_manual.error
 #SBATCH --time=400:0:0
 #SBATCH --partition=all,highmem,short
 
+# Run guppy (direct_rna_manual):
+# ==============================
 /exports/sasc/jboom/project-raquel/src/01_Basecalling/ont-guppy-cpu/bin/guppy_basecaller \
     --flowcell FLO-MIN106 \
     --kit SQK-RNA002 \
@@ -39,3 +41,7 @@
     --qscore_filtering \
     --min_qscore 7 \
     --nested_output_folder
+
+# Additional information:
+# =======================
+#

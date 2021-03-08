@@ -14,15 +14,17 @@
 # You should have received a copy of the GNU Affero General Public License
 # along with this program. If not, see <https://www.gnu.org/licenses/>.
 
-#SBATCH --job-name="Guppy"
+#SBATCH --job-name="direct_rna_methylation"
 #SBATCH --mem=30G
 #SBATCH --cpus-per-task=7
 #SBATCH --export=ALL
-#SBATCH --output=Guppy.log
-#SBATCH --error=Guppy.error
+#SBATCH --output=direct_rna_methylation.log
+#SBATCH --error=direct_rna_methylation.error
 #SBATCH --time=400:0:0
 #SBATCH --partition=all,highmem,short
 
+# Run guppy (direct_rna_methylation):
+# ===================================
 /exports/sasc/jboom/project-raquel/src/01_Basecalling/ont-guppy-cpu/bin/guppy_basecaller \
     --config dna_r9.4.1_450bps_modbases_dam-dcm-cpg_hac_prom.cfg \
     -i /exports/sasc/jboom/project-raquel/data/Sequencing/DNA_RNA_Raquel \
@@ -35,3 +37,7 @@
     --qscore_filtering \
     --min_qscore 7 \
     --nested_output_folder
+
+# Additional information:
+# =======================
+#

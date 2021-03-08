@@ -1,5 +1,5 @@
 ---
-    title: "Filter GTF file Sofia."
+    title: "filter_gtf."
     author: "J Boom"
     date: "`r format(Sys.time(), '%d %B %Y %T')`"
     output:
@@ -9,29 +9,28 @@
             toc: true
 ---
 
-# Loading libraries.
+# Loading libraries:
 ```{r}
 library(data.table)
 library(tidyverse)
-
-options(scipen = 999)
 ```
 
-# Filters steps.
+# Filters steps:
 ## Remove all transcripts that are not from TALON.
 ## Create 2 tables, one for group one (KOE4641, KOE4642, MON3618) & one for group two (KOE4643, KOE4644, MON3619).
 ## Sum counts of both groups. Remove transcript if less than three.
 ## Check if remaining transcripts have counts in atleast 2 out of 3 samples per group.
 ## Generate one list of remaining transcripts and two tables with remaining transcripts per group.
 
-# Loading input files.
+# Loading input files:
 ```{r}
 talon_abundance <- read.table( "/exports/sasc/project-334-Thomaidou/analysis/08_RERUN_TALON/filter_abundance/Thomaidou_talon_abundance.tsv", header = TRUE, sep = "\t" )
 transcript_ids <- talon_abundance["annot_transcript_id"]
 transcripts_counts <- talon_abundance[,c("annot_transcript_id", "KOE4641.lib1.rg1_clean", "KOE4642.lib1.rg1_clean", "MON3618.lib1.rg1_clean", "KOE4643.lib1.rg1_clean", "KOE4644.lib1.rg1_clean", "MON3619.lib1.rg1_clean")]
 ```
 
-# Remove all transcripts that are not from TALON.
+# First version:
+## Remove all transcripts that are not from TALON:
 ```{r}
 transcript_ids_vector <- as.vector(talon_abundance[,"annot_transcript_id"])
 check_ids <- as.data.frame(cbind(startsWith(transcript_ids_vector, "TALON")))
@@ -42,13 +41,13 @@ transcript_ids_filtered <- as.vector(transcript_ids_filtered[,"transcript_ids"])
 transcripts_counts_filtered <- transcripts_counts[(transcripts_counts$annot_transcript_id %in% transcript_ids_filtered ),]
 ```
 
-## Create 2 tables, one for group one (KOE4641, KOE4642, MON3618) & one for group two (KOE4643, KOE4644, MON3619).
+## Create 2 tables, one for group one (KOE4641, KOE4642, MON3618) & one for group two (KOE4643, KOE4644, MON3619):
 ```{r}
 cytokines <- transcripts_counts_filtered[,c("annot_transcript_id", "KOE4641.lib1.rg1_clean", "KOE4642.lib1.rg1_clean", "MON3618.lib1.rg1_clean")]
 control <- transcripts_counts_filtered[,c("annot_transcript_id", "KOE4643.lib1.rg1_clean", "KOE4644.lib1.rg1_clean", "MON3619.lib1.rg1_clean")]
 ```
 
-## Sum counts of both groups. Remove transcript if less than three.
+## Sum counts of both groups. Remove transcript if less than three:
 ```{r}
 cytokines$rowSum <- rowSums(cytokines[,c("KOE4641.lib1.rg1_clean", "KOE4642.lib1.rg1_clean", "MON3618.lib1.rg1_clean")])
 control$rowSum <- rowSums(control[,c("KOE4643.lib1.rg1_clean", "KOE4644.lib1.rg1_clean", "MON3619.lib1.rg1_clean")])
@@ -58,7 +57,7 @@ cytokines_filtered <- cytokines_filtered[,c("annot_transcript_id", "KOE4641.lib1
 control_filtered <- control_filtered[,c("annot_transcript_id", "KOE4643.lib1.rg1_clean", "KOE4644.lib1.rg1_clean", "MON3619.lib1.rg1_clean")]
 ```
 
-## Check if remaining transcripts have counts in atleast 2 out of 3 samples per group.
+## Check if remaining transcripts have counts in atleast 2 out of 3 samples per group:
 ```{r}
 cytokines_filtered[cytokines_filtered == 0] <- NA
 control_filtered[control_filtered == 0] <- NA
@@ -66,7 +65,7 @@ cytokines_final <- cytokines_filtered[rowSums(is.na(cytokines_filtered)) < 2,]
 control_final <- control_filtered[rowSums(is.na(control_filtered)) < 2,]
 ```
 
-## Generate one list of remaining transcripts and two tables with remaining transcripts per group.
+## Generate one list of remaining transcripts and two tables with remaining transcripts per group:
 ```{r}
 cytokines_final[is.na(cytokines_final)] <- 0
 control_final[is.na(control_final)] <- 0
@@ -87,7 +86,7 @@ total_list_ids_unique <- total_list_ids_unique %>%
 #write.csv(total_list_ids_unique, file="TALON_transcripts_complete_list.csv")
 ```
 
-## Add gene ids to transcript list.
+## Add gene ids to transcript:
 ```{r}
 gene_ids_transcript_ids <- talon_abundance[,c("annot_transcript_id", "gene_ID", "transcript_ID")]
 whitelist <- left_join(total_list_ids_unique, gene_ids_transcript_ids, by = "annot_transcript_id")
@@ -95,33 +94,33 @@ whitelist_output <- whitelist[,c("gene_ID", "transcript_ID")]
 #write.csv(whitelist_output, file="TALON_whitelist.csv", row.names = FALSE)
 ```
 
-# Workflow for new GTF based on 10 reads thresholds.
+# Workflow for new GTF based on 10 reads thresholds:
 ## Average of the group should be at least 10.
-## Loading input files.
+## Loading input files:
 ```{r}
 threshold_talon_abundance <- read.table( "/exports/sasc/project-334-Thomaidou/analysis/08_RERUN_TALON/Thomaidou_talon_abundance.tsv", header = TRUE, sep = "\t" )
 ```
 
-## Filter out transcripts with a length below 10 bp.
+## Filter out transcripts with a length below 10 bp:
 #```{r}
 #lengthThreshold <- 9
 #threshold_talon_abundance_length_trimmed <- subset(threshold_talon_abundance, threshold_talon_abundance["length"] > lengthThreshold)
 #```
 
-## Filter out transcripts with a length below 30 bp.
+## Filter out transcripts with a length below 30 bp:
 ```{r}
 lengthThreshold <- 29
 threshold_talon_abundance_length_trimmed <- subset(threshold_talon_abundance, threshold_talon_abundance["length"] > lengthThreshold)
 ```
 
-## Create 2 tables, one for group one (KOE4641, KOE4642, MON3618) & one for group two (KOE4643, KOE4644, MON3619).
+## Create 2 tables, one for group one (KOE4641, KOE4642, MON3618) & one for group two (KOE4643, KOE4644, MON3619):
 ```{r}
 threshold_transcripts_counts <- threshold_talon_abundance_length_trimmed[,c("transcript_ID", "KOE4641.lib1.rg1_clean", "KOE4642.lib1.rg1_clean", "MON3618.lib1.rg1_clean", "KOE4643.lib1.rg1_clean", "KOE4644.lib1.rg1_clean", "MON3619.lib1.rg1_clean")]
 cytokines <- threshold_transcripts_counts[,c("transcript_ID", "KOE4641.lib1.rg1_clean", "KOE4642.lib1.rg1_clean", "MON3618.lib1.rg1_clean")]
 control <- threshold_transcripts_counts[,c("transcript_ID", "KOE4643.lib1.rg1_clean", "KOE4644.lib1.rg1_clean", "MON3619.lib1.rg1_clean")]
 ```
 
-## Get sums for every transcript in the two groups.
+## Get sums for every transcript in the two groups:
 ```{r}
 cytokines_rownames <- cytokines[,-1]
 rownames(cytokines_rownames) <- cytokines[,1]
@@ -135,13 +134,13 @@ control_sums <- control_sums %>%
     rename(group_sum = "rowSums(control_rownames)")
 ```
 
-## Divide sums by 3.
+## Divide sums by 3:
 ```{r}
 cytokines_sums$group_average <- cytokines_sums$group_sum / 3
 control_sums$group_average <- control_sums$group_sum / 3
 ```
 
-## Remove all transcripts that are below a average of 10.
+## Remove all transcripts that are below a average of 10:
 ```{r}
 cytokines_filtered_on_average <- cytokines_sums[!(cytokines_sums$group_average<10),]
 control_filtered_on_average <- control_sums[!(control_sums$group_average<10),]
@@ -156,7 +155,7 @@ control_filtered_on_average <- control_filtered_on_average %>%
 control_filtered_on_average$transcript_ID <- as.character(control_filtered_on_average$transcript_ID)
 ```
 
-## Add talon gene IDs to data frames and output the csv files.
+## Add talon gene IDs to data frames and output the csv files:
 ```{r}
 cytokines_final <- cytokines_filtered_on_average[,c("transcript_ID")]
 control_final <- control_filtered_on_average[,c("transcript_ID")]
@@ -173,7 +172,7 @@ final_output$transcript_ID <- as.integer(final_output$transcript_ID)
 #write.csv(final_output, file = "transcript_ids_filtered_on_read_threshold_10_length_minimum_10.csv", row.names = FALSE)
 ```
 
-## Remove transcript which have a ISM category.
+## Remove transcript which have a ISM category:
 ```{r}
 categories_talon <- threshold_talon_abundance_length_trimmed[,c("transcript_ID", "transcript_novelty")]
 final_output_plus_categories <- left_join(final_output, categories_talon, by = "transcript_ID")
@@ -182,4 +181,10 @@ final_output_no_ism <- final_output_plus_categories[!(final_output_plus_categori
 final_output_no_ism_output <- final_output_no_ism[,c("gene_ID", "transcript_ID")]
 
 write.csv(final_output_no_ism_output, file = "transcript_ids_filtered_on_read_threshold_10_no_ism_length_minimum_10.csv", row.names = FALSE)
+```
+
+```
+# Additional information:
+# =======================
+# 
 ```

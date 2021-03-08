@@ -14,15 +14,17 @@
 # You should have received a copy of the GNU Affero General Public License
 # along with this program. If not, see <https://www.gnu.org/licenses/>.
 
-#SBATCH --job-name="Star"
+#SBATCH --job-name="star_indexing"
 #SBATCH --mem=40G
 #SBATCH --cpus-per-task=6
 #SBATCH --export=ALL
-#SBATCH --output=Star.log
-#SBATCH --error=Star.error
+#SBATCH --output=star_indexing.log
+#SBATCH --error=star_indexing.error
 #SBATCH --time=120:0:0
 #SBATCH --partition=all,highmem,short
 
+# Generate star index:
+# ====================
 /share/software/singularity/3.7.0/bin/singularity exec --containall --bind /exports docker://quay.io/biocontainers/star:2.7.5a--0 \
 STAR \
     --runThreadN 6 \
@@ -31,3 +33,7 @@ STAR \
     --genomeDir star_index \
     --genomeFastaFiles Mus_musculus.GRCm38.dna.primary_assembly.fa \
     --sjdbGTFfile Mus_musculus.GRCm38.102.gtf
+
+# Additional information:
+# =======================
+#

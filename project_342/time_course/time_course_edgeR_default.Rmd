@@ -28,11 +28,9 @@ library(data.table)
 library(gtools)
 library(stringr)
 library(ggplot2)
-
-# https://www.bioconductor.org/packages/release/bioc/vignettes/edgeR/inst/doc/edgeRUsersGuide.pdf
 ```
 
-# Loading files:
+# Loading input files:
 ```{r}
 CountFile <- paste("http://bowtie-bio.sourceforge.net/recount", "countTables", "modencodefly_count_table.txt", sep="/")
 Counts <- read.delim(CountFile, row.names=1)
@@ -101,4 +99,10 @@ plotBCV(y)
 ```{r}
 fit <- glmQLFit(y, design, robust=TRUE)
 plotQLDisp(fit)
+```
+
+```
+# Additional information:
+# =======================
+# https://www.bioconductor.org/packages/release/bioc/vignettes/edgeR/inst/doc/edgeRUsersGuide.pdf
 ```

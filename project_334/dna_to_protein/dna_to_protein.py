@@ -14,7 +14,8 @@
 # You should have received a copy of the GNU Affero General Public License
 # along with this program. If not, see <https://www.gnu.org/licenses/>.
 
-# Imports.
+# Imports:
+# ========
 import argparse
 import textwrap
 import pandas as pd
@@ -91,7 +92,8 @@ dicCodonTableThymine = {
 
 intCount = 0
 
-# The getTranslation function.
+# The getTranslation function:
+# ============================
 def getTranslation(strId, strStartSite, strSequence):
     intStartSite = int(strStartSite) - 1
     strTruncated = strSequence[intStartSite:]
@@ -119,11 +121,11 @@ def getTranslation(strId, strStartSite, strSequence):
     strProtein = strBioPythonToTranslate.translate()
     return strProtein
 
-
-# The getReadInfo function.
+# The getReadInfo function:
 # Loop through the list of isolated transcriptID/startsite items and get the
 # ID, the start site, the sequence and the amino acids by calling the
 # getTranslation function. These items are all written to a csv file.
+# ==========================================================================
 def getReadInfo(dicNucleotides, lstStartSites, flOutput):
     lstOutput = []
     for strItem in lstStartSites:
@@ -135,10 +137,11 @@ def getReadInfo(dicNucleotides, lstStartSites, flOutput):
     dfOutput = pd.DataFrame(lstOutput, columns=["ID", "DNA", "PROTEIN"])
     dfOutput.to_csv(flOutput, index=False)
 
-
-# The getNucleotides function.
-# Extract nucleotide sequences from the gffread generated fasta file that match
-# transcript IDs isolated in the getTranscriptIdAndStartSitesList function.
+# The getNucleotides function:
+# Extract nucleotide sequences from the gffread generated fasta file that
+# match transcript IDs isolated in the getTranscriptIdAndStartSitesList
+# function.
+# =======================================================================
 def getNucleotides(flDna, lstTranscriptIds):
     dicNucleotides = {}
     with open(flDna) as oisFile:
@@ -148,10 +151,10 @@ def getNucleotides(flDna, lstTranscriptIds):
                 dicNucleotides[strId] = str(objRecord.seq)
     return dicNucleotides
 
-
-# The getTranscriptIdAndStartSitesList function.
-# Load in the space delimited spreadsheet and isolate the unique transcript IDs
-# and the transcriptID/startsite combination column.
+# The getTranscriptIdAndStartSitesList function:
+# Load in the space delimited spreadsheet and isolate the unique transcript
+# IDs and the transcriptID/startsite combination column.
+# =========================================================================
 def getTranscriptIdAndStartSitesList(flInput):
     flDataframe = pd.read_csv(flInput)
     lstTranscriptIds = flDataframe["transcript"].tolist()
@@ -159,8 +162,8 @@ def getTranscriptIdAndStartSitesList(flInput):
     lstStartSites = flDataframe["id"].tolist()
     return lstTranscriptIds, lstTranscriptIdsUnique, lstStartSites
 
-
-# The argvs function.
+# The argvs function:
+# ===================
 def parseArgvs():
     strDescription = "A python package that translates nucleotides to\
                       amino acids based on predefined start sites in a\
@@ -199,8 +202,8 @@ def parseArgvs():
     argvs = parser.parse_args()
     return argvs
 
-
-# The main function.
+# The main function:
+# ==================
 def main():
     argvs = parseArgvs()
     IdsAndStartSites = getTranscriptIdAndStartSitesList(argvs.flInput)
@@ -211,13 +214,11 @@ def main():
     global intCount
     print(intCount)
 
-
 if __name__ == "__main__":
     main()
 
 # Additional information:
 # =======================
-#
 # gffread \
 #    Homo_sapiens.GRCh38.99.gtf \
 #    -g Homo_sapiens.GRCh38.dna.primary_assembly.fa \

@@ -1,7 +1,9 @@
-################## BASE IMAGE ##################
+# Base image:
+# ===========
 FROM biocontainers/biocontainers:v1.0.0_cv5
 
-################## METADATA ##################
+# Metadata:
+# =========
 LABEL base_image="biocontainers:v1.0.0_cv5"
 LABEL version="1"
 LABEL software="transcriptclean"
@@ -13,10 +15,12 @@ LABEL about.license_file="https://github.com/dewyman/TranscriptClean/blob/master
 LABEL about.license="MIT"
 LABEL about.tags="Transcriptomics"
 
-################## MAINTAINER ##################
+# Maintainer:
+# ===========
 MAINTAINER SASC <sasc@lumc.nl>
 
-################## INSTALLATION ##################
+# Installation:
+# =============
 USER root
 
 SHELL ["/bin/bash", "-c"]
@@ -29,7 +33,8 @@ RUN apt-get update && \
     pip install pyfasta==0.5.2 && \
     pip install numpy==1.16.5 && \
     conda install -y bedtools=2.29.0 && \
-################## INSTALL TRANSCRIPTCLEAN ##################
+# Install transcriptclean:
+# ========================
     ZIP=v1.0.8 && \
     wget https://github.com/dewyman/TranscriptClean/archive/${ZIP}.zip -O /tmp/${ZIP}.zip && \
     unzip /tmp/${ZIP}.zip -d /home/biodocker/bin/ && \
@@ -37,19 +42,20 @@ RUN apt-get update && \
     rm /tmp/${ZIP}.zip && \
     rm -rf /home/biodocker/bin/TranscriptClean-${ZIP:1}/example_files && \
     rm -rf /home/biodocker/bin/TranscriptClean-${ZIP:1}/test_TranscriptClean && \
-################## WORKAROUND WHILE REPO FILES DO NOT INCLUDE SHEBANG ##################
+# Workaround while repo files do not include shebang:
+# ===================================================
     sed -i '1i#!/usr/bin/env python' /home/biodocker/bin/TranscriptClean-${ZIP:1}/TranscriptClean.py && \
     sed -i '1i#!/usr/bin/env python' /home/biodocker/bin/TranscriptClean-${ZIP:1}/clean_splice_jns.py && \
     sed -i '1i#!/usr/bin/env python' /home/biodocker/bin/TranscriptClean-${ZIP:1}/accessory_scripts/get_SJs_from_gtf.py && \
     sed -i '1i#!/usr/bin/env python' /home/biodocker/bin/TranscriptClean-${ZIP:1}/accessory_scripts/get_corrected_SJs_from_log.py && \
     sed -i '1i#!/usr/bin/env bash' /home/biodocker/bin/TranscriptClean-${ZIP:1}/accessory_scripts/get_TranscriptClean_stats.sh && \
-################## MAKE THE TOOL SCRIPTS AVAILABLE THROUGHOUT THE CONTAINER ##################
+# Make the tool scripts available throughout the container:
+# =========================================================
     ln -s /home/biodocker/bin/TranscriptClean-${ZIP:1}/TranscriptClean.py /usr/bin/TranscriptClean && \
     ln -s /home/biodocker/bin/TranscriptClean-${ZIP:1}/clean_splice_jns.py /usr/bin/clean_splice_jns && \
     ln -s /home/biodocker/bin/TranscriptClean-${ZIP:1}/accessory_scripts/get_SJs_from_gtf.py /usr/bin/get_SJs_from_gtf && \
     ln -s /home/biodocker/bin/TranscriptClean-${ZIP:1}/accessory_scripts/get_corrected_SJs_from_log.py /usr/bin/get_corrected_SJs_from_log && \
     ln -s /home/biodocker/bin/TranscriptClean-${ZIP:1}/accessory_scripts/get_TranscriptClean_stats.sh /usr/bin/get_TranscriptClean_stats && \
-################## - ##################
     apt-get update && \
     apt-get clean && \
     apt-get purge && \
@@ -59,9 +65,10 @@ USER biodocker
 
 WORKDIR /data/
 
-################## TOOL INFO ##################
-# TranscriptClean.py --> TranscriptClean
-# clean_splice_jns.py --> clean_splice_jns
-# get_SJs_from_gtf.py --> get_SJs_from_gtf
+# Additional information:
+# =======================
+#            TranscriptClean.py --> TranscriptClean
+#           clean_splice_jns.py --> clean_splice_jns
+#           get_SJs_from_gtf.py --> get_SJs_from_gtf
 # get_corrected_SJs_from_log.py --> get_corrected_SJs_from_log
-# get_TranscriptClean_stats.sh --> get_TranscriptClean_stats
+#  get_TranscriptClean_stats.sh --> get_TranscriptClean_stats

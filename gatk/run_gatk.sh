@@ -14,18 +14,23 @@
 # You should have received a copy of the GNU Affero General Public License
 # along with this program. If not, see <https://www.gnu.org/licenses/>.
 
-#SBATCH --job-name="Gatk"
+#SBATCH --job-name="run_gatk"
 #SBATCH --mem=30G
 #SBATCH --cpus-per-task=1
 #SBATCH --export=ALL
-#SBATCH --output=Gatk.log
-#SBATCH --error=Gatk.error
+#SBATCH --output=run_gatk.log
+#SBATCH --error=run_gatk.error
 #SBATCH --time=120:0:0
 #SBATCH --partition=all,highmem,short
 
 # Run gatk:
+# =========
 /share/software/singularity/3.7.0/bin/singularity exec --containall --bind /exports docker://quay.io/biocontainers/gatk4:4.1.9.0--py39_0 \
 gatk CombineGenotypingArrayVcfs \
     INPUT=/exports/sasc/jboom/SRR7257156.vcf.gz \
     INPUT=/exports/sasc/jboom/SRR7257158.vcf.gz \
     OUTPUT=/exports/sasc/jboom/multi-sample.vcf
+
+# Additional information:
+# =======================
+#

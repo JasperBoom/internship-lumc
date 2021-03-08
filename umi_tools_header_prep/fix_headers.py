@@ -14,12 +14,13 @@
 # You should have received a copy of the GNU Affero General Public License
 # along with this program. If not, see <https://www.gnu.org/licenses/>.
 
-# Imports.
+# Imports:
+# ========
 import argparse
 import gzip as gz
 
-
-# The setHeaders function.
+# The setHeaders function:
+# ========================
 def setHeaders(flInput, flOutput):
     oosWriter = open(flOutput, "w")
     with gz.open(flInput, "rt") as oisFile:
@@ -37,8 +38,8 @@ def setHeaders(flInput, flOutput):
         strLine = ""
     oosWriter.close()
 
-
-# The argvs function.
+# The argvs function:
+# ===================
 def parseArgvs():
     strDescription = "A python package that translates nucleotides to\
                       amino acids based on predefined start sites in a\
@@ -69,16 +70,17 @@ def parseArgvs():
     argvs = parser.parse_args()
     return argvs
 
-
-# The main function.
+# The main function:
+# ==================
 def main():
     argvs = parseArgvs()
     setHeaders(argvs.flInput, argvs.flOutput)
 
-
 if __name__ == "__main__":
     main()
 
+# Additional information:
+# =======================
 #    lstNewRecord = []
 #    for objRecord in SeqIO.parse(oisFile, "fastq"):
 #        strHeader = objRecord.id
