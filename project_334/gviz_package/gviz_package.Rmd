@@ -83,3 +83,9 @@ talon_itrack <- IdeogramTrack(genome = talon_gen, chromosome = talon_chr)
 plotTracks(list(talon_itrack, talon_gtrack, talon_atrack))
 #plotTracks(list(talon_itrack, talon_gtrack, talon_atrack), from = 0, to = 100000)
 ```
+
+```
+# Additional information:
+# =======================
+# 
+```

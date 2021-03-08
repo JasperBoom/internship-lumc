@@ -14,16 +14,17 @@
 # You should have received a copy of the GNU Affero General Public License
 # along with this program. If not, see <https://www.gnu.org/licenses/>.
 
-#SBATCH --job-name="Canu"
+#SBATCH --job-name="run_canu"
 #SBATCH --mem=25G
 #SBATCH --cpus-per-task=1
 #SBATCH --export=ALL
-#SBATCH --output=Canu.log
-#SBATCH --error=Canu.error
+#SBATCH --output=run_canu.log
+#SBATCH --error=run_canu.error
 #SBATCH --time=120:0:0
 #SBATCH --partition=all,highmem,short
 
 # Run canu:
+# =========
 /share/software/singularity/3.7.0/bin/singularity exec --containall --bind /exports docker://quay.io/biocontainers/canu:2.1.1--he1b5a44_0 \
     -p karoly \
     -d /exports/sasc/jboom/project-karoly-canu/analysis/01_BIOWDL \
@@ -31,3 +32,7 @@
     -pacbio-raw /exports/sasc/jboom/project-karoly-canu/data/*.fasta \
     useGrid=false \
     minReadLength=800
+
+# Additional information:
+# =======================
+#

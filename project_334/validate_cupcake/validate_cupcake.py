@@ -14,16 +14,19 @@
 # You should have received a copy of the GNU Affero General Public License
 # along with this program. If not, see <https://www.gnu.org/licenses/>.
 
-# Imports.
+# Imports:
+# ========
 import argparse
 
-#
+# The extractReads function:
+# ==========================
 def extractReads(flInput, flFasta):
     with open(flFasta) as oisFastaHeaders:
         for strLine in oisFastaHeaders:
             print(strLine.strip("\n"))
 
-# The argvs function.
+# The argvs function:
+# ===================
 def parseArgvs():
     strDescription = "A python package that validates cupcake merging."
     parser = argparse.ArgumentParser(
@@ -52,10 +55,15 @@ def parseArgvs():
     argvs = parser.parse_args()
     return argvs
 
-# The main function.
+# The main function:
+# ==================
 def main():
     argvs = parseArgvs()
     extractReads(argvs.flInput, argvs.flFasta)
 
 if __name__ == "__main__":
     main()
+
+# Additional information:
+# =======================
+# 

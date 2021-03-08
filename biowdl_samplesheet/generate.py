@@ -14,13 +14,14 @@
 # You should have received a copy of the GNU Affero General Public License
 # along with this program. If not, see <https://www.gnu.org/licenses/>.
 
-# Imports.
+# Imports:
+# ========
 import argparse
 import itertools
 import pandas as pd
 
-
-# The processInputFile function.
+# The processInputFile function:
+# ==============================
 def processInputFile(
     inputFile, dirPath, inputType, libraryBoolean, readgroupBoolean
 ):
@@ -64,8 +65,8 @@ def processInputFile(
                 dataFrame.loc[len(dataFrame)] = appendRow
     dataFrame.to_csv("samplesheet.csv", index=False)
 
-
-# The parseArgvs function.
+# The parseArgvs function:
+# ========================
 def parseArgvs():
     strDescription = "A python script for generating a BioWDL samplesheet."
     parser = argparse.ArgumentParser(
@@ -126,8 +127,8 @@ def parseArgvs():
     argvs = parser.parse_args()
     return argvs
 
-
-# The main function.
+# The main function:
+# ==================
 def main():
     userArguments = parseArgvs()
     processInputFile(
@@ -138,6 +139,9 @@ def main():
         userArguments.readgroupBoolean,
     )
 
-
 if __name__ == "__main__":
     main()
+
+# Additional information:
+# =======================
+#

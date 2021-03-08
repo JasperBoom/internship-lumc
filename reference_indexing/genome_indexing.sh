@@ -14,15 +14,21 @@
 # You should have received a copy of the GNU Affero General Public License
 # along with this program. If not, see <https://www.gnu.org/licenses/>.
 
-#SBATCH --job-name="Index"
+#SBATCH --job-name="genome_indexing"
 #SBATCH --mem=10G
 #SBATCH --cpus-per-task=1
 #SBATCH --export=ALL
-#SBATCH --output=Index.log
-#SBATCH --error=Index.error
+#SBATCH --output=genome_indexing.log
+#SBATCH --error=genome_indexing.error
 #SBATCH --time=120:0:0
 #SBATCH --partition=all,highmem,short
 
+# Create genome index:
+# ====================
 /share/software/singularity/3.7.0/bin/singularity exec --containall --bind /exports docker://quay.io/biocontainers/samtools:1.11--h6270b1f_0 \
 samtools faidx \
     Mus_musculus.GRCm38.dna.primary_assembly.fa
+
+# Additional information:
+# =======================
+#

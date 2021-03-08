@@ -32,3 +32,9 @@ table_RF_correct_stranding <- table_RF[c("feature", "ARH25_S25")]
 table_corrected <- left_join(table_FR_correct_stranding, table_RF_correct_stranding, by = "feature")
 write_csv(table_corrected, file = "all_samples.fragments_per_gene_corrected.csv")
 ```
+
+```
+# Additional information:
+# =======================
+#
+```

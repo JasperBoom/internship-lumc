@@ -14,19 +14,18 @@
 # You should have received a copy of the GNU Affero General Public License
 # along with this program. If not, see <https://www.gnu.org/licenses/>.
 
-#SBATCH --job-name="Fix_headers"
-#SBATCH --mem=10G
-#SBATCH --cpus-per-task=1
-#SBATCH --export=ALL
-#SBATCH --output=Fix_headers.log
-#SBATCH --error=Fix_headers.error
-#SBATCH --time=120:0:0
-#SBATCH --partition=all,highmem,short
+# Run gtf_to_transcripts ensembl:
+# ===============================
+python3 /home/jboom/Develop/lumc-work-storage/project_334/genomic_features/gtf_to_transcripts.py \
+    --input /home/jboom/Documents/Homo_sapiens.GRCh38.99.with.chr.gtf \
+    > strandInfoGtfVersion99.tsv
 
-for flFastq in /exports/sasc/project-340-RNAseqArensFloor/data/*.fastq.gz
-do
-    flOutput="${flFastq::-9}_fixed.fastq"
-    python3 /exports/sasc/project-340-RNAseqArensFloor/data/fix_headers.py \
-        --input ${flFastq} \
-        --output ${flOutput}
-done
+# Run gtf_to_transcripts talon:
+# =============================
+python3 /home/jboom/Develop/lumc-work-storage/project_334/genomic_features/gtf_to_transcripts.py \
+    --input /home/jboom/Documents/read_threshold_10_talon.sorted.gtf \
+    > strandInfoGtf_read_threshold_10_talon.tsv
+
+# Additional information:
+# =======================
+#

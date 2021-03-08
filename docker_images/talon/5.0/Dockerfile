@@ -1,7 +1,9 @@
-################## BASE IMAGE ######################
+# Base image:
+# ===========
 FROM python:3.7-slim
 
-################## METADATA ######################
+# Metadata:
+# =========
 LABEL base_image="python:3.7-slim"
 LABEL version="1"
 LABEL software="talon"
@@ -13,10 +15,12 @@ LABEL about.license_file="https://github.com/mortazavilab/TALON/blob/master/LICE
 LABEL about.license="MIT"
 LABEL about.tags="Transcriptomics"
 
-################## MAINTAINER ######################
+# Maintainer:
+# ===========
 MAINTAINER SASC <sasc@lumc.nl>
 
-################## INSTALLATION ######################
+# Installation:
+# =============
 RUN apt-get clean all && \
     apt-get update && \
     apt-get install -y build-essential && \
@@ -34,5 +38,6 @@ RUN apt-get clean all && \
     apt-get purge && \
     rm -rf /var/lib/apt/lists/* /tmp/* /var/tmp/*
 
-################## TOOL INFO ##################
+# Additional information:
+# =======================
 # talon_generate_report not working due to R dependencies.
