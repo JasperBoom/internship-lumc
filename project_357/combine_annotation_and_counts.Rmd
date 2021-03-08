@@ -13,17 +13,9 @@
 ```{r}
 #if (!requireNamespace("BiocManager", quietly = TRUE))
 #    install.packages("BiocManager")
-#BiocManager::install("ComplexHeatmap")
-#if(!require(devtools)) install.packages("devtools")
-#devtools::install_github("AAlhendi1707/countToFPKM", build_vignettes = TRUE)
-#if (!requireNamespace("BiocManager", quietly = TRUE))
-#    install.packages("BiocManager")
 #BiocManager::install("edgeR")
 
 library("edgeR")
-#library("ComplexHeatmap")
-#library("devtools")
-#library("countToFPKM")
 library("tidyverse")
 library(data.table)
 ```
