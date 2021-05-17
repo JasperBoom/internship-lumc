@@ -14,18 +14,21 @@
 # You should have received a copy of the GNU Affero General Public License
 # along with this program. If not, see <https://www.gnu.org/licenses/>.
 
-# Imports:
-# ========
+"""
+Imports:
+"""
 import argparse
 import itertools
-import pandas as pd
+import pandas
 
-# The processInputFile function:
-# ==============================
-def processInputFile(
-    inputFile, dirPath, inputType, libraryBoolean, readgroupBoolean
+
+def process_input_file(
+    file_input, dir_path, input_type, library_boolean, readgroup_boolean
 ):
-    dataFrame = pd.DataFrame(
+    """
+    The process_input_file function:
+    """
+    data_frame = pandas.DataFrame(
         columns=[
             "sample",
             "library",
@@ -36,41 +39,43 @@ def processInputFile(
             "R2_md5",
         ]
     )
-    initialRow = ["", "", ""]
-    if libraryBoolean:
-        initialRow[1] = "lib1"
-    if readgroupBoolean:
-        initialRow[2] = "rg1"
-    with open(inputFile) as md5sum:
-        if inputType == "paired":
-            for lineOne, lineTwo in itertools.zip_longest(*[md5sum] * 2):
-                lineOneList = lineOne.strip("\n").split()
-                lineTwoList = lineTwo.strip("\n").split()
-                appendRow = initialRow + [
-                    str(dirPath + lineOneList[1]),
-                    lineOneList[0],
-                    str(dirPath + lineTwoList[1]),
-                    lineTwoList[0],
+    initial_row = ["", "", ""]
+    if library_boolean:
+        initial_row[1] = "lib1"
+    if readgroup_boolean:
+        initial_row[2] = "rg1"
+    with open(file_input) as md5sum:
+        if input_type == "paired":
+            for line_one, line_two in itertools.zip_longest(*[md5sum] * 2):
+                line_one_list = line_one.strip("\n").split()
+                line_two_list = line_two.strip("\n").split()
+                append_row = initial_row + [
+                    str(dir_path + line_one_list[1]),
+                    line_one_list[0],
+                    str(dir_path + line_two_list[1]),
+                    line_two_list[0],
                 ]
-                dataFrame.loc[len(dataFrame)] = appendRow
-        if inputType == "single":
+                data_frame.loc[len(data_frame)] = append_row
+        if input_type == "single":
             for line in md5sum:
-                lineList = line.strip("\n").split()
-                appendRow = initialRow + [
-                    str(dirPath + lineList[1]),
-                    lineList[0],
+                line_list = line.strip("\n").split()
+                append_row = initial_row + [
+                    str(dir_path + line_list[1]),
+                    line_list[0],
                     "",
                     "",
                 ]
-                dataFrame.loc[len(dataFrame)] = appendRow
-    dataFrame.to_csv("samplesheet.csv", index=False)
+                data_frame.loc[len(data_frame)] = append_row
+    data_frame.to_csv("samplesheet.csv", index=False)
 
-# The parseArgvs function:
-# ========================
-def parseArgvs():
-    strDescription = "A python script for generating a BioWDL samplesheet."
+
+def parse_argvs():
+    """
+    The parse_argvs function:
+    """
+    description = "A python script for generating a BioWDL samplesheet."
     parser = argparse.ArgumentParser(
-        description=strDescription,
+        description=description,
         formatter_class=argparse.ArgumentDefaultsHelpFormatter,
     )
     parser.add_argument(
@@ -80,7 +85,7 @@ def parseArgvs():
         "-i",
         "--input",
         action="store",
-        dest="inputFile",
+        dest="input_file",
         type=str,
         default=argparse.SUPPRESS,
         help="A md5sum file of all fastq files for a project\
@@ -90,7 +95,7 @@ def parseArgvs():
         "-p",
         "--path",
         action="store",
-        dest="dirPath",
+        dest="dir_path",
         type=str,
         default=argparse.SUPPRESS,
         help="The full path to the data directory\
@@ -101,7 +106,7 @@ def parseArgvs():
         "-t",
         "--type",
         action="store",
-        dest="inputType",
+        dest="input_type",
         type=str,
         choices=["single", "paired"],
         nargs="?",
@@ -112,7 +117,7 @@ def parseArgvs():
         "-l",
         "--library",
         action="store_true",
-        dest="libraryBoolean",
+        dest="library_boolean",
         default=False,
         help="Add default lib1 to samplesheet.",
     )
@@ -120,28 +125,31 @@ def parseArgvs():
         "-r",
         "--readgroup",
         action="store_true",
-        dest="readgroupBoolean",
+        dest="readgroup_boolean",
         default=False,
         help="Add default rg1 to samplesheet.",
     )
     argvs = parser.parse_args()
     return argvs
 
-# The main function:
-# ==================
+
 def main():
-    userArguments = parseArgvs()
-    processInputFile(
-        userArguments.inputFile,
-        userArguments.dirPath,
-        userArguments.inputType,
-        userArguments.libraryBoolean,
-        userArguments.readgroupBoolean,
+    """
+    The main function:
+    """
+    user_arguments = parse_argvs()
+    process_input_file(
+        user_arguments.input_file,
+        user_arguments.dir_path,
+        user_arguments.input_type,
+        user_arguments.library_boolean,
+        user_arguments.readgroup_boolean,
     )
+
 
 if __name__ == "__main__":
     main()
 
-# Additional information:
-# =======================
-#
+"""
+Additional information:
+"""
