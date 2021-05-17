@@ -23,20 +23,23 @@
 #SBATCH --time=120:0:0
 #SBATCH --partition=all,highmem,short
 
+#########################
 # Run bedtools (bamtofastq):
-# ==========================
+#########################
 /share/software/singularity/3.7.0/bin/singularity exec --containall --bind /exports docker://quay.io/biocontainers/bedtools:2.29.2--hc088bd4_0 \
 bedtools bamtofastq \
     -i /exports/sasc/jboom/project-karoly/data/CHM1_PacBio_hg19_UNALIGNED.bam \
     -fq /exports/sasc/jboom/project-karoly/data/CHM1_PacBio_hg19_UNALIGNED.fastq
 
+#########################
 # Run bedtools (bamtofastq):
-# ==========================
+#########################
 /share/software/singularity/3.7.0/bin/singularity exec --containall --bind /exports docker://quay.io/biocontainers/bedtools:2.29.2--hc088bd4_0 \
 bedtools bamtofastq \
     -i /exports/sasc/jboom/project-karoly/data/CHM1_PacBio_hg19_REGION.bam \
     -fq /exports/sasc/jboom/project-karoly/data/CHM1_PacBio_hg19_REGION.fastq
 
+#########################
 # Additional information:
-# =======================
-#
+# 
+#########################
