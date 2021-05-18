@@ -11,16 +11,6 @@
 
 # Loading libraries:
 ```{r}
-# sudo apt-get install libxml2-dev
-# sudo apt-get install libssl-dev
-# sudo apt-get install libcurl4-openssl-dev
-
-# install.packages("xml2");
-# install.packages("httr");
-# install.packages("rvest");
-# install.packages("tidyverse");
-# install.packages("ggpubr");
-
 library(xml2)
 library(httr)
 library(rvest)
@@ -32,7 +22,7 @@ library(dplyr)
 
 # Loading input files:
 ```{r}
-table_GSE96058 <- read.table("/home/jboom/Temp/lumc-work-storage/generate_count_table/GSE96058_Count_Table_3409.csv", header = TRUE, sep = ",")
+table_gse96058 <- read.table("/home/jboom/Temp/lumc-work-storage/generate_count_table/GSE96058_Count_Table_3409.csv", header = TRUE, sep = ",")
 table_mapping <- read.table("/home/jboom/Temp/lumc-work-storage/generate_count_table/GSE96058_Sample_Mapping.csv", header = TRUE, sep = ",")
 table_interesting <- read.table("/home/jboom/Temp/lumc-work-storage/generate_count_table/Staaf2019_conversion_PD_ID_External_IDs_WGS_GSE96058_mappingavailable_v2.tsv", header = TRUE, sep = "\t")
 table_f_ids <- read.table("/home/jboom/Temp/lumc-work-storage/generate_count_table/Staaf2019_GSE96058-GPL18573-GPL11154_mappingavailable.tsv", header = TRUE, sep = "\t")
@@ -65,7 +55,7 @@ table_transposed_information_removed_row_one_3 <- cbind(Gene = c("isBRCA1Monoall
 
 # Subset specific samples:
 ```{r}
-selected_samples <- table_GSE96058[, selected_samples_f_ids]
+selected_samples <- table_gse96058[, selected_samples_f_ids]
 selected_samples <- selected_samples %>%
   rename(Gene = "X")
 ```
@@ -85,15 +75,23 @@ write.csv(table_count_table_plus_information, "GSE96058_interesting_samples_with
 #table_mapping_with_rownames_1 <- table_mapping[,c("ID", "Sample")]
 #table_mapping_with_rownames_2 <- as.data.frame(table_mapping_with_rownames_1[,-1])
 #rownames(table_mapping_with_rownames_2) <- table_mapping_with_rownames_1[,1]
-#for (name in colnames(table_GSE96058)){
+#for (name in colnames(table_gse96058)){
 #    new_name <- table_mapping_with_rownames_2[toString(name),]
-#    names(table_GSE96058)[names(table_GSE96058) == toString(name)] <- toString(new_name)
+#    names(table_gse96058)[names(table_gse96058) == toString(name)] <- toString(new_name)
 #}
-#colnames(table_GSE96058)[1] <- "Gene"
+#colnames(table_gse96058)[1] <- "Gene"
 ```
 
 ```
+#########################
 # Additional information:
-# =======================
-#
+#     sudo apt-get install libxml2-dev
+#     sudo apt-get install libssl-dev
+#     sudo apt-get install libcurl4-openssl-dev
+#     install.packages("xml2")
+#     install.packages("httr")
+#     install.packages("rvest")
+#     install.packages("tidyverse")
+#     install.packages("ggpubr")
+#########################
 ```

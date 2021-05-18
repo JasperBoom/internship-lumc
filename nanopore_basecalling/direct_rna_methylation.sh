@@ -23,8 +23,9 @@
 #SBATCH --time=400:0:0
 #SBATCH --partition=all,highmem,short
 
+#########################
 # Run guppy (direct_rna_methylation):
-# ===================================
+#########################
 /exports/sasc/jboom/project-raquel/src/01_Basecalling/ont-guppy-cpu/bin/guppy_basecaller \
     --config dna_r9.4.1_450bps_modbases_dam-dcm-cpg_hac_prom.cfg \
     -i /exports/sasc/jboom/project-raquel/data/Sequencing/DNA_RNA_Raquel \
@@ -38,6 +39,7 @@
     --min_qscore 7 \
     --nested_output_folder
 
+#########################
 # Additional information:
-# =======================
-#
+# 
+#########################

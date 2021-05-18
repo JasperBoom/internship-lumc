@@ -23,10 +23,14 @@
 #SBATCH --time=120:0:0
 #SBATCH --partition=all,highmem,short
 
+#########################
 # Run sed (fastq_to_fasta):
-# =========================
-sed -n '1~4s/^@/>/p;2~4p' /exports/sasc/jboom/project-karoly/data/CHM1_PacBio_hg19_REGION.fastq > /exports/sasc/jboom/project-karoly/data/CHM1_PacBio_hg19_REGION.fasta
+#########################
+sed \
+    -n '1~4s/^@/>/p;2~4p' /exports/sasc/jboom/project-karoly/data/CHM1_PacBio_hg19_REGION.fastq \
+    > /exports/sasc/jboom/project-karoly/data/CHM1_PacBio_hg19_REGION.fasta
 
+#########################
 # Additional information:
-# =======================
-#
+# 
+#########################

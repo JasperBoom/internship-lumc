@@ -14,32 +14,39 @@
 # You should have received a copy of the GNU Affero General Public License
 # along with this program. If not, see <https://www.gnu.org/licenses/>.
 
-# Imports:
-# ========
+"""
+Imports:
+"""
 import os
 import sys
-import xml.etree.ElementTree as ET
+import xml.etree.ElementTree as etree
 
-# The getFile function:
-# =====================
-def getFile(strDirName):
-    for strFileName in os.listdir(strDirName):
-        tree = ET.parse(strDirName + "/" + strFileName)
-        for x in tree.iter("FILE"):
-            second = x.get("filename")
-            first = x.get("unencrypted_checksum")
-            add = strFileName[:-8]
+
+def process_file(directory_name):
+    """
+    The process_file function:
+    """
+    for file_name in os.listdir(directory_name):
+        tree = etree.parse(directory_name + "/" + file_name)
+        for item in tree.iter("FILE"):
+            second = item.get("filename")
+            first = item.get("unencrypted_checksum")
+            add = file_name[:-8]
             line = first + "  " + add + "_" + second
             print(line)
 
-# The main function:
-# ==================
+
 def main():
-    getFile(sys.argv[1])
+    """
+    The main function:
+    """
+    process_file(sys.argv[1])
+
 
 if __name__ == "__main__":
     main()
 
-# Additional information:
-# =======================
-# The input should be a directory containing .xml files.
+"""
+Additional information:
+    The input should be a directory containing .xml files.
+"""

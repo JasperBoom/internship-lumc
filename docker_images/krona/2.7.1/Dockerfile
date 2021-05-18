@@ -1,9 +1,11 @@
+#############
 # Base image:
-# ===========
+#############
 FROM biocontainers/biocontainers:v1.0.0_cv5
 
+###########
 # Metadata:
-# =========
+###########
 LABEL base_image="biocontainers:v1.0.0_cv5"
 LABEL version="1"
 LABEL software="krona"
@@ -15,12 +17,14 @@ LABEL about.license_file="https://github.com/marbl/Krona/blob/master/KronaTools/
 LABEL about.license="BSD"
 LABEL about.tags="General"
 
+#############
 # Maintainer:
-# ===========
+#############
 MAINTAINER SASC <sasc@lumc.nl>
 
-# Installation
-# ============
+###############
+# Installation:
+###############
 USER root
 
 RUN apt-get clean all && \
@@ -37,6 +41,7 @@ USER biodocker
 
 WORKDIR /data/
 
+#########################
 # Additional information:
-# =======================
-#
+# 
+#########################

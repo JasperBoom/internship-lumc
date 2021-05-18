@@ -23,8 +23,9 @@
 #SBATCH --time=400:0:0
 #SBATCH --partition=all,highmem,short
 
+#########################
 # Run guppy (direct_rna_manual):
-# ==============================
+#########################
 /exports/sasc/jboom/project-raquel/src/01_Basecalling/ont-guppy-cpu/bin/guppy_basecaller \
     --flowcell FLO-MIN106 \
     --kit SQK-RNA002 \
@@ -42,6 +43,7 @@
     --min_qscore 7 \
     --nested_output_folder
 
+#########################
 # Additional information:
-# =======================
-#
+# 
+#########################

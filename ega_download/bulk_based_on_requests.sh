@@ -14,12 +14,14 @@
 # You should have received a copy of the GNU Affero General Public License
 # along with this program. If not, see <https://www.gnu.org/licenses/>.
 
+#############
 # Input file:
-# ===========
+#############
 InputFile=${1}
 
+###########
 # Download:
-# =========
+###########
 while read line; do
     java -jar EGA_download_client_2.2.2/EgaDemoClient.jar \
         -p <ega-username> "<ega-password>" \
@@ -27,8 +29,9 @@ while read line; do
         -nt 4
 done <${InputFile}
 
+##########
 # Decrypt:
-# ========
+##########
 while read line; do
     java -jar EGA_download_client_2.2.2/EgaDemoClient.jar \
         -p <ega-username> "<ega-password>" \
@@ -36,6 +39,7 @@ while read line; do
         -dck abc
 done <${InputFile}
 
+#########################
 # Additional information:
-# =======================
-#
+# 
+#########################
