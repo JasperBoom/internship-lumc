@@ -5,21 +5,27 @@ https://community.nanoporetech.com/protocols/Guppy-protocol/v/gpb_2003_v1_revq_1
 In addition, Guppy must know which basecalling configuration to use.
 This can be provided in one of two ways:
 
-### By selecting a flow cell and a kit:
-#### Flow cell (-f or --flowcell):
+By selecting a flow cell and a kit:
+```
+Flow cell (-f or --flowcell):
 The name of the flow cell used for sequencing (e.g. FLO-MIN106).
-
-#### Kit (-k or --kit):
+```
+```
+Kit (-k or --kit):
 The name of the kit used for sequencing (e.g. SQK-LSK109).
+```
 
-### Or by selecting a config file:
-#### Config (-c or --config):
+Or by selecting a config file:
+```
+Config (-c or --config):
 Either the name of the config file to use, or a full path to a config file
 (see the section below). If the argument is only the name of a config file
 then it must correspond to one of the standard configuration files provided
 by the package.
+```
 
-Note: If you use the --config argument, the --flowcell and --kit arguments will
+Note:
+If you use the --config argument, the --flowcell and --kit arguments will
 be ignored. When in doubt, select a flow cell and kit and do not use --config.
 
 ## Number of parallel callers (--num_callers):

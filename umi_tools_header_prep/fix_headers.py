@@ -14,38 +14,43 @@
 # You should have received a copy of the GNU Affero General Public License
 # along with this program. If not, see <https://www.gnu.org/licenses/>.
 
-# Imports:
-# ========
+"""
+Imports:
+"""
 import argparse
 import gzip as gz
 
-# The setHeaders function:
-# ========================
-def setHeaders(flInput, flOutput):
-    oosWriter = open(flOutput, "w")
-    with gz.open(flInput, "rt") as oisFile:
-        for strLine in oisFile:
-            strLine = strLine.strip("\n")
-            if strLine.startswith("@"):
-                strFirstPart = strLine.split(" ")[0]
-                strSecondPart = strLine.split(" ")[1]
-                intLastColon = strFirstPart.rfind(":")
-                lstHeader = list(strFirstPart)
-                lstHeader[intLastColon] = "_"
-                strHeader = "".join(lstHeader)
-                strLine = strHeader + " " + strSecondPart
-            oosWriter.write(strLine + "\n")
-        strLine = ""
-    oosWriter.close()
 
-# The argvs function:
-# ===================
-def parseArgvs():
-    strDescription = "A python package that translates nucleotides to\
-                      amino acids based on predefined start sites in a\
-                      transcript sequence."
+def create_headers(input_file, output_file):
+    """
+    The create_headers function:
+    """
+    writer_object = open(output_file, "w")
+    with gz.open(input_file, "rt") as file:
+        for line in file:
+            line = line.strip("\n")
+            if line.startswith("@"):
+                part_one = line.split(" ")[0]
+                part_two = line.split(" ")[1]
+                last_column = part_one.rfind(":")
+                header_list = list(part_one)
+                header_list[last_column] = "_"
+                header = "".join(header_list)
+                line = header + " " + part_two
+            writer_object.write(line + "\n")
+        line = ""
+    writer_object.close()
+
+
+def parse_argvs():
+    """
+    The parse_argvs function:
+    """
+    description = "A python package that translates nucleotides to\
+                   amino acids based on predefined start sites in a\
+                   transcript sequence."
     parser = argparse.ArgumentParser(
-        description=strDescription,
+        description=description,
         formatter_class=argparse.ArgumentDefaultsHelpFormatter,
     )
     parser.add_argument(
@@ -55,7 +60,7 @@ def parseArgvs():
         "-i",
         "--input",
         action="store",
-        dest="flInput",
+        dest="input_file",
         default=argparse.SUPPRESS,
         help="Input fastq file.",
     )
@@ -63,33 +68,37 @@ def parseArgvs():
         "-o",
         "--output",
         action="store",
-        dest="flOutput",
+        dest="output_file",
         default=argparse.SUPPRESS,
         help="Output file.",
     )
     argvs = parser.parse_args()
     return argvs
 
-# The main function:
-# ==================
+
 def main():
-    argvs = parseArgvs()
-    setHeaders(argvs.flInput, argvs.flOutput)
+    """
+    The main function:
+    """
+    user_arguments = parse_argvs()
+    create_headers(user_arguments.input_file, user_arguments.output_file)
+
 
 if __name__ == "__main__":
     main()
 
-# Additional information:
-# =======================
-#    lstNewRecord = []
-#    for objRecord in SeqIO.parse(oisFile, "fastq"):
-#        strHeader = objRecord.id
-#        intLastColon = strHeader.rfind(":")
-#        lstHeader = list(strHeader)
-#        lstHeader[intLastColon] = "_"
-#        strHeader = "".join(lstHeader)
-#        strDescription = objRecord.description
-#        objRecord.description = strDescription.split(" ")[1]
-#        objRecord.id = strHeader
-#        lstNewRecord.append(objRecord)
-#    SeqIO.write(lstNewRecord, flOutput, "fastq")
+"""
+Additional information:
+    new_records = []
+    for record in SeqIO.parse(file, "fastq"):
+        header = record.id
+        last_column = header.rfind(":")
+        header_list = list(header)
+        header_list[last_column] = "_"
+        header = "".join(header_list)
+        description = record.description
+        record.description = description.split(" ")[1]
+        record.id = header
+        new_records.append(record)
+    SeqIO.write(new_records, output_file, "fastq")
+"""

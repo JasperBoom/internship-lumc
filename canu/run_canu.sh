@@ -21,11 +21,9 @@
 #SBATCH --output=run_canu.log
 #SBATCH --error=run_canu.error
 #SBATCH --time=120:0:0
-#SBATCH --partition=all,highmem,short
+#SBATCH --partition=all,highmem
 
-###########
 # Run canu:
-###########
 /share/software/singularity/3.7.0/bin/singularity exec --containall --bind /exports docker://quay.io/biocontainers/canu:2.1.1--he1b5a44_0 \
     -p karoly \
     -d /exports/sasc/jboom/project-karoly-canu/analysis/01_BIOWDL \

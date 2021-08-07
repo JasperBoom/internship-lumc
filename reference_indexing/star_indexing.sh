@@ -21,11 +21,10 @@
 #SBATCH --output=star_indexing.log
 #SBATCH --error=star_indexing.error
 #SBATCH --time=120:0:0
-#SBATCH --partition=all,highmem,short
+#SBATCH --partition=all,highmem
 
 # Generate star index:
-# ====================
-/share/software/singularity/3.7.0/bin/singularity exec --containall --bind /exports docker://quay.io/biocontainers/star:2.7.5a--0 \
+/share/software/singularity/3.7.0/bin/singularity exec --containall --bind /exports docker://quay.io/biocontainers/star:2.7.9a--h9ee0642_0 \
 STAR \
     --runThreadN 6 \
     --runMode genomeGenerate \
@@ -34,6 +33,7 @@ STAR \
     --genomeFastaFiles Mus_musculus.GRCm38.dna.primary_assembly.fa \
     --sjdbGTFfile Mus_musculus.GRCm38.102.gtf
 
+#########################
 # Additional information:
-# =======================
-#
+# 
+#########################

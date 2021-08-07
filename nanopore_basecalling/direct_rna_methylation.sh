@@ -21,11 +21,9 @@
 #SBATCH --output=direct_rna_methylation.log
 #SBATCH --error=direct_rna_methylation.error
 #SBATCH --time=400:0:0
-#SBATCH --partition=all,highmem,short
+#SBATCH --partition=all,highmem
 
-#########################
-# Run guppy (direct_rna_methylation):
-#########################
+# Run guppy:
 /exports/sasc/jboom/project-raquel/src/01_Basecalling/ont-guppy-cpu/bin/guppy_basecaller \
     --config dna_r9.4.1_450bps_modbases_dam-dcm-cpg_hac_prom.cfg \
     -i /exports/sasc/jboom/project-raquel/data/Sequencing/DNA_RNA_Raquel \

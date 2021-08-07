@@ -21,11 +21,9 @@
 #SBATCH --output=extract_region.log
 #SBATCH --error=extract_region.error
 #SBATCH --time=120:0:0
-#SBATCH --partition=all,highmem,short
+#SBATCH --partition=all,highmem
 
-#####################
 # Get unmapped reads:
-#####################
 /share/software/singularity/3.7.0/bin/singularity exec --containall --bind /exports docker://quay.io/biocontainers/samtools:1.11--h6270b1f_0 \
 samtools view \
     -@ 4 \
@@ -33,9 +31,7 @@ samtools view \
     -o /exports/sasc/jboom/project-karoly/data/CHM1_PacBio_hg19_UNALIGNED.bam \
     /exports/sasc/jboom/project-karoly/data/CHM1_PacBio_hg19.bam
 
-#############
 # Get region:
-#############
 /share/software/singularity/3.7.0/bin/singularity exec --containall --bind /exports docker://quay.io/biocontainers/samtools:1.11--h6270b1f_0 \
 samtools view \
     -@ 4 \

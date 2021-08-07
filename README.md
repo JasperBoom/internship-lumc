@@ -1,8 +1,9 @@
 # lumc-work-storage
 These files were made for the Leiden University Medical Centre (LUMC)
-Sequencing Analysis Support Core (SASC).
+Sequencing Analysis Support Core (SASC).  
 The files range from scripts to Docker images to powerpoints all related to
-assignments assigned to me.
+assignments I worked on.  
+I am saving these for future reference.
 
 ## Author(s)
 * [Jasper Boom](https://github.com/JasperBoom)

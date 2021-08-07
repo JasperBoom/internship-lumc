@@ -1,0 +1,35 @@
+---
+    title: "talon_validation."
+    author: "J Boom"
+    date: "`r format(Sys.time(), '%d %B %Y %T')`"
+    output:
+        md_document:
+            toc: true
+        html_document:
+            toc: true
+---
+
+# Loading libraries.
+```{r}
+library(data.table)
+library(tidyverse)
+```
+
+# Load files.
+```{r}
+talon_abundance <- read.table("/exports/sasc/jboom/project-pacbio/analysis/ValidationPacBio_talon_abundance.tsv", header = TRUE, sep = "\t")
+sqanti2_classification <- read.table( "/home/jboom/Downloads/Alzheimer_IsoSeq2019.postFilter.sqanti_classification.txt", header = TRUE, sep = "\t" )
+sqanti2_abundance <- read.table( "/home/jboom/Downloads/Alzheimer_IsoSeq2019.postFilter.abundance.txt", header = TRUE, sep = "\t" )
+sqanti2_abundance <- sqanti2_abundance %>%
+  rename(isoform = pbid)
+sqanti2_combined <- left_join(sqanti2_classification, sqanti2_abundance, by = "isoform")
+sqanti2_combined_ordered <- sqanti2_combined[order(-sqanti2_combined$count_fl),]
+write.csv(sqanti2_combined_ordered, file="sqanti2_combined.csv", row.names = FALSE)
+```
+
+<!--
+#########################
+# Additional information:
+#
+#########################
+-->

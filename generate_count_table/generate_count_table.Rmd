@@ -82,7 +82,7 @@ write.csv(table_count_table_plus_information, "GSE96058_interesting_samples_with
 #colnames(table_gse96058)[1] <- "Gene"
 ```
 
-```
+<!--
 #########################
 # Additional information:
 #     sudo apt-get install libxml2-dev
@@ -94,4 +94,4 @@ write.csv(table_count_table_plus_information, "GSE96058_interesting_samples_with
 #     install.packages("tidyverse")
 #     install.packages("ggpubr")
 #########################
-```
+-->

@@ -21,11 +21,9 @@
 #SBATCH --output=direct_rna_manual.log
 #SBATCH --error=direct_rna_manual.error
 #SBATCH --time=400:0:0
-#SBATCH --partition=all,highmem,short
+#SBATCH --partition=all,highmem
 
-#########################
-# Run guppy (direct_rna_manual):
-#########################
+# Run guppy:
 /exports/sasc/jboom/project-raquel/src/01_Basecalling/ont-guppy-cpu/bin/guppy_basecaller \
     --flowcell FLO-MIN106 \
     --kit SQK-RNA002 \

@@ -21,10 +21,9 @@
 #SBATCH --output=fix_headers.log
 #SBATCH --error=fix_headers.error
 #SBATCH --time=120:0:0
-#SBATCH --partition=all,highmem,short
+#SBATCH --partition=all,highmem
 
 # Run fix_headers:
-# ================
 for flFastq in /exports/sasc/project-340-RNAseqArensFloor/data/*.fastq.gz
 do
     flOutput="${flFastq::-9}_fixed.fastq"
@@ -33,6 +32,7 @@ do
         --output ${flOutput}
 done
 
+#########################
 # Additional information:
-# =======================
-#
+# 
+#########################

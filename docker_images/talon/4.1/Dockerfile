@@ -1,11 +1,7 @@
-#############
 # Base image:
-#############
 FROM biocontainers/biocontainers:v1.0.0_cv5
 
-###########
 # Metadata:
-###########
 LABEL base_image="biocontainers:v1.0.0_cv5"
 LABEL version="1"
 LABEL software="talon"
@@ -17,14 +13,10 @@ LABEL about.license_file="https://github.com/dewyman/TALON/blob/master/LICENSE"
 LABEL about.license="MIT"
 LABEL about.tags="Transcriptomics"
 
-#############
 # Maintainer:
-#############
 MAINTAINER SASC <sasc@lumc.nl>
 
-###############
 # Installation:
-###############
 USER root
 
 SHELL ["/bin/bash", "-c"]
@@ -65,10 +57,10 @@ WORKDIR /data/
 
 #########################
 # Additional information:
-#                                   talon.py --> talon
-#               initialize_talon_database.py --> initialize_talon_database
-#     create_abundance_file_from_database.py --> create_abundance_file_from_database
-#                create_GTF_from_database.py --> create_GTF_from_database
-#            map_antisense_genes_to_sense.py --> map_antisense_genes_to_sense
-#                      summarize_datasets.py --> summarize_datasets
+#                               talon.py --> talon
+#           initialize_talon_database.py --> initialize_talon_database
+# create_abundance_file_from_database.py --> create_abundance_file_from_database
+#            create_GTF_from_database.py --> create_GTF_from_database
+#        map_antisense_genes_to_sense.py --> map_antisense_genes_to_sense
+#                  summarize_datasets.py --> summarize_datasets
 #########################

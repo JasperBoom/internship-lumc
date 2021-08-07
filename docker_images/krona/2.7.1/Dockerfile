@@ -1,11 +1,7 @@
-#############
 # Base image:
-#############
 FROM biocontainers/biocontainers:v1.0.0_cv5
 
-###########
 # Metadata:
-###########
 LABEL base_image="biocontainers:v1.0.0_cv5"
 LABEL version="1"
 LABEL software="krona"
@@ -17,15 +13,13 @@ LABEL about.license_file="https://github.com/marbl/Krona/blob/master/KronaTools/
 LABEL about.license="BSD"
 LABEL about.tags="General"
 
-#############
 # Maintainer:
-#############
 MAINTAINER SASC <sasc@lumc.nl>
 
-###############
 # Installation:
-###############
 USER root
+
+SHELL ["/bin/bash", "-c"]
 
 RUN apt-get clean all && \
     apt-get update && \

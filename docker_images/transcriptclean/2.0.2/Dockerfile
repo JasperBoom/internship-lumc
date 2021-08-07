@@ -1,11 +1,7 @@
-#############
 # Base image:
-#############
 FROM biocontainers/biocontainers:v1.0.0_cv5
 
-###########
 # Metadata:
-###########
 LABEL base_image="biocontainers:v1.0.0_cv5"
 LABEL version="1"
 LABEL software="transcriptclean"
@@ -17,14 +13,10 @@ LABEL about.license_file="https://github.com/dewyman/TranscriptClean/blob/master
 LABEL about.license="MIT"
 LABEL about.tags="Transcriptomics"
 
-#############
 # Maintainer:
-#############
 MAINTAINER SASC <sasc@lumc.nl>
 
-###############
 # Installation:
-###############
 USER root
 
 SHELL ["/bin/bash", "-c"]
@@ -66,7 +58,7 @@ WORKDIR /data/
 
 #########################
 # Additional information:
-#               TranscriptClean.py --> TranscriptClean
-#              get_SJs_from_gtf.py --> get_SJs_from_gtf
-#     get_TranscriptClean_stats.sh --> get_TranscriptClean_stats
+#           TranscriptClean.py --> TranscriptClean
+#          get_SJs_from_gtf.py --> get_SJs_from_gtf
+# get_TranscriptClean_stats.sh --> get_TranscriptClean_stats
 #########################
