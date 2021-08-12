@@ -29,7 +29,10 @@ this "too short unmapped" in STAR:
 The developer Alexander Dobin also points out that the arguments that Susan
 suggested are the ones influencing this cut-off for "too short unmapped".
 ```
-By default these parameters are equal to 0.66, i.e. if either the number of matched bases OR the alignment score (which is number of mapped bases + penalties) is < 66% of the read length, the alignment will not be output and will be reported as "too short".
+By default these parameters are equal to 0.66, i.e. if either the number of
+matched bases OR the alignment score (which is number of mapped
+bases + penalties) is < 66% of the read length, the alignment will not
+be output and will be reported as "too short".
 ```
 
 I believe there is not a actual minimum read length parameter in STAR, not one

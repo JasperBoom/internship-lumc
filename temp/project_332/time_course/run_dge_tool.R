@@ -1,8 +1,0 @@
-install.packages("devtools")
-library("devtools")
-devtools::install_github("LUMC/dgeAnalysis@master", force = TRUE)
-#devtools::install_github("JasperBoom/dgeAnalysis@develop", force = TRUE)
-library("dgeAnalysis")
-install_version("broom", version = "0.5.2", repos = "http://cran.us.r-project.org")
-library("broom")
-dgeAnalysis::startApp()

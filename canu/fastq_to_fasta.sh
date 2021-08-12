@@ -22,6 +22,7 @@
 #SBATCH --error=fastq_to_fasta.error
 #SBATCH --time=120:0:0
 #SBATCH --partition=all,highmem
+
 # Run sed:
 sed \
     -n '1~4s/^@/>/p;2~4p' /exports/sasc/jboom/project-karoly/data/CHM1_PacBio_hg19_REGION.fastq \

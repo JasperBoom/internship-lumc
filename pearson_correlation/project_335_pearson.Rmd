@@ -1,5 +1,5 @@
 ---
-    title: "project335_pearson"
+    title: "project_335_pearson"
     author: "J Boom"
     date: "`r format(Sys.time(), '%d %B %Y %T')`"
     output:
@@ -15,12 +15,6 @@
 # sudo apt-get install libssl-dev
 # sudo apt-get install libcurl4-openssl-dev
 
-# install.packages("xml2");
-# install.packages("httr");
-# install.packages("rvest");
-# install.packages("tidyverse");
-# install.packages("ggpubr");
-
 library(xml2)
 library(httr)
 library(rvest)
@@ -28,13 +22,7 @@ library(ggplot2)
 library(tidyverse)
 library(ggpubr)
 library(dplyr)
-
-options(scipen = 999)
 ```
-
-# TO DO.
-## Bereken gemiddelde voor de 6 dubbele samples.
-## Zorg voor gelijk aantal samples in FPKM en HRD.
 
 # Loading input files.
 ```{r}
@@ -211,3 +199,10 @@ A26E_01_plot <- ggscatter(colnames_fpkm_duplicates, x = "TCGA.A7.A26E.01A", y = 
 #A26E_01_plot
 #dev.off()
 ```
+
+<!--
+#########################
+# Additional information:
+#
+#########################
+-->

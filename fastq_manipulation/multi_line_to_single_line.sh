@@ -32,3 +32,8 @@ do
         < ${fileName} \
         > "${fileName}sta"
 done
+
+#########################
+# Additional information:
+# 
+#########################

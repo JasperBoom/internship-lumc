@@ -102,3 +102,21 @@ Additional information:
         new_records.append(record)
     SeqIO.write(new_records, output_file, "fastq")
 """
+
+"""
+#########################
+# Additional information:
+#    new_records = []
+#    for record in SeqIO.parse(file, "fastq"):
+#        header = record.id
+#        last_column = header.rfind(":")
+#        header_list = list(header)
+#        header_list[last_column] = "_"
+#        header = "".join(header_list)
+#        description = record.description
+#        record.description = description.split(" ")[1]
+#        record.id = header
+#        new_records.append(record)
+#    SeqIO.write(new_records, output_file, "fastq")
+#########################
+"""

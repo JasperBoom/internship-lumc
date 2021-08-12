@@ -47,6 +47,8 @@ if __name__ == "__main__":
     main()
 
 """
-Additional information:
-    The input should be a directory containing .xml files.
+#########################
+# Additional information:
+#     The input should be a directory containing .xml files.
+#########################
 """
