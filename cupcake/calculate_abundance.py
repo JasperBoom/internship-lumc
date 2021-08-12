@@ -21,6 +21,7 @@ import argparse
 import os
 import pandas as pd
 
+
 def parse_group_file(group_file, output):
     """
     The parse_group_file function.
@@ -34,8 +35,11 @@ def parse_group_file(group_file, output):
             reads = transcript[1].split(",")
             length = str(len(reads))
             abundance_dictionary[name] = length
-    abundance_dataframe = pd.DataFrame(list(abundance_dictionary.items()), columns=["isoform", "read_count"])
-    abundance_dataframe.to_csv(output, index = False)
+    abundance_dataframe = pd.DataFrame(
+        list(abundance_dictionary.items()), columns=["isoform", "read_count"]
+    )
+    abundance_dataframe.to_csv(output, index=False)
+
 
 def parse_argvs():
     """
@@ -70,12 +74,14 @@ def parse_argvs():
     argvs = parser.parse_args()
     return argvs
 
+
 def main():
     """
     The main function:
     """
     user_arguments = parseArgvs()
     parse_group_file(user_arguments.input_file, user_arguments.output_file)
+
 
 if __name__ == "__main__":
     main()

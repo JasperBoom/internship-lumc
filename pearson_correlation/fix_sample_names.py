@@ -20,6 +20,7 @@ Imports:
 import argparse
 import pandas as pd
 
+
 def parse_hrd(hrd_file, count_table):
     """
     The parse_hrd function:
@@ -35,10 +36,15 @@ def parse_hrd(hrd_file, count_table):
         if sample[:-1] in hrd_samples:
             print(sample)
             print(hrd_dataframe.loc[hrd_dataframe["sample"] == sample[:-1]])
-            hrd_line = hrd_dataframe.loc[hrd_dataframe["sample"] == sample[:-1], "HRD"].iloc[0]
+            hrd_line = hrd_dataframe.loc[
+                hrd_dataframe["sample"] == sample[:-1], "HRD"
+            ].iloc[0]
             new_hrd_dataframe.loc[row_counter] = [sample, hrd_line]
             row_counter += 1
-    new_hrd_dataframe.to_csv("new_hrd_file.tbl", sep="\t", encoding="utf-8", index=False)
+    new_hrd_dataframe.to_csv(
+        "new_hrd_file.tbl", sep="\t", encoding="utf-8", index=False
+    )
+
 
 def parse_argvs():
     """
@@ -72,12 +78,14 @@ def parse_argvs():
     argvs = parser.parse_args()
     return argvs
 
+
 def main():
     """
     The main function:
     """
     user_arguments = parse_argvs()
-    parse_hrd(user_arguments.input_file , user_arguments.count_file)
+    parse_hrd(user_arguments.input_file, user_arguments.count_file)
+
 
 if __name__ == "__main__":
     main()
