@@ -28,7 +28,7 @@ def process_input_file(
     """
     The process_input_file function:
     """
-    data_cframe = pandas.DataFrame(
+    data_frame = pandas.DataFrame(
         columns=[
             "sample",
             "library",
