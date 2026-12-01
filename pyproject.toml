@@ -1,0 +1,5 @@
+# Copyright 2019-2026 Jasper Boom. All rights reserved. See LICENSE.md.
+
+# Keep the third-party files in the references folders as they are.
+[tool.black]
+extend-exclude = "/references/"
