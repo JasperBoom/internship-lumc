@@ -1,26 +1,42 @@
 #!/usr/bin/env python3
-
-# Copyright (C) 2018 Jasper Boom
-
-# This program is free software: you can redistribute it and/or modify
-# it under the terms of the GNU Affero General Public License version 3 as
-# published by the Free Software Foundation.
-
-# This program is distributed in the hope that it will be useful,
-# but WITHOUT ANY WARRANTY; without even the implied warranty of
-# MERCHANTABILITY or FITNESS FOR A PARTICULAR PURPOSE. See the
-# GNU Affero General Public License for more details.
-
-# You should have received a copy of the GNU Affero General Public License
-# along with this program. If not, see <https://www.gnu.org/licenses/>.
+# Copyright 2019-2026 Jasper Boom. All rights reserved. See LICENSE.md.
 
 """
-Imports:
+Add up motif counts per transcript and motif group for ten samples.
+
+The input is a comma-separated count table whose header line starts with
+"Motifs". Every other line starts with a motif identifier, followed by the
+counts of the samples Ctrl_1 to Ctrl_5 and Sh81_1 to Sh81_5. The first two
+underscore-separated parts of the identifier are the transcript and the motif
+sequence. The motif sequence decides the group, Distal or Proximal, and the
+counts of all motifs in a group are added up per transcript. The output has
+one CSV table per sample, with the columns Transcripts (values such as
+<transcript>-Distal) and the sample name.
+
+The --type option, htseq or featurecount, selects how the table is processed.
+With htseq, AATAAA and ATTAAA are Distal motifs and CCYTCY, CWGGYC and GARGAM
+are Proximal motifs. The tables table_<sample>.csv, for example
+table_ctrl_1.csv, are written to the current directory. With featurecount,
+only AATAAA (Distal), CCYTCY and CWGGYC (Proximal) are used and other motifs
+are skipped. The number of motifs per group is counted as well. The tables
+table_featurecount_<sample>.csv and table_featurecount_number_of_motifs.csv
+are written to a hard-coded output directory.
+
+Prerequisites:
+- Python with pandas.
 """
+
+# Imports
 import argparse
 import pandas
 
 def process_counts_htseq(count_table):
+    """
+    This function reads an htseq motif count table and adds up the counts per
+    transcript and motif group (Distal or Proximal) for ten samples. All five
+    known motifs are used. It writes one CSV table per sample to the current
+    directory.
+    """
     ctrl_1_dictionary = {}
     ctrl_2_dictionary = {}
     ctrl_3_dictionary = {}
@@ -100,6 +116,12 @@ def process_counts_htseq(count_table):
     table_sh81_5.to_csv("table_sh81_5.csv", index = False)
 
 def process_counts_featurecount(count_table):
+    """
+    This function reads a featurecount motif count table and adds up the
+    counts per transcript and motif group for ten samples, using only AATAAA,
+    CCYTCY and CWGGYC. It writes a CSV table per sample and one with the
+    number of motifs to a hard-coded output directory.
+    """
     ctrl_1_dictionary = {}
     ctrl_2_dictionary = {}
     ctrl_3_dictionary = {}
@@ -186,7 +208,8 @@ def process_counts_featurecount(count_table):
 
 def parse_argvs():
     """
-    The parse_argvs function:
+    This function handles all positional arguments that the script accepts,
+    including version and help pages.
     """
     description = "A python package for processing motif groups."
     parser = argparse.ArgumentParser(
@@ -220,7 +243,8 @@ def parse_argvs():
 
 def main():
     """
-    The main function:
+    This function calls all processing functions in correct order. The input
+    type decides which of the two processing functions is called.
     """
     user_arguments = parse_argvs()
     if user_arguments.input_type == "htseq":
@@ -230,7 +254,3 @@ def main():
 
 if __name__ == "__main__":
     main()
-
-"""
-Additional information:
-"""

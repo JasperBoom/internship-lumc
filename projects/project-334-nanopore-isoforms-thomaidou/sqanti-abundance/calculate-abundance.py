@@ -1,28 +1,32 @@
 #!/usr/bin/env python3
+# Copyright 2019-2026 Jasper Boom. All rights reserved. See LICENSE.md.
 
-# Copyright (C) 2018 Jasper Boom
+"""
+Count the reads per isoform in a CupCake group file and write the counts to a
+CSV file.
 
-# This program is free software: you can redistribute it and/or modify
-# it under the terms of the GNU Affero General Public License version 3 as
-# published by the Free Software Foundation.
+Each line of the group.txt file (--input) is split on tabs. The first column
+is used as the isoform name and the second column is split on commas to count
+the reads of that isoform. If a name occurs more than once, the count of its
+last line is kept. The counts are written to the --output file as a CSV table
+with the columns isoform and read_count, without a row index.
 
-# This program is distributed in the hope that it will be useful,
-# but WITHOUT ANY WARRANTY; without even the implied warranty of
-# MERCHANTABILITY or FITNESS FOR A PARTICULAR PURPOSE. See the
-# GNU Affero General Public License for more details.
+Prerequisites:
+- Python with pandas.
+"""
 
-# You should have received a copy of the GNU Affero General Public License
-# along with this program. If not, see <https://www.gnu.org/licenses/>.
-
-# Imports:
-# ========
+# Imports
 import argparse
 import os
 import pandas as pd
 
-# The parseGroupFile function:
-# ============================
 def parseGroupFile(flGroupFile, strOutput):
+    """
+    This function reads a tab-separated group file and counts the
+    comma-separated reads in the second column of every line. The counts are
+    stored per name (first column) and written to a CSV file with the columns
+    isoform and read_count. Nothing is returned.
+    """
     dicAbundance = {}
     with open(flGroupFile) as oisFile:
         for strLine in oisFile:
@@ -35,9 +39,11 @@ def parseGroupFile(flGroupFile, strOutput):
     dfAbundance = pd.DataFrame(list(dicAbundance.items()), columns=["isoform", "read_count"])
     dfAbundance.to_csv(strOutput, index = False)
 
-# The parseArgvs function:
-# ========================
 def parseArgvs():
+    """
+    This function handles all positional arguments that the script accepts,
+    including version and help pages.
+    """
     strDescription = "A python tool to calculate abundance in CupCake results."
     parser = argparse.ArgumentParser(
         description=strDescription,
@@ -67,15 +73,12 @@ def parseArgvs():
     argvs = parser.parse_args()
     return argvs
 
-# The main function:
-# ==================
 def main():
+    """
+    This function calls all processing functions in correct order.
+    """
     disArgvs = parseArgvs()
     parseGroupFile(disArgvs.flInput, disArgvs.flOutput)
 
 if __name__ == "__main__":
     main()
-
-# Additional information:
-# =======================
-# 

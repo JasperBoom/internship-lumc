@@ -1,29 +1,44 @@
 #!/usr/bin/env python3
-
-# Copyright (C) 2018 Jasper Boom
-
-# This program is free software: you can redistribute it and/or modify
-# it under the terms of the GNU Affero General Public License version 3 as
-# published by the Free Software Foundation.
-
-# This program is distributed in the hope that it will be useful,
-# but WITHOUT ANY WARRANTY; without even the implied warranty of
-# MERCHANTABILITY or FITNESS FOR A PARTICULAR PURPOSE. See the
-# GNU Affero General Public License for more details.
-
-# You should have received a copy of the GNU Affero General Public License
-# along with this program. If not, see <https://www.gnu.org/licenses/>.
+# Copyright 2019-2026 Jasper Boom. All rights reserved. See LICENSE.md.
 
 """
-Imports:
+This script rewrites the header lines of a gzip-compressed FASTQ file.
+
+In every line that starts with @, the last colon in the first space-separated
+part is replaced with an underscore, and only the first two parts are kept.
+All other lines are copied unchanged to the output file, which is not
+compressed. The notes keep a Biopython SeqIO snippet that makes the same
+header change; the script itself does not use Biopython.
+
+Prerequisites:
+- Python; only standard-library modules are required.
+
+Notes:
+    new_records = []
+    for record in SeqIO.parse(file, "fastq"):
+        header = record.id
+        last_column = header.rfind(":")
+        header_list = list(header)
+        header_list[last_column] = "_"
+        header = "".join(header_list)
+        description = record.description
+        record.description = description.split(" ")[1]
+        record.id = header
+        new_records.append(record)
+    SeqIO.write(new_records, output_file, "fastq")
 """
+
+# Imports
 import argparse
 import gzip as gz
 
 
 def create_headers(input_file, output_file):
     """
-    The create_headers function:
+    This function reads a gzip-compressed FASTQ file and writes it to a text
+    file. In every line that starts with @, the last colon of the first
+    space-separated part is replaced with an underscore and only the first two
+    parts are kept.
     """
     writer_object = open(output_file, "w")
     with gz.open(input_file, "rt") as file:
@@ -44,7 +59,8 @@ def create_headers(input_file, output_file):
 
 def parse_argvs():
     """
-    The parse_argvs function:
+    This function handles all positional arguments that the script accepts,
+    including version and help pages.
     """
     description = "A python package that translates nucleotides to\
                    amino acids based on predefined start sites in a\
@@ -78,7 +94,7 @@ def parse_argvs():
 
 def main():
     """
-    The main function:
+    This function calls all processing functions in correct order.
     """
     user_arguments = parse_argvs()
     create_headers(user_arguments.input_file, user_arguments.output_file)
@@ -86,37 +102,3 @@ def main():
 
 if __name__ == "__main__":
     main()
-
-"""
-Additional information:
-    new_records = []
-    for record in SeqIO.parse(file, "fastq"):
-        header = record.id
-        last_column = header.rfind(":")
-        header_list = list(header)
-        header_list[last_column] = "_"
-        header = "".join(header_list)
-        description = record.description
-        record.description = description.split(" ")[1]
-        record.id = header
-        new_records.append(record)
-    SeqIO.write(new_records, output_file, "fastq")
-"""
-
-"""
-#########################
-# Additional information:
-#    new_records = []
-#    for record in SeqIO.parse(file, "fastq"):
-#        header = record.id
-#        last_column = header.rfind(":")
-#        header_list = list(header)
-#        header_list[last_column] = "_"
-#        header = "".join(header_list)
-#        description = record.description
-#        record.description = description.split(" ")[1]
-#        record.id = header
-#        new_records.append(record)
-#    SeqIO.write(new_records, output_file, "fastq")
-#########################
-"""

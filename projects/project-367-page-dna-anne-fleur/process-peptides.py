@@ -1,22 +1,24 @@
 #!/usr/bin/env python3
-
-# Copyright (C) 2021 Jasper Boom
-
-# This program is free software: you can redistribute it and/or modify
-# it under the terms of the GNU Affero General Public License version 3 as
-# published by the Free Software Foundation.
-
-# This program is distributed in the hope that it will be useful,
-# but WITHOUT ANY WARRANTY; without even the implied warranty of
-# MERCHANTABILITY or FITNESS FOR A PARTICULAR PURPOSE. See the
-# GNU Affero General Public License for more details.
-
-# You should have received a copy of the GNU Affero General Public License
-# along with this program. If not, see <https://www.gnu.org/licenses/>.
+# Copyright 2019-2026 Jasper Boom. All rights reserved. See LICENSE.md.
 
 """
-Imports:
+Extract the phage peptides from the reads of a FASTQ file and translate them
+into amino acids.
+
+The input is a FASTQ file with one sequence line per read. The start and end
+sequences that flank the peptide on the left and right are given as options
+and matched as regular expressions. A read is used when exactly 21
+nucleotides lie in between, every third nucleotide is a G or T and none is an
+N. These nucleotides are translated with a standard DNA codon table, apart
+from TAG, which is translated into glutamine (Q) instead of a stop codon. The
+other stop codons, TAA and TGA, become X. The peptides, seven amino acids
+each, are printed to standard output, one per line.
+
+Prerequisites:
+- Python; only standard-library modules are required.
 """
+
+# Imports
 import argparse
 import ntpath
 import os
@@ -98,12 +100,11 @@ codon_dictionary = {
 
 def translate_nucleotides(nucleotides_peptide_checked):
     """
-    The translate_nucleotides function:
-        This function splices the peptide nucleotides into groups of 3 and puts
-        them into a list.
-        It loops through this list and uses the codon dictionary to retrieve
-        the amino acids corresponding to the nucleotide groups.
-        The final amino acid string is returned.
+    This function splices the peptide nucleotides into groups of 3 and puts
+    them into a list.
+    It loops through this list and uses the codon dictionary to retrieve
+    the amino acids corresponding to the nucleotide groups.
+    The final amino acid string is returned.
     """
     spliced_nucleotides = textwrap.wrap(nucleotides_peptide_checked, 3)
     translated = ""
@@ -114,17 +115,17 @@ def translate_nucleotides(nucleotides_peptide_checked):
 
 def check_every_third_base(nucleotides_peptide):
     """
-    The check_every_third_base function:
-        This function checks the isolated peptide nucleotides.
-        Every third nucleotide has to be either a "G" or "T".
-        A predefined list with the position of every third nucleotide is
-        created.
-        Whilst looping through this list, the positions are used to retrieve
-        the nucleotide on that position in the peptide string.
-        This nucleotide is compared to "G" and "T".
-        If they match a point is assigned to the peptide.
-        When the peptide has a score of 7, it means every third nucleotide is
-        either a "G" or "T" and the peptide can be used for further processing.
+    This function checks the isolated peptide nucleotides.
+    Every third nucleotide has to be either a "G" or "T".
+    A predefined list with the position of every third nucleotide is
+    created.
+    Whilst looping through this list, the positions are used to retrieve
+    the nucleotide on that position in the peptide string.
+    This nucleotide is compared to "G" and "T".
+    If they match a point is assigned to the peptide.
+    When the peptide has a score of 7, it means every third nucleotide is
+    either a "G" or "T" and the peptide can be used for further processing.
+    In that case the nucleotides are returned, otherwise None is returned.
     """
     positions = [2, 5, 8, 11, 14, 17, 20]
     nucleotide_score = 0
@@ -142,19 +143,18 @@ def check_every_third_base(nucleotides_peptide):
 
 def find_peptide(nucleotides, start_sequence, end_sequence):
     """
-    The find_peptide function:
-        This function searches for both the defined start and end sequences.
-        It starts by setting the start and end locations to None, as well as
-        the final nucleotide string variable.
-        It will then search for the start sequence that flanks the peptide
-        nucleotides on the left. It uses the "re" package for this.
-        When a exact match with the start_sequence is found the function will
-        also check if the right flanking sequence is present (end_sequence).
-        If "re" has found positions for both flanking sequences the peptide is
-        isolated and a length check is performed, to make sure the result is
-        a 21 bp long sequence.
-        Finally the function returns either a 21 bp long nucleotide sequence or
-        None.
+    This function searches for both the defined start and end sequences.
+    It starts by setting the start and end locations to None, as well as
+    the final nucleotide string variable.
+    It will then search for the start sequence that flanks the peptide
+    nucleotides on the left. It uses the "re" package for this.
+    When an exact match with the start_sequence is found the function will
+    also check if the right flanking sequence is present (end_sequence).
+    If "re" has found positions for both flanking sequences the peptide is
+    isolated and a length check is performed, to make sure the result is
+    a 21 bp long sequence.
+    Finally the function returns either a 21 bp long nucleotide sequence or
+    None.
     """
     start_location = None
     end_location = None
@@ -177,15 +177,14 @@ def find_peptide(nucleotides, start_sequence, end_sequence):
 
 def process_fastq(input_file, start_sequence, end_sequence):
     """
-    The process_fastq function:
-        This function guides the whole process. It loops through the input
-        fastq file and captures the header and sequences lines per read.
-        It calls the function for finding the 21 nucleotides of interest,
-        it calls the function for checking every third base in those 21
-        nucleotides and it calls the function that translates the 21
-        nucleotides into amino acids. It will end by printing the final
-        peptide, after checking if the 21 nucleotides that are going to be
-        used for translation don't contain a "N" character.
+    This function guides the whole process. It loops through the input
+    fastq file and captures the header and sequences lines per read.
+    It calls the function for finding the 21 nucleotides of interest,
+    it calls the function for checking every third base in those 21
+    nucleotides and it calls the function that translates the 21
+    nucleotides into amino acids. It will end by printing the final
+    peptide, after checking if the 21 nucleotides that are going to be
+    used for translation don't contain an "N" character.
     """
     with open(input_file) as fastq_file:
         for line in fastq_file:
@@ -212,7 +211,8 @@ def process_fastq(input_file, start_sequence, end_sequence):
 
 def parse_argvs():
     """
-    The parse_argvs function:
+    This function handles all positional arguments that the script accepts,
+    including version and help pages.
     """
     description = "A python package for processing phage peptide data."
     parser = argparse.ArgumentParser(
@@ -256,7 +256,7 @@ def parse_argvs():
 
 def main():
     """
-    The main function:
+    This function calls all processing functions in correct order.
     """
     user_arguments = parse_argvs()
     process_fastq(
@@ -268,7 +268,3 @@ def main():
 
 if __name__ == "__main__":
     main()
-
-"""
-Additional information:
-"""

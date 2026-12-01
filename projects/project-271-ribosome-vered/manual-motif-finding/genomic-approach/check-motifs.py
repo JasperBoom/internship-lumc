@@ -1,36 +1,37 @@
 #!/usr/bin/env python3
-
-# Copyright (C) 2018 Jasper Boom
-
-# This program is free software: you can redistribute it and/or modify
-# it under the terms of the GNU Affero General Public License version 3 as
-# published by the Free Software Foundation.
-
-# This program is distributed in the hope that it will be useful,
-# but WITHOUT ANY WARRANTY; without even the implied warranty of
-# MERCHANTABILITY or FITNESS FOR A PARTICULAR PURPOSE. See the
-# GNU Affero General Public License for more details.
-
-# You should have received a copy of the GNU Affero General Public License
-# along with this program. If not, see <https://www.gnu.org/licenses/>.
+# Copyright 2019-2026 Jasper Boom. All rights reserved. See LICENSE.md.
 
 """
-Imports:
+Convert five motifs written with IUPAC ambiguity codes into regular
+expressions and print them, followed by the header line of every record in a
+FASTA file. This is the genomic-approach variant of the motif checker.
+
+The FASTA file is given with -i. Its sequences are not searched: the code
+that scans them for the motifs is left commented out in the file. The motifs
+are AATAAA, ATTAAA, CCYTCY, CWGGYC and GARGAM. The function process_fasta,
+which main does not call, reads records with a single-line sequence and a
+header like >id$chromosome$start$end$score$strand$frame.
+
+The transcriptomic-approach variant differs: it also reads a table of three
+prime UTR lengths (-l), searches the three prime UTR at the end of every
+listed transcript sequence for AATAAA, CCYTCY and CWGGYC, and prints every
+hit as a GTF line.
+
+Prerequisites:
+- Python; only standard-library modules are required.
 """
+
+# Imports
 import argparse
 import re
 
 
 def get_regex(nucleotides):
     """
-    The get_regex function:
-        This function creates a regex string using a nucleotide string as
-        input. This regex string is based on the IUPAC ambiguity codes. The
-        function loops through a list version of the nucleotide string and
-        checks per character if it is a ambiguous character. If a ambiguous
-        character is found, it is replaced by a regex version. The function
-        returns the new regex string.
-        https://www.bioinformatics.org/sms/iupac.html
+    This function creates a regex string from a nucleotide string, based on
+    the IUPAC ambiguity codes. Every ambiguous character is replaced by its
+    regex version, for example R by [AG], and the new string is returned.
+    https://www.bioinformatics.org/sms/iupac.html
     """
     ambiguity_codes = {
         "R": "[AG]",
@@ -62,6 +63,12 @@ def get_regex(nucleotides):
 
 
 def process_fasta(fasta_file):
+    """
+    This function reads a FASTA file with single-line sequences and headers
+    like >id$chromosome$start$end$score$strand$frame, printing every id, and
+    returns four dictionaries keyed by id: the sequence (joined when an id
+    repeats), its genomic and local positions and its other header fields.
+    """
     nucleotide_dictionary = {}
     position_dictionary = {}
     local_position_dictionary = {}
@@ -122,7 +129,9 @@ def process_fasta(fasta_file):
 
 def process_motifs(fasta_file):
     """
-    The process_motifs function:
+    This function creates a regex version of every motif in motif_dictionary
+    and prints the resulting dictionary. It then reads a FASTA file and prints
+    its header lines. The sequences are not searched for the motifs.
     """
     motif_dictionary = {
         "distal_one": "AATAAA",
@@ -176,7 +185,8 @@ def process_motifs(fasta_file):
 
 def parse_argvs():
     """
-    The parse_argvs function:
+    This function handles all positional arguments that the script accepts,
+    including version and help pages.
     """
     description = "A python script for processing motifs in a fasta file."
     parser = argparse.ArgumentParser(
@@ -201,7 +211,7 @@ def parse_argvs():
 
 def main():
     """
-    The main function:
+    This function calls all processing functions in correct order.
     """
     user_arguments = parse_argvs()
     process_motifs(user_arguments.input_file)
@@ -209,7 +219,3 @@ def main():
 
 if __name__ == "__main__":
     main()
-
-"""
-Additional information:
-"""

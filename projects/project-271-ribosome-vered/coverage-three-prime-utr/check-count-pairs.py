@@ -1,26 +1,31 @@
 #!/usr/bin/env python3
-
-# Copyright (C) 2018 Jasper Boom
-
-# This program is free software: you can redistribute it and/or modify
-# it under the terms of the GNU Affero General Public License version 3 as
-# published by the Free Software Foundation.
-
-# This program is distributed in the hope that it will be useful,
-# but WITHOUT ANY WARRANTY; without even the implied warranty of
-# MERCHANTABILITY or FITNESS FOR A PARTICULAR PURPOSE. See the
-# GNU Affero General Public License for more details.
-
-# You should have received a copy of the GNU Affero General Public License
-# along with this program. If not, see <https://www.gnu.org/licenses/>.
+# Copyright 2019-2026 Jasper Boom. All rights reserved. See LICENSE.md.
 
 """
-Imports:
+List the transcripts that have both Distal and Proximal reads in at least
+three of the five Ctrl samples.
+
+The input is a comma-separated count table with a Transcripts column and the
+columns Reads_Ctrl_1_Distal and Reads_Ctrl_1_Proximal up to
+Reads_Ctrl_5_Distal and Reads_Ctrl_5_Proximal. A sample counts for a
+transcript when both of its values are above zero. The script prints a
+Transcripts header line followed by the selected transcripts, one per line.
+
+Prerequisites:
+- Python with pandas.
 """
+
+# Imports
 import argparse
 import pandas
 
 def process_table(input_file):
+    """
+    This function reads a count table with pandas and counts the Ctrl samples
+    in which a transcript has reads in both the Distal and Proximal group. It
+    prints a Transcripts header line and then every transcript that has this
+    in at least three samples.
+    """
     print("Transcripts")
     table = pandas.read_csv(input_file)
     for index, row in table.iterrows():
@@ -40,7 +45,8 @@ def process_table(input_file):
 
 def parse_argvs():
     """
-    The parse_argvs function:
+    This function handles all positional arguments that the script accepts,
+    including version and help pages.
     """
     description = "A python package for processing read pairs."
     parser = argparse.ArgumentParser(
@@ -65,14 +71,10 @@ def parse_argvs():
 
 def main():
     """
-    The main function:
+    This function calls all processing functions in correct order.
     """
     user_arguments = parse_argvs()
     process_table(user_arguments.input_file)
 
 if __name__ == "__main__":
     main()
-
-"""
-Additional information:
-"""

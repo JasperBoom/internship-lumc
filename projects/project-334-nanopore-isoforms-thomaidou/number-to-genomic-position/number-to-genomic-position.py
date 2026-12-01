@@ -1,27 +1,35 @@
 #!/usr/bin/env python3
+# Copyright 2019-2026 Jasper Boom. All rights reserved. See LICENSE.md.
 
-# Copyright (C) 2018 Jasper Boom
+"""
+Extract transcript identifiers and genomic positions from a GTF annotation
+file and write them to a CSV file.
 
-# This program is free software: you can redistribute it and/or modify
-# it under the terms of the GNU Affero General Public License version 3 as
-# published by the Free Software Foundation.
+The GTF file (--annotation) is read line by line. Comment lines are skipped
+and only lines with the feature type "transcript" are used. For each of those
+the transcript identifier, chromosome, start, end and strand are collected.
+The identifier is taken from a fixed field of the attribute column, which
+depends on the source of the file (--source, TALON or DOWNLOAD). The
+attributes of every transcript are also printed to the screen. The result is
+written to the --output file as a CSV table with the columns TranscriptID,
+Chromosome, Start, End and Strand. The --input option is accepted, but it is
+not used.
 
-# This program is distributed in the hope that it will be useful,
-# but WITHOUT ANY WARRANTY; without even the implied warranty of
-# MERCHANTABILITY or FITNESS FOR A PARTICULAR PURPOSE. See the
-# GNU Affero General Public License for more details.
+Prerequisites:
+- Python with pandas.
+"""
 
-# You should have received a copy of the GNU Affero General Public License
-# along with this program. If not, see <https://www.gnu.org/licenses/>.
-
-# Imports:
-# ========
+# Imports
 import argparse
 import pandas as pd
 
-# The filterGtf function:
-# =======================
 def filterGtf(gtfFile, strSource):
+    """
+    This function takes a GTF file and its source (TALON or DOWNLOAD), which
+    selects the attribute field with the transcript identifier. It prints the
+    attributes of every transcript line and returns the identifier,
+    chromosome, start, end and strand of each as a pandas dataframe.
+    """
     lstTranscriptId = []
     lstChromosomeNumber = []
     lstStartPositions = []
@@ -56,9 +64,11 @@ def filterGtf(gtfFile, strSource):
                                  "Strand": lstStrandInformation})
     return dfAnnotation
 
-# The argvs function:
-# ===================
 def parseArgvs():
+    """
+    This function handles all positional arguments that the script accepts,
+    including version and help pages.
+    """
     strDescription = "A python package that extracts transcripts and specific\
                       metadata about those transcripts and puts them in a file."
     parser = argparse.ArgumentParser(
@@ -103,16 +113,14 @@ def parseArgvs():
     argvs = parser.parse_args()
     return argvs
 
-# The main function:
-# ==================
 def main():
+    """
+    This function calls all processing functions in correct order. It also
+    writes the resulting table to the output file as CSV.
+    """
     argvs = parseArgvs()
     dfAnnotation = filterGtf(argvs.flAnnotation, argvs.strSource)
     dfAnnotation.to_csv(argvs.flOutput, index = False)
 
 if __name__ == "__main__":
     main()
-
-# Additional information:
-# =======================
-# 

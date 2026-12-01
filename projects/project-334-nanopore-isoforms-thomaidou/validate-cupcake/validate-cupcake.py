@@ -1,33 +1,36 @@
 #!/usr/bin/env python3
+# Copyright 2019-2026 Jasper Boom. All rights reserved. See LICENSE.md.
 
-# Copyright (C) 2018 Jasper Boom
+"""
+Print the lines of a FASTA headers file to the screen.
 
-# This program is free software: you can redistribute it and/or modify
-# it under the terms of the GNU Affero General Public License version 3 as
-# published by the Free Software Foundation.
+The script is meant for validating CupCake merging. It accepts a BAM file
+(--input) and a FASTA headers file (--fasta), but only the headers file is
+read: each of its lines is printed without the trailing newline. The BAM file
+is not used.
 
-# This program is distributed in the hope that it will be useful,
-# but WITHOUT ANY WARRANTY; without even the implied warranty of
-# MERCHANTABILITY or FITNESS FOR A PARTICULAR PURPOSE. See the
-# GNU Affero General Public License for more details.
+Prerequisites:
+- Python; only standard-library modules are required.
+"""
 
-# You should have received a copy of the GNU Affero General Public License
-# along with this program. If not, see <https://www.gnu.org/licenses/>.
-
-# Imports:
-# ========
+# Imports
 import argparse
 
-# The extractReads function:
-# ==========================
 def extractReads(flInput, flFasta):
+    """
+    This function takes a BAM file and a FASTA headers file. It only reads the
+    headers file and prints every line without its trailing newline; the BAM
+    file is not used.
+    """
     with open(flFasta) as oisFastaHeaders:
         for strLine in oisFastaHeaders:
             print(strLine.strip("\n"))
 
-# The argvs function:
-# ===================
 def parseArgvs():
+    """
+    This function handles all positional arguments that the script accepts,
+    including version and help pages.
+    """
     strDescription = "A python package that validates cupcake merging."
     parser = argparse.ArgumentParser(
         description=strDescription,
@@ -55,15 +58,12 @@ def parseArgvs():
     argvs = parser.parse_args()
     return argvs
 
-# The main function:
-# ==================
 def main():
+    """
+    This function calls all processing functions in correct order.
+    """
     argvs = parseArgvs()
     extractReads(argvs.flInput, argvs.flFasta)
 
 if __name__ == "__main__":
     main()
-
-# Additional information:
-# =======================
-# 

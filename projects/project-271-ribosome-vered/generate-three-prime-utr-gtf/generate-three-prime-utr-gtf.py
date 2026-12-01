@@ -1,27 +1,37 @@
 #!/usr/bin/env python3
-
-# Copyright (C) 2018 Jasper Boom
-
-# This program is free software: you can redistribute it and/or modify
-# it under the terms of the GNU Affero General Public License version 3 as
-# published by the Free Software Foundation.
-
-# This program is distributed in the hope that it will be useful,
-# but WITHOUT ANY WARRANTY; without even the implied warranty of
-# MERCHANTABILITY or FITNESS FOR A PARTICULAR PURPOSE. See the
-# GNU Affero General Public License for more details.
-
-# You should have received a copy of the GNU Affero General Public License
-# along with this program. If not, see <https://www.gnu.org/licenses/>.
+# Copyright 2019-2026 Jasper Boom. All rights reserved. See LICENSE.md.
 
 """
-Imports:
+Create a GTF file with the three prime UTR of every transcript, based on a
+FASTA file and a table of three prime UTR lengths.
+
+The FASTA file has one sequence line per record. Each header contains
+"transcript_name=" followed by the transcript identifier, score, strand and
+frame, separated by "$" and ended by ";". The length table is tab-separated
+and has the columns transcript_id and utr_lengths.
+
+For every transcript that is present in both files, one GTF line is printed
+to standard output. It holds the transcript identifier, the source "sasc",
+the feature three_prime_utr, the start and end of the UTR in the transcript,
+the score, strand and frame from the header and a transcript_id attribute.
+The UTR ends at the transcript length and starts one UTR length before it.
+
+Prerequisites:
+- Python with pandas.
 """
+
+# Imports
 import argparse
 import re
 import pandas as pd
 
 def process_fasta(fasta_file, length_file):
+    """
+    This function takes a FASTA file with one sequence line per record and a
+    table of three prime UTR lengths. For every transcript in both, it prints
+    a GTF line for the UTR at the end of the transcript, with the score,
+    strand and frame taken from the FASTA header.
+    """
     length_dictionary = {}
     three_prime_utr_lengths = pd.read_csv(length_file, sep="\t")
     for index, row in three_prime_utr_lengths.iterrows():
@@ -64,7 +74,8 @@ def process_fasta(fasta_file, length_file):
 
 def parse_argvs():
     """
-    The parse_argvs function:
+    This function handles all positional arguments that the script accepts,
+    including version and help pages.
     """
     description = "A python script for creating a three prime utr gtf file."
     parser = argparse.ArgumentParser(
@@ -98,7 +109,7 @@ def parse_argvs():
 
 def main():
     """
-    The main function:
+    This function calls all processing functions in correct order.
     """
     user_arguments = parse_argvs()
     process_fasta(user_arguments.input_file, user_arguments.utr_lengths)
@@ -106,7 +117,3 @@ def main():
 
 if __name__ == "__main__":
     main()
-
-"""
-Additional information:
-"""

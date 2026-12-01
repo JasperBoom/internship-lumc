@@ -1,22 +1,19 @@
 #!/usr/bin/env python3
-
-# Copyright (C) 2018 Jasper Boom
-
-# This program is free software: you can redistribute it and/or modify
-# it under the terms of the GNU Affero General Public License version 3 as
-# published by the Free Software Foundation.
-
-# This program is distributed in the hope that it will be useful,
-# but WITHOUT ANY WARRANTY; without even the implied warranty of
-# MERCHANTABILITY or FITNESS FOR A PARTICULAR PURPOSE. See the
-# GNU Affero General Public License for more details.
-
-# You should have received a copy of the GNU Affero General Public License
-# along with this program. If not, see <https://www.gnu.org/licenses/>.
+# Copyright 2019-2026 Jasper Boom. All rights reserved. See LICENSE.md.
 
 """
-Imports:
+This script calculates the abundance of isoforms in CupCake results.
+
+The input is a CupCake group.txt file: a tab-delimited file with an isoform
+name in the first column and a comma-separated list of reads in the second
+column. The output is a CSV file with the columns isoform and read_count,
+holding the number of reads listed for each isoform.
+
+Prerequisites:
+- Python with pandas.
 """
+
+# Imports
 import argparse
 import os
 import pandas as pd
@@ -24,7 +21,9 @@ import pandas as pd
 
 def parse_group_file(group_file, output):
     """
-    The parse_group_file function.
+    This function takes a CupCake group file and an output path. It counts
+    the comma-separated reads of every isoform and writes the isoform names
+    and read counts to a CSV file with the columns isoform and read_count.
     """
     abundance_dictionary = {}
     with open(group_file) as file:
@@ -43,7 +42,8 @@ def parse_group_file(group_file, output):
 
 def parse_argvs():
     """
-    The parse_argvs function:
+    This function handles all positional arguments that the script accepts,
+    including version and help pages.
     """
     description = "A python tool to calculate abundance in CupCake results."
     parser = argparse.ArgumentParser(
@@ -77,7 +77,7 @@ def parse_argvs():
 
 def main():
     """
-    The main function:
+    This function calls all processing functions in correct order.
     """
     user_arguments = parseArgvs()
     parse_group_file(user_arguments.input_file, user_arguments.output_file)
@@ -85,10 +85,3 @@ def main():
 
 if __name__ == "__main__":
     main()
-
-"""
-#########################
-# Additional information:
-#
-#########################
-"""

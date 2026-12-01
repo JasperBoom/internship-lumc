@@ -1,29 +1,38 @@
 #!/usr/bin/env python3
-
-# Copyright (C) 2018 Jasper Boom
-
-# This program is free software: you can redistribute it and/or modify
-# it under the terms of the GNU Affero General Public License version 3 as
-# published by the Free Software Foundation.
-
-# This program is distributed in the hope that it will be useful,
-# but WITHOUT ANY WARRANTY; without even the implied warranty of
-# MERCHANTABILITY or FITNESS FOR A PARTICULAR PURPOSE. See the
-# GNU Affero General Public License for more details.
-
-# You should have received a copy of the GNU Affero General Public License
-# along with this program. If not, see <https://www.gnu.org/licenses/>.
+# Copyright 2019-2026 Jasper Boom. All rights reserved. See LICENSE.md.
 
 """
-Imports:
+Rewrite the lines of a GTF file in one of two steps and print the result.
+This is the genomic-approach variant of the GTF script.
+
+Step one (-o True) takes a GTF file in which every line has a transcript_id.
+It prints the attribute column first, with the chromosome, start, end, score,
+strand and frame added to the transcript id (separated by dollar signs) and
+every space replaced by an ampersand. The source, feature, score, strand and
+frame columns follow, and chromosome@start@end comes last.
+
+Step two (-t True) takes a GTF file with nine tab-separated columns and
+prints it with every ampersand in the attribute column replaced by a space.
+
+The transcriptomic-approach variant differs: its step one replaces the
+transcript name with the transcript id, score, strand and frame, and its step
+two prints the length of every sequence in a FASTA file.
+
+Prerequisites:
+- Python; only standard-library modules are required.
 """
+
+# Imports
 import argparse
 import re
 
 
 def process_gtf(gtf_file):
     """
-    The process_gtf function:
+    This function reads a GTF file and prints every line rearranged. The
+    attribute column comes first, with the chromosome, start, end, score,
+    strand and frame added to the transcript id (15 characters) and spaces
+    replaced by ampersands, then the other columns and chromosome@start@end.
     """
     with open(gtf_file) as file:
         for line in file:
@@ -88,7 +97,9 @@ def process_gtf(gtf_file):
 
 def fix_gtf_file(gtf_file):
     """
-    The fix_gtf_file:
+    This function reads a GTF file with nine tab-separated columns and prints
+    every line unchanged, except that ampersands in the attribute column are
+    replaced by spaces. It undoes the space replacement of process_gtf.
     """
     with open(gtf_file) as file:
         for line in file:
@@ -127,7 +138,8 @@ def fix_gtf_file(gtf_file):
 
 def parse_argvs():
     """
-    The parse_argvs function:
+    This function handles all positional arguments that the script accepts,
+    including version and help pages.
     """
     description = "A python script for processing a gtf file."
     parser = argparse.ArgumentParser(
@@ -170,7 +182,8 @@ def parse_argvs():
 
 def main():
     """
-    The main function:
+    This function calls all processing functions in correct order. Only one
+    step runs, chosen with -o (process_gtf) or else with -t (fix_gtf_file).
     """
     user_arguments = parse_argvs()
     if user_arguments.step_one:
@@ -181,7 +194,3 @@ def main():
 
 if __name__ == "__main__":
     main()
-
-"""
-Additional information:
-"""

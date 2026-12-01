@@ -1,29 +1,55 @@
 #!/usr/bin/env python3
-
-# Copyright (C) 2018 Jasper Boom
-
-# This program is free software: you can redistribute it and/or modify
-# it under the terms of the GNU Affero General Public License version 3 as
-# published by the Free Software Foundation.
-
-# This program is distributed in the hope that it will be useful,
-# but WITHOUT ANY WARRANTY; without even the implied warranty of
-# MERCHANTABILITY or FITNESS FOR A PARTICULAR PURPOSE. See the
-# GNU Affero General Public License for more details.
-
-# You should have received a copy of the GNU Affero General Public License
-# along with this program. If not, see <https://www.gnu.org/licenses/>.
+# Copyright 2019-2026 Jasper Boom. All rights reserved. See LICENSE.md.
 
 """
-Imports:
+This script corrects the sample names in an HRD score table.
+
+Both input files are tab-delimited. The HRD score table needs the columns
+sample and HRD, and the count table needs an Ensembl_ID column plus one column
+per sample. The last character of each count table sample name is removed to
+find the sample in the HRD score table. For every match, the full count table
+sample name and its HRD score are written to the tab-delimited file
+new_hrd_file.tbl in the working directory, with the columns Sample and HRD.
+
+Prerequisites:
+- Python with pandas.
+
+Notes:
+    HRD-score-table contains: 1236 sample names
+    FPKM-count-table contains: 1217 sample names
+    HRD-score-table has 26 samples that is not in the FPKM-count-table:
+        - TCGA-AR-A0U1-01        - TCGA-BH-A0BO-11
+        - TCGA-LD-A7W5-01        - TCGA-BH-A0DE-11
+        - TCGA-C8-A9FZ-01        - TCGA-BH-A0DI-11
+        - TCGA-AC-A5EI-01        - TCGA-BH-A18F-11
+        - TCGA-A8-A09C-01        - TCGA-BH-A1ES-11
+        - TCGA-E2-A14S-01        - TCGA-BH-A1EY-11
+        - TCGA-BH-A0BS-01        - TCGA-BH-A1F5-11
+        - TCGA-AC-A2FG-11        - TCGA-E2-A14Y-11
+        - TCGA-BH-A0BF-11        - TCGA-E2-A15L-11
+        - TCGA-BH-A0BL-11        - TCGA-E2-A1B5-11
+        - TCGA-E2-A1IF-11        - TCGA-E2-A1II-11
+        - TCGA-E2-A1IO-11        - TCGA-E2-A1LI-11
+        - TCGA-E9-A1N8-11        - TCGA-E9-A1NE-11
+
+    FPKM-count-table has one sample that is not in the HRD-score-table:
+        - TCGA-BH-A0B2-01A
+
+    FPKM-count-table has 6 samples which are duplicates (A/B/C) and one
+    sample thats not in the HRD-score-table.
 """
+
+# Imports
 import argparse
 import pandas as pd
 
 
 def parse_hrd(hrd_file, count_table):
     """
-    The parse_hrd function:
+    This function reads an HRD score table and a count table, both tab
+    delimited. For every count table sample whose name, without its last
+    character, is in the HRD table, it prints the sample and its HRD table
+    row, and it writes the full sample name and HRD score to new_hrd_file.tbl.
     """
     hrd_dataframe = pd.read_table(hrd_file)
     count_table_dataframe = pd.read_table(count_table)
@@ -48,7 +74,8 @@ def parse_hrd(hrd_file, count_table):
 
 def parse_argvs():
     """
-    The parse_argvs function:
+    This function handles all positional arguments that the script accepts,
+    including version and help pages.
     """
     description = "A python package for correct sample names in a HRD score\
                    table."
@@ -81,7 +108,7 @@ def parse_argvs():
 
 def main():
     """
-    The main function:
+    This function calls all processing functions in correct order.
     """
     user_arguments = parse_argvs()
     parse_hrd(user_arguments.input_file, user_arguments.count_file)
@@ -89,31 +116,3 @@ def main():
 
 if __name__ == "__main__":
     main()
-
-"""
-#########################
-# Additional information:
-#     HRD-score-table contains: 1236 sample names
-#     FPKM-count-table contains: 1217 sample names
-#     HRD-score-table has 26 samples that is not in the FPKM-count-table:
-#         - TCGA-AR-A0U1-01        - TCGA-BH-A0BO-11
-#         - TCGA-LD-A7W5-01        - TCGA-BH-A0DE-11
-#         - TCGA-C8-A9FZ-01        - TCGA-BH-A0DI-11
-#         - TCGA-AC-A5EI-01        - TCGA-BH-A18F-11
-#         - TCGA-A8-A09C-01        - TCGA-BH-A1ES-11
-#         - TCGA-E2-A14S-01        - TCGA-BH-A1EY-11
-#         - TCGA-BH-A0BS-01        - TCGA-BH-A1F5-11
-#         - TCGA-AC-A2FG-11        - TCGA-E2-A14Y-11
-#         - TCGA-BH-A0BF-11        - TCGA-E2-A15L-11
-#         - TCGA-BH-A0BL-11        - TCGA-E2-A1B5-11
-#         - TCGA-E2-A1IF-11        - TCGA-E2-A1II-11
-#         - TCGA-E2-A1IO-11        - TCGA-E2-A1LI-11
-#         - TCGA-E9-A1N8-11        - TCGA-E9-A1NE-11
-#
-#     FPKM-count-table has one sample that is not in the HRD-score-table:
-#         - TCGA-BH-A0B2-01A
-#
-#     FPKM-count-table has 6 samples which are duplicates (A/B/C) and one
-#     sample thats not in the HRD-score-table.
-#########################
-"""

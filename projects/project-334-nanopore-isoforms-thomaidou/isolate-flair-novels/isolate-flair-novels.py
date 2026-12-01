@@ -1,26 +1,28 @@
 #!/usr/bin/env python3
-
-# Copyright (C) 2018 Jasper Boom
-
-# This program is free software: you can redistribute it and/or modify
-# it under the terms of the GNU Affero General Public License version 3 as
-# published by the Free Software Foundation.
-
-# This program is distributed in the hope that it will be useful,
-# but WITHOUT ANY WARRANTY; without even the implied warranty of
-# MERCHANTABILITY or FITNESS FOR A PARTICULAR PURPOSE. See the
-# GNU Affero General Public License for more details.
-
-# You should have received a copy of the GNU Affero General Public License
-# along with this program. If not, see <https://www.gnu.org/licenses/>.
+# Copyright 2019-2026 Jasper Boom. All rights reserved. See LICENSE.md.
 
 """
-Imports:
+This script prints the transcript and gene ID combinations of a FLAIR GTF file.
+
+For every line with the feature type transcript, the transcript_id and gene_id
+values are joined with an underscore and printed to standard output, below a
+header line that reads Isoforms. The transcript_id attribute must be the last
+attribute of the line.
+
+Prerequisites:
+- Python; only standard-library modules are required.
 """
+
+# Imports
 import argparse
 import re
 
 def process_gtf(gtf):
+    """
+    This function reads a GTF file and prints a header line, followed by the
+    transcript_id and gene_id values of every line with the feature type
+    transcript, joined with an underscore.
+    """
     print("Isoforms")
     with open(gtf) as gtf_file:
         for line in gtf_file:
@@ -37,7 +39,8 @@ def process_gtf(gtf):
 
 def parse_argvs():
     """
-    The parse_argvs function:
+    This function handles all positional arguments that the script accepts,
+    including version and help pages.
     """
     description = "A python package for processing novel flair gtf file."
     parser = argparse.ArgumentParser(
@@ -62,14 +65,10 @@ def parse_argvs():
 
 def main():
     """
-    The main function:
+    This function calls all processing functions in correct order.
     """
     user_arguments = parse_argvs()
     process_gtf(user_arguments.input_file)
 
 if __name__ == "__main__":
     main()
-
-"""
-Additional information:
-"""

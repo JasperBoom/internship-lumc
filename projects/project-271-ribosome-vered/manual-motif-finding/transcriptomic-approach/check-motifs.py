@@ -1,22 +1,40 @@
 #!/usr/bin/env python3
-
-# Copyright (C) 2018 Jasper Boom
-
-# This program is free software: you can redistribute it and/or modify
-# it under the terms of the GNU Affero General Public License version 3 as
-# published by the Free Software Foundation.
-
-# This program is distributed in the hope that it will be useful,
-# but WITHOUT ANY WARRANTY; without even the implied warranty of
-# MERCHANTABILITY or FITNESS FOR A PARTICULAR PURPOSE. See the
-# GNU Affero General Public License for more details.
-
-# You should have received a copy of the GNU Affero General Public License
-# along with this program. If not, see <https://www.gnu.org/licenses/>.
+# Copyright 2019-2026 Jasper Boom. All rights reserved. See LICENSE.md.
 
 """
-Imports:
+Search the three prime UTR of transcript sequences for three motifs written
+with IUPAC ambiguity codes and print every hit as a GTF line. This is the
+transcriptomic-approach variant of the motif checker.
+
+The FASTA file (-i) has one transcript per record, with the sequence on a
+single line and a header that contains
+transcript_name=<id>$<score>$<strand>$<frame>, ended by a semicolon or the
+end of the line. The table (-l) is tab-separated, with a header line naming
+the columns transcript_id and utr_lengths.
+
+Only the transcripts in the table are searched, and only in their three prime
+UTR: the last nucleotides of the sequence, as many as the table gives. The
+motifs are AATAAA, CCYTCY and CWGGYC. Every hit is printed as a GTF line with
+the transcript id as sequence name, sasc as source, motif as feature, the
+1-based start and end within the transcript sequence, the score, strand and
+frame from the header, and the attributes transcript_id, motif_id (the id,
+the motif as listed above and the start, joined by underscores) and group
+(distal or proximal).
+
+The genomic-approach variant differs: it takes no table and knows five motifs
+(also ATTAAA and GARGAM). It only prints the motifs as regular expressions
+and the FASTA headers; its search code is left commented out.
+
+Prerequisites:
+- Python with pandas.
+
+Notes:
+- An earlier description of process_motifs referred to a transcript FASTA file
+  from Ensembl annotation 94. The generate-files.sh script in this folder
+  builds its input from Ensembl annotation 103.
 """
+
+# Imports
 import argparse
 import re
 import pandas as pd
@@ -24,14 +42,10 @@ import pandas as pd
 
 def get_regex(nucleotides):
     """
-    The get_regex function:
-        This function creates a regex string using a nucleotide string as
-        input. This regex string is based on the IUPAC ambiguity codes. The
-        function loops through a list version of the nucleotide string and
-        checks per character if it is a ambiguous character. If a ambiguous
-        character is found, it is replaced by a regex version. The function
-        returns the new regex string.
-        https://www.bioinformatics.org/sms/iupac.html
+    This function creates a regex string from a nucleotide string, based on
+    the IUPAC ambiguity codes. Every ambiguous character is replaced by its
+    regex version, for example R by [AG], and the new string is returned.
+    https://www.bioinformatics.org/sms/iupac.html
     """
     ambiguity_codes = {
         "R": "[AG]",
@@ -64,19 +78,10 @@ def get_regex(nucleotides):
 
 def process_motifs(fasta_file, utr_lengths):
     """
-    The process_motifs function:
-        This function first creates regex versions of the motifs in
-        motif_dictionary, these are based on IUPAC codes.
-        It then transforms the three prime utr lengths table into a dictionary.
-        The next step loops through the transcript fasta file (a fasta file
-        containing all transcript sequences from ensembl annotation 94).
-        The transcript id, score, strand, frame and sequence are stored in
-        variables. The transcript id is first checked on presence in the
-        three prime utr lengths dictionary.
-        If true, the start and end of the three prime utr region are calculated.
-        This region is isolated and scanned for the specified motifs.
-        If a motif is found, all information about this motif is printed in gtf
-        format.
+    This function takes a FASTA file of transcript sequences and a table of
+    three prime UTR lengths. For every record whose transcript id is in the
+    table, it scans the three prime UTR for the regex versions of the motifs
+    and prints each hit as a GTF line with 1-based positions.
     """
     motif_dictionary = {
         "distal_one": "AATAAA",
@@ -155,7 +160,8 @@ def process_motifs(fasta_file, utr_lengths):
 
 def parse_argvs():
     """
-    The parse_argvs function:
+    This function handles all positional arguments that the script accepts,
+    including version and help pages.
     """
     description = "A python script for processing motifs in a fasta file."
     parser = argparse.ArgumentParser(
@@ -189,7 +195,7 @@ def parse_argvs():
 
 def main():
     """
-    The main function:
+    This function calls all processing functions in correct order.
     """
     user_arguments = parse_argvs()
     process_motifs(user_arguments.input_file, user_arguments.utr_lengths)
@@ -197,7 +203,3 @@ def main():
 
 if __name__ == "__main__":
     main()
-
-"""
-Additional information:
-"""

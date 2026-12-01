@@ -1,22 +1,26 @@
 #!/usr/bin/env python3
-
-# Copyright (C) 2018 Jasper Boom
-
-# This program is free software: you can redistribute it and/or modify
-# it under the terms of the GNU Affero General Public License version 3 as
-# published by the Free Software Foundation.
-
-# This program is distributed in the hope that it will be useful,
-# but WITHOUT ANY WARRANTY; without even the implied warranty of
-# MERCHANTABILITY or FITNESS FOR A PARTICULAR PURPOSE. See the
-# GNU Affero General Public License for more details.
-
-# You should have received a copy of the GNU Affero General Public License
-# along with this program. If not, see <https://www.gnu.org/licenses/>.
+# Copyright 2019-2026 Jasper Boom. All rights reserved. See LICENSE.md.
 
 """
-Imports:
+Generate a BioWDL samplesheet (samplesheet.csv) from an md5sum listing of
+FASTQ files.
+
+The input file (-i) lists one FASTQ file per line as an md5 checksum and a
+file name, as written by md5sum. With -t paired (the default) every two
+consecutive lines are read as the R1 and R2 files of one row; with -t single
+every line is an R1 file. The data directory (-p) is placed in front of every
+file name, so it needs a trailing slash.
+
+The samplesheet.csv file is written to the current directory, replacing any
+existing file, with the columns sample, library, readgroup, R1, R1_md5, R2 and
+R2_md5. The sample column is left empty. The library and readgroup columns are
+only filled, with lib1 and rg1, when -l and -r are given.
+
+Prerequisites:
+- Python with pandas.
 """
+
+# Imports
 import argparse
 import itertools
 import pandas
@@ -26,7 +30,10 @@ def process_input_file(
     file_input, dir_path, input_type, library_boolean, readgroup_boolean
 ):
     """
-    The process_input_file function:
+    This function reads an md5sum file and writes samplesheet.csv in the
+    current directory. Paired mode makes a row (R1 and R2) of every two lines,
+    single mode a row (R1) of every line, with the data directory before the
+    file names. Library and readgroup are only filled on request.
     """
     data_frame = pandas.DataFrame(
         columns=[
@@ -71,7 +78,8 @@ def process_input_file(
 
 def parse_argvs():
     """
-    The parse_argvs function:
+    This function handles all positional arguments that the script accepts,
+    including version and help pages.
     """
     description = "A python script for generating a BioWDL samplesheet."
     parser = argparse.ArgumentParser(
@@ -135,7 +143,7 @@ def parse_argvs():
 
 def main():
     """
-    The main function:
+    This function calls all processing functions in correct order.
     """
     user_arguments = parse_argvs()
     process_input_file(
@@ -149,10 +157,3 @@ def main():
 
 if __name__ == "__main__":
     main()
-
-"""
-#########################
-# Additional information:
-#
-#########################
-"""

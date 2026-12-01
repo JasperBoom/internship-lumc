@@ -1,38 +1,42 @@
 #!/usr/bin/env python3
-
-# Copyright (C) 2018 Jasper Boom
-
-# This program is free software: you can redistribute it and/or modify
-# it under the terms of the GNU Affero General Public License version 3 as
-# published by the Free Software Foundation.
-
-# This program is distributed in the hope that it will be useful,
-# but WITHOUT ANY WARRANTY; without even the implied warranty of
-# MERCHANTABILITY or FITNESS FOR A PARTICULAR PURPOSE. See the
-# GNU Affero General Public License for more details.
-
-# You should have received a copy of the GNU Affero General Public License
-# along with this program. If not, see <https://www.gnu.org/licenses/>.
+# Copyright 2019-2026 Jasper Boom. All rights reserved. See LICENSE.md.
 
 """
-Imports:
+Rewrite the transcript names in a GTF file, or list the sequence lengths in a
+FASTA file, in one of two steps. This is the transcriptomic-approach variant
+of the GTF script.
+
+Step one (-o True) takes a GTF file with nine tab-separated columns. Where a
+line has both a transcript_id and a transcript_name, the transcript name is
+replaced by the transcript id, score, strand and frame, separated by dollar
+signs. This altered name is later used to reconstruct a GTF file that
+contains motifs. Other lines, such as gene lines, are kept as they are. All
+lines are printed with the same nine columns.
+
+Step two (-t True) takes a FASTA file with every sequence on a single line.
+It joins the sequences that share a header and prints each header (without
+the >) and the length of its sequence, separated by a tab. The output has no
+line with column names.
+
+The genomic-approach variant differs: its step one prints the attribute
+column first, with the chromosome, start, end, score, strand and frame added
+to the transcript id and spaces replaced by ampersands, and its step two
+turns the ampersands back into spaces.
+
+Prerequisites:
+- Python; only standard-library modules are required.
 """
+
+# Imports
 import argparse
 import re
 
 
 def process_fasta(fasta_file):
     """
-    The process_gtf function:
-        This function loops through the input fasta file. It isolates the
-        transcript id and adds this to the dictionary nucleotide_dictionary.
-        The key will be the transcript id and the value will be the sequence.
-        In the case a transcript id has already been added to the dictionary,
-        the existing sequence and the sequence of the current fasta file line
-        will be concatenated.
-        After processing the whole fasta file, the information in the
-        dictionary is printed. Instead of the sequences, the length of these
-        sequences is printed.
+    This function reads a FASTA file with single-line sequences, joins the
+    sequences that share a header (without the leading >) and prints every
+    header with the length of its sequence, separated by a tab.
     """
     nucleotide_dictionary = {}
     with open(fasta_file) as file:
@@ -53,17 +57,10 @@ def process_fasta(fasta_file):
 
 def fix_gtf_file(gtf_file):
     """
-    The fix_gtf_file:
-        This function takes a gtf file as input. It isolates the different
-        columns of the gtf file and puts them in variables.
-        The function then focusses on the last column of the gtf file. The
-        transcript id is isolated (if present (won't be present for gene rows)).
-        It then searches for the transcript name. This name is replaced by a
-        combination of the transcript id, score, strand and frame information.
-        The information is separated by dollar signs.
-        This altered transcript name is later used to reconstruct a gtf file
-        which contains motifs.
-        The different gtf columns are printed in the expected order.
+    This function reads a GTF file and prints every line with the same nine
+    columns. Where the attribute column has both a transcript_id and a
+    transcript_name, the name is replaced by the transcript id (taken as 15
+    characters), score, strand and frame, separated by dollar signs.
     """
     with open(gtf_file) as file:
         for line in file:
@@ -123,7 +120,8 @@ def fix_gtf_file(gtf_file):
 
 def parse_argvs():
     """
-    The parse_argvs function:
+    This function handles all positional arguments that the script accepts,
+    including version and help pages.
     """
     description = "A python script for processing a gtf or fasta file."
     parser = argparse.ArgumentParser(
@@ -166,7 +164,8 @@ def parse_argvs():
 
 def main():
     """
-    The main function:
+    This function calls all processing functions in correct order. Only one
+    step runs, chosen with -o (fix_gtf_file) or else with -t (process_fasta).
     """
     user_arguments = parse_argvs()
     if user_arguments.step_one:
@@ -177,7 +176,3 @@ def main():
 
 if __name__ == "__main__":
     main()
-
-"""
-Additional information:
-"""

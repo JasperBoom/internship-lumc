@@ -1,28 +1,29 @@
 #!/usr/bin/env python3
-
-# Copyright (C) 2018 Jasper Boom
-
-# This program is free software: you can redistribute it and/or modify
-# it under the terms of the GNU Affero General Public License version 3 as
-# published by the Free Software Foundation.
-
-# This program is distributed in the hope that it will be useful,
-# but WITHOUT ANY WARRANTY; without even the implied warranty of
-# MERCHANTABILITY or FITNESS FOR A PARTICULAR PURPOSE. See the
-# GNU Affero General Public License for more details.
-
-# You should have received a copy of the GNU Affero General Public License
-# along with this program. If not, see <https://www.gnu.org/licenses/>.
+# Copyright 2019-2026 Jasper Boom. All rights reserved. See LICENSE.md.
 
 """
-Imports:
+This script transforms a GTF file into a transcript annotation table.
+
+The table is printed to standard output as tab-delimited text, with a header
+line and one line for every GTF line with the feature type transcript. Each
+line holds the transcript ID, the strand and the chromosome. The transcript ID
+is read from the second attribute of the ninth column; a code comment notes
+that a normal Ensembl GTF needs the third attribute instead.
+
+Prerequisites:
+- Python with pandas.
 """
+
+# Imports
 import argparse
 import pandas as pd
 
-# The parseGTF function:
-# ======================
 def parseGTF(gtfFile):
+    """
+    This function reads a GTF file and prints a tab-delimited header line,
+    followed by the transcript ID, strand and chromosome of every line with the
+    feature type transcript.
+    """
     print("transcript" + "\t" + "strand" + "\t" "chromosome")
     with open(gtfFile) as oisFile:
         for strLine in oisFile:
@@ -43,7 +44,8 @@ def parseGTF(gtfFile):
 
 def parse_argvs():
     """
-    The parse_argvs function:
+    This function handles all positional arguments that the script accepts,
+    including version and help pages.
     """
     strDescription = "Transform a GTF file to transcript annotation."
     parser = argparse.ArgumentParser(
@@ -66,14 +68,10 @@ def parse_argvs():
 
 def main():
     """
-    The main function:
+    This function calls all processing functions in correct order.
     """
     user_arguments = parse_argvs()
     parseGTF(argvs.flInput)
 
 if __name__ == "__main__":
     main()
-
-"""
-Additional information:
-"""

@@ -1,22 +1,18 @@
 #!/usr/bin/env python3
-
-# Copyright (C) 2018 Jasper Boom
-
-# This program is free software: you can redistribute it and/or modify
-# it under the terms of the GNU Affero General Public License version 3 as
-# published by the Free Software Foundation.
-
-# This program is distributed in the hope that it will be useful,
-# but WITHOUT ANY WARRANTY; without even the implied warranty of
-# MERCHANTABILITY or FITNESS FOR A PARTICULAR PURPOSE. See the
-# GNU Affero General Public License for more details.
-
-# You should have received a copy of the GNU Affero General Public License
-# along with this program. If not, see <https://www.gnu.org/licenses/>.
+# Copyright 2019-2026 Jasper Boom. All rights reserved. See LICENSE.md.
 
 """
-Imports:
+This script filters a GTF file on a list of transcript IDs.
+
+The list is the annot_transcript_id column of a comma-separated table. Every
+line of the GTF file whose transcript_id value is in that list is written to
+the output GTF file.
+
+Prerequisites:
+- Python with pandas.
 """
+
+# Imports
 import argparse
 import re
 import pandas
@@ -24,7 +20,9 @@ import pandas
 
 def process_gtf(ids, gtf_file, output_file):
     """
-    The process_gtf function:
+    This function takes a list of transcript IDs, a GTF file and an output
+    path. It writes every line of the GTF file whose transcript_id value is in
+    the list to the output file.
     """
     writer = open(output_file, "w")
     with open(gtf_file) as file:
@@ -44,7 +42,8 @@ def process_gtf(ids, gtf_file, output_file):
 
 def transcript_ids(input_file):
     """
-    The transcript_ids function:
+    This function reads a comma-separated table and returns the values of its
+    annot_transcript_id column as a list.
     """
     transcript_file = pandas.read_csv(input_file)
     ids = list(transcript_file["annot_transcript_id"])
@@ -53,7 +52,8 @@ def transcript_ids(input_file):
 
 def parse_argvs():
     """
-    The parse_argvs function:
+    This function handles all positional arguments that the script accepts,
+    including version and help pages.
     """
     description = "A python script that generates a GTF of just transcripts\
                    based on a provided transcript ID list."
@@ -94,7 +94,7 @@ def parse_argvs():
 
 def main():
     """
-    The main function:
+    This function calls all processing functions in correct order.
     """
     user_arguments = parse_argvs()
     ids = transcript_ids(argvs.input_file)
@@ -103,7 +103,3 @@ def main():
 
 if __name__ == "__main__":
     main()
-
-"""
-Additional information:
-"""

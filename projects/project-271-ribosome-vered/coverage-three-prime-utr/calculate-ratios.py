@@ -1,28 +1,41 @@
 #!/usr/bin/env python3
-
-# Copyright (C) 2018 Jasper Boom
-
-# This program is free software: you can redistribute it and/or modify
-# it under the terms of the GNU Affero General Public License version 3 as
-# published by the Free Software Foundation.
-
-# This program is distributed in the hope that it will be useful,
-# but WITHOUT ANY WARRANTY; without even the implied warranty of
-# MERCHANTABILITY or FITNESS FOR A PARTICULAR PURPOSE. See the
-# GNU Affero General Public License for more details.
-
-# You should have received a copy of the GNU Affero General Public License
-# along with this program. If not, see <https://www.gnu.org/licenses/>.
+# Copyright 2019-2026 Jasper Boom. All rights reserved. See LICENSE.md.
 
 """
-Imports:
+Normalise per-transcript motif counts and calculate Distal/Proximal ratios
+for ten samples.
+
+The input is a comma-separated count table. Its header line starts with
+"Transcripts". Every other line holds a transcript, its group (Distal or
+Proximal), the number of motifs and the counts of the samples Ctrl_1 to
+Ctrl_5 and Sh81_1 to Sh81_5. Each count is divided by the number of motifs
+and by a hard-coded total read count of its sample, and scaled to one million
+reads.
+
+Three CSV files are written to a hard-coded output directory:
+motif_counts_split.csv with the number of motifs per group,
+featurecount_normalized_read_counts.csv with the normalised counts and
+featurecount_ratio_table_corrected.csv with the Distal/Proximal ratio of every
+sample. A ratio is "D" or "P" when only the Distal or only the Proximal group
+has reads, and empty when neither has.
+
+Prerequisites:
+- Python with NumPy and pandas.
 """
+
+# Imports
 import argparse
 import pandas
 import numpy
 from functools import reduce
 
 def process_table(count_table):
+    """
+    This function reads a count table and normalises the counts of ten
+    samples to reads per million per motif, using a hard-coded total read
+    count per sample. It returns a list of ten sample dictionaries and a
+    motif count dictionary, each mapping a transcript to [Distal, Proximal].
+    """
     ctrl_1_dictionary = {}
     ctrl_2_dictionary = {}
     ctrl_3_dictionary = {}
@@ -112,6 +125,12 @@ def process_table(count_table):
     return [ctrl_1_dictionary, ctrl_2_dictionary, ctrl_3_dictionary, ctrl_4_dictionary, ctrl_5_dictionary, sh81_1_dictionary, sh81_2_dictionary, sh81_3_dictionary, sh81_4_dictionary, sh81_5_dictionary, motif_count_dictionary]
 
 def process_samples(sample_list, motifs):
+    """
+    This function takes the ten sample dictionaries and the motif count
+    dictionary. It merges the normalised reads and the Distal/Proximal ratios
+    of all samples per transcript and writes them, together with the motif
+    counts, to three CSV files in a hard-coded output directory.
+    """
     ctrl_1_dictionary = {}
     ctrl_2_dictionary = {}
     ctrl_3_dictionary = {}
@@ -150,6 +169,12 @@ def process_samples(sample_list, motifs):
     final_read_dataframe.to_csv("/home/jboom/lumc-work-storage/project_271/coverage_three_prime_utr/featurecount_3_motifs_normalized_total_read_count_REDO/featurecount_normalized_read_counts.csv", index = True)
 
 def calculate_ratio(sample_dic, sample, sample_name):
+    """
+    This function takes a [Distal, Proximal] dictionary of one sample and
+    stores the Distal/Proximal ratio of every transcript in sample_dic ("D" or
+    "P" when only that group has reads, empty when neither has). It returns a
+    table with the columns Transcripts and Ratio_<sample_name>.
+    """
     for item in sample:
         if float(sample[item][0]) == 0 and float(sample[item][1]) == 0:
             sample_dic[item] = ""
@@ -166,7 +191,8 @@ def calculate_ratio(sample_dic, sample, sample_name):
 
 def parse_argvs():
     """
-    The parse_argvs function:
+    This function handles all positional arguments that the script accepts,
+    including version and help pages.
     """
     description = "A python package for processing motif groups."
     parser = argparse.ArgumentParser(
@@ -191,7 +217,7 @@ def parse_argvs():
 
 def main():
     """
-    The main function:
+    This function calls all processing functions in correct order.
     """
     user_arguments = parse_argvs()
     first_process = process_table(user_arguments.input_file)
@@ -201,7 +227,3 @@ def main():
 
 if __name__ == "__main__":
     main()
-
-"""
-Additional information:
-"""
