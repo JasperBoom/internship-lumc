@@ -18,6 +18,7 @@ Prerequisites:
 import argparse
 import pandas as pd
 
+
 def parseGTF(gtfFile):
     """
     This function reads a GTF file and prints a tab-delimited header line,
@@ -37,10 +38,21 @@ def parseGTF(gtfFile):
                         strAnnotation = list(lstLine)[8]
                         strStrandInfo = list(lstLine)[6]
                         strChromosome = list(lstLine)[0]
-                        strUnfilteredTranscriptID = strAnnotation.split(";")[1] # For normal ensembl GTF use [2].
-                        strFilteredTranscriptID = strUnfilteredTranscriptID.strip('"')[16:]
-                        print(strFilteredTranscriptID + "\t" + strStrandInfo + "\t" + strChromosome)
+                        strUnfilteredTranscriptID = strAnnotation.split(";")[
+                            1
+                        ]  # For normal ensembl GTF use [2].
+                        strFilteredTranscriptID = (
+                            strUnfilteredTranscriptID.strip('"')[16:]
+                        )
+                        print(
+                            strFilteredTranscriptID
+                            + "\t"
+                            + strStrandInfo
+                            + "\t"
+                            + strChromosome
+                        )
                 intCount += 1
+
 
 def parse_argvs():
     """
@@ -66,12 +78,14 @@ def parse_argvs():
     argvs = parser.parse_args()
     return argvs
 
+
 def main():
     """
     This function calls all processing functions in correct order.
     """
     user_arguments = parse_argvs()
     parseGTF(argvs.flInput)
+
 
 if __name__ == "__main__":
     main()

@@ -23,6 +23,7 @@ Prerequisites:
 import argparse
 import pandas as pd
 
+
 def filterGtf(gtfFile, strSource):
     """
     This function takes a GTF file and its source (TALON or DOWNLOAD), which
@@ -46,9 +47,13 @@ def filterGtf(gtfFile, strSource):
                     strMetaData = lstLine[8].split(" ")
                     print(strMetaData)
                     if strSource == "TALON":
-                        lstTranscriptId.append(strMetaData[3].strip(";").strip('"'))
+                        lstTranscriptId.append(
+                            strMetaData[3].strip(";").strip('"')
+                        )
                     elif strSource == "DOWNLOAD":
-                        lstTranscriptId.append(strMetaData[5].strip(";").strip('"'))
+                        lstTranscriptId.append(
+                            strMetaData[5].strip(";").strip('"')
+                        )
                     else:
                         print("Source not spelled correctly.")
                     lstChromosomeNumber.append(lstLine[0])
@@ -57,12 +62,17 @@ def filterGtf(gtfFile, strSource):
                     lstStrandInformation.append(lstLine[6])
                 else:
                     pass
-    dfAnnotation = pd.DataFrame({"TranscriptID": lstTranscriptId,
-                                 "Chromosome": lstChromosomeNumber,
-                                 "Start": lstStartPositions,
-                                 "End": lstEndPositions,
-                                 "Strand": lstStrandInformation})
+    dfAnnotation = pd.DataFrame(
+        {
+            "TranscriptID": lstTranscriptId,
+            "Chromosome": lstChromosomeNumber,
+            "Start": lstStartPositions,
+            "End": lstEndPositions,
+            "Strand": lstStrandInformation,
+        }
+    )
     return dfAnnotation
+
 
 def parseArgvs():
     """
@@ -113,6 +123,7 @@ def parseArgvs():
     argvs = parser.parse_args()
     return argvs
 
+
 def main():
     """
     This function calls all processing functions in correct order. It also
@@ -120,7 +131,8 @@ def main():
     """
     argvs = parseArgvs()
     dfAnnotation = filterGtf(argvs.flAnnotation, argvs.strSource)
-    dfAnnotation.to_csv(argvs.flOutput, index = False)
+    dfAnnotation.to_csv(argvs.flOutput, index=False)
+
 
 if __name__ == "__main__":
     main()

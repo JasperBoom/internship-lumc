@@ -19,6 +19,7 @@ Prerequisites:
 import argparse
 import pandas
 
+
 def process_table(input_file):
     """
     This function reads a count table with pandas and counts the Ctrl samples
@@ -30,18 +31,34 @@ def process_table(input_file):
     table = pandas.read_csv(input_file)
     for index, row in table.iterrows():
         transcript_points = 0
-        if float(row["Reads_Ctrl_1_Distal"]) > 0 and float(row["Reads_Ctrl_1_Proximal"]) > 0:
+        if (
+            float(row["Reads_Ctrl_1_Distal"]) > 0
+            and float(row["Reads_Ctrl_1_Proximal"]) > 0
+        ):
             transcript_points += 1
-        if float(row["Reads_Ctrl_2_Distal"]) > 0 and float(row["Reads_Ctrl_2_Proximal"]) > 0:
+        if (
+            float(row["Reads_Ctrl_2_Distal"]) > 0
+            and float(row["Reads_Ctrl_2_Proximal"]) > 0
+        ):
             transcript_points += 1
-        if float(row["Reads_Ctrl_3_Distal"]) > 0 and float(row["Reads_Ctrl_3_Proximal"]) > 0:
+        if (
+            float(row["Reads_Ctrl_3_Distal"]) > 0
+            and float(row["Reads_Ctrl_3_Proximal"]) > 0
+        ):
             transcript_points += 1
-        if float(row["Reads_Ctrl_4_Distal"]) > 0 and float(row["Reads_Ctrl_4_Proximal"]) > 0:
+        if (
+            float(row["Reads_Ctrl_4_Distal"]) > 0
+            and float(row["Reads_Ctrl_4_Proximal"]) > 0
+        ):
             transcript_points += 1
-        if float(row["Reads_Ctrl_5_Distal"]) > 0 and float(row["Reads_Ctrl_5_Proximal"]) > 0:
+        if (
+            float(row["Reads_Ctrl_5_Distal"]) > 0
+            and float(row["Reads_Ctrl_5_Proximal"]) > 0
+        ):
             transcript_points += 1
         if transcript_points > 2:
             print(row["Transcripts"])
+
 
 def parse_argvs():
     """
@@ -69,12 +86,14 @@ def parse_argvs():
     argvs = parser.parse_args()
     return argvs
 
+
 def main():
     """
     This function calls all processing functions in correct order.
     """
     user_arguments = parse_argvs()
     process_table(user_arguments.input_file)
+
 
 if __name__ == "__main__":
     main()

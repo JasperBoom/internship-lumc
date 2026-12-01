@@ -30,6 +30,7 @@ Prerequisites:
 import argparse
 import pandas
 
+
 def process_counts_htseq(count_table):
     """
     This function reads an htseq motif count table and adds up the counts per
@@ -47,11 +48,13 @@ def process_counts_htseq(count_table):
     sh81_3_dictionary = {}
     sh81_4_dictionary = {}
     sh81_5_dictionary = {}
-    group_dictionary = {"AATAAA": "Distal",
-                        "ATTAAA": "Distal",
-                        "CCYTCY": "Proximal",
-                        "CWGGYC": "Proximal",
-                        "GARGAM": "Proximal"}
+    group_dictionary = {
+        "AATAAA": "Distal",
+        "ATTAAA": "Distal",
+        "CCYTCY": "Proximal",
+        "CWGGYC": "Proximal",
+        "GARGAM": "Proximal",
+    }
     with open(count_table) as counts:
         for line in counts:
             if line.startswith('"Motifs"'):
@@ -71,7 +74,9 @@ def process_counts_htseq(count_table):
                 sh81_5 = line_split[10]
                 motif_strip = motif.strip('"')
                 motif_split = motif_strip.split("_")
-                transcript = motif_split[0] + "-" + group_dictionary[motif_split[1]]
+                transcript = (
+                    motif_split[0] + "-" + group_dictionary[motif_split[1]]
+                )
                 if transcript not in ctrl_1_dictionary:
                     ctrl_1_dictionary[transcript] = float(ctrl_1)
                     ctrl_2_dictionary[transcript] = float(ctrl_2)
@@ -94,26 +99,47 @@ def process_counts_htseq(count_table):
                     sh81_3_dictionary[transcript] += float(sh81_3)
                     sh81_4_dictionary[transcript] += float(sh81_4)
                     sh81_5_dictionary[transcript] += float(sh81_5)
-    table_ctrl_1 = pandas.DataFrame(ctrl_1_dictionary.items(), columns = ["Transcripts", "Ctrl_1"])
-    table_ctrl_2 = pandas.DataFrame(ctrl_2_dictionary.items(), columns = ["Transcripts", "Ctrl_2"])
-    table_ctrl_3 = pandas.DataFrame(ctrl_3_dictionary.items(), columns = ["Transcripts", "Ctrl_3"])
-    table_ctrl_4 = pandas.DataFrame(ctrl_4_dictionary.items(), columns = ["Transcripts", "Ctrl_4"])
-    table_ctrl_5 = pandas.DataFrame(ctrl_5_dictionary.items(), columns = ["Transcripts", "Ctrl_5"])
-    table_sh81_1 = pandas.DataFrame(sh81_1_dictionary.items(), columns = ["Transcripts", "Sh81_1"])
-    table_sh81_2 = pandas.DataFrame(sh81_2_dictionary.items(), columns = ["Transcripts", "Sh81_2"])
-    table_sh81_3 = pandas.DataFrame(sh81_3_dictionary.items(), columns = ["Transcripts", "Sh81_3"])
-    table_sh81_4 = pandas.DataFrame(sh81_4_dictionary.items(), columns = ["Transcripts", "Sh81_4"])
-    table_sh81_5 = pandas.DataFrame(sh81_5_dictionary.items(), columns = ["Transcripts", "Sh81_5"])
-    table_ctrl_1.to_csv("table_ctrl_1.csv", index = False)
-    table_ctrl_2.to_csv("table_ctrl_2.csv", index = False)
-    table_ctrl_3.to_csv("table_ctrl_3.csv", index = False)
-    table_ctrl_4.to_csv("table_ctrl_4.csv", index = False)
-    table_ctrl_5.to_csv("table_ctrl_5.csv", index = False)
-    table_sh81_1.to_csv("table_sh81_1.csv", index = False)
-    table_sh81_2.to_csv("table_sh81_2.csv", index = False)
-    table_sh81_3.to_csv("table_sh81_3.csv", index = False)
-    table_sh81_4.to_csv("table_sh81_4.csv", index = False)
-    table_sh81_5.to_csv("table_sh81_5.csv", index = False)
+    table_ctrl_1 = pandas.DataFrame(
+        ctrl_1_dictionary.items(), columns=["Transcripts", "Ctrl_1"]
+    )
+    table_ctrl_2 = pandas.DataFrame(
+        ctrl_2_dictionary.items(), columns=["Transcripts", "Ctrl_2"]
+    )
+    table_ctrl_3 = pandas.DataFrame(
+        ctrl_3_dictionary.items(), columns=["Transcripts", "Ctrl_3"]
+    )
+    table_ctrl_4 = pandas.DataFrame(
+        ctrl_4_dictionary.items(), columns=["Transcripts", "Ctrl_4"]
+    )
+    table_ctrl_5 = pandas.DataFrame(
+        ctrl_5_dictionary.items(), columns=["Transcripts", "Ctrl_5"]
+    )
+    table_sh81_1 = pandas.DataFrame(
+        sh81_1_dictionary.items(), columns=["Transcripts", "Sh81_1"]
+    )
+    table_sh81_2 = pandas.DataFrame(
+        sh81_2_dictionary.items(), columns=["Transcripts", "Sh81_2"]
+    )
+    table_sh81_3 = pandas.DataFrame(
+        sh81_3_dictionary.items(), columns=["Transcripts", "Sh81_3"]
+    )
+    table_sh81_4 = pandas.DataFrame(
+        sh81_4_dictionary.items(), columns=["Transcripts", "Sh81_4"]
+    )
+    table_sh81_5 = pandas.DataFrame(
+        sh81_5_dictionary.items(), columns=["Transcripts", "Sh81_5"]
+    )
+    table_ctrl_1.to_csv("table_ctrl_1.csv", index=False)
+    table_ctrl_2.to_csv("table_ctrl_2.csv", index=False)
+    table_ctrl_3.to_csv("table_ctrl_3.csv", index=False)
+    table_ctrl_4.to_csv("table_ctrl_4.csv", index=False)
+    table_ctrl_5.to_csv("table_ctrl_5.csv", index=False)
+    table_sh81_1.to_csv("table_sh81_1.csv", index=False)
+    table_sh81_2.to_csv("table_sh81_2.csv", index=False)
+    table_sh81_3.to_csv("table_sh81_3.csv", index=False)
+    table_sh81_4.to_csv("table_sh81_4.csv", index=False)
+    table_sh81_5.to_csv("table_sh81_5.csv", index=False)
+
 
 def process_counts_featurecount(count_table):
     """
@@ -135,9 +161,11 @@ def process_counts_featurecount(count_table):
     number_of_motifs_dictionary = {}
     # "ATTAAA": "Distal",
     # "GARGAM": "Proximal"
-    group_dictionary = {"AATAAA": "Distal",
-                        "CCYTCY": "Proximal",
-                        "CWGGYC": "Proximal"}
+    group_dictionary = {
+        "AATAAA": "Distal",
+        "CCYTCY": "Proximal",
+        "CWGGYC": "Proximal",
+    }
     with open(count_table) as counts:
         for line in counts:
             if line.startswith('"Motifs"'):
@@ -158,7 +186,9 @@ def process_counts_featurecount(count_table):
                 motif_strip = motif.strip('"')
                 motif_split = motif_strip.split("_")
                 if motif_split[1] in group_dictionary:
-                    transcript = motif_split[0] + "-" + group_dictionary[motif_split[1]]
+                    transcript = (
+                        motif_split[0] + "-" + group_dictionary[motif_split[1]]
+                    )
                     if transcript not in ctrl_1_dictionary:
                         ctrl_1_dictionary[transcript] = float(ctrl_1)
                         ctrl_2_dictionary[transcript] = float(ctrl_2)
@@ -183,28 +213,85 @@ def process_counts_featurecount(count_table):
                         sh81_4_dictionary[transcript] += float(sh81_4)
                         sh81_5_dictionary[transcript] += float(sh81_5)
                         number_of_motifs_dictionary[transcript] += 1
-    table_ctrl_1 = pandas.DataFrame(ctrl_1_dictionary.items(), columns = ["Transcripts", "Ctrl_1"])
-    table_ctrl_2 = pandas.DataFrame(ctrl_2_dictionary.items(), columns = ["Transcripts", "Ctrl_2"])
-    table_ctrl_3 = pandas.DataFrame(ctrl_3_dictionary.items(), columns = ["Transcripts", "Ctrl_3"])
-    table_ctrl_4 = pandas.DataFrame(ctrl_4_dictionary.items(), columns = ["Transcripts", "Ctrl_4"])
-    table_ctrl_5 = pandas.DataFrame(ctrl_5_dictionary.items(), columns = ["Transcripts", "Ctrl_5"])
-    table_sh81_1 = pandas.DataFrame(sh81_1_dictionary.items(), columns = ["Transcripts", "Sh81_1"])
-    table_sh81_2 = pandas.DataFrame(sh81_2_dictionary.items(), columns = ["Transcripts", "Sh81_2"])
-    table_sh81_3 = pandas.DataFrame(sh81_3_dictionary.items(), columns = ["Transcripts", "Sh81_3"])
-    table_sh81_4 = pandas.DataFrame(sh81_4_dictionary.items(), columns = ["Transcripts", "Sh81_4"])
-    table_sh81_5 = pandas.DataFrame(sh81_5_dictionary.items(), columns = ["Transcripts", "Sh81_5"])
-    table_number_of_motifs = pandas.DataFrame(number_of_motifs_dictionary.items(), columns = ["Transcripts", "Number_Of_Motifs"])
-    table_ctrl_1.to_csv("/home/jboom/lumc-work-storage/project_271/coverage_three_prime_utr/featurecount_AATAAA_CCYTCY_CWGGYC_REDO/table_featurecount_ctrl_1.csv", index = False)
-    table_ctrl_2.to_csv("/home/jboom/lumc-work-storage/project_271/coverage_three_prime_utr/featurecount_AATAAA_CCYTCY_CWGGYC_REDO/table_featurecount_ctrl_2.csv", index = False)
-    table_ctrl_3.to_csv("/home/jboom/lumc-work-storage/project_271/coverage_three_prime_utr/featurecount_AATAAA_CCYTCY_CWGGYC_REDO/table_featurecount_ctrl_3.csv", index = False)
-    table_ctrl_4.to_csv("/home/jboom/lumc-work-storage/project_271/coverage_three_prime_utr/featurecount_AATAAA_CCYTCY_CWGGYC_REDO/table_featurecount_ctrl_4.csv", index = False)
-    table_ctrl_5.to_csv("/home/jboom/lumc-work-storage/project_271/coverage_three_prime_utr/featurecount_AATAAA_CCYTCY_CWGGYC_REDO/table_featurecount_ctrl_5.csv", index = False)
-    table_sh81_1.to_csv("/home/jboom/lumc-work-storage/project_271/coverage_three_prime_utr/featurecount_AATAAA_CCYTCY_CWGGYC_REDO/table_featurecount_sh81_1.csv", index = False)
-    table_sh81_2.to_csv("/home/jboom/lumc-work-storage/project_271/coverage_three_prime_utr/featurecount_AATAAA_CCYTCY_CWGGYC_REDO/table_featurecount_sh81_2.csv", index = False)
-    table_sh81_3.to_csv("/home/jboom/lumc-work-storage/project_271/coverage_three_prime_utr/featurecount_AATAAA_CCYTCY_CWGGYC_REDO/table_featurecount_sh81_3.csv", index = False)
-    table_sh81_4.to_csv("/home/jboom/lumc-work-storage/project_271/coverage_three_prime_utr/featurecount_AATAAA_CCYTCY_CWGGYC_REDO/table_featurecount_sh81_4.csv", index = False)
-    table_sh81_5.to_csv("/home/jboom/lumc-work-storage/project_271/coverage_three_prime_utr/featurecount_AATAAA_CCYTCY_CWGGYC_REDO/table_featurecount_sh81_5.csv", index = False)
-    table_number_of_motifs.to_csv("/home/jboom/lumc-work-storage/project_271/coverage_three_prime_utr/featurecount_AATAAA_CCYTCY_CWGGYC_REDO/table_featurecount_number_of_motifs.csv", index = False)
+    table_ctrl_1 = pandas.DataFrame(
+        ctrl_1_dictionary.items(), columns=["Transcripts", "Ctrl_1"]
+    )
+    table_ctrl_2 = pandas.DataFrame(
+        ctrl_2_dictionary.items(), columns=["Transcripts", "Ctrl_2"]
+    )
+    table_ctrl_3 = pandas.DataFrame(
+        ctrl_3_dictionary.items(), columns=["Transcripts", "Ctrl_3"]
+    )
+    table_ctrl_4 = pandas.DataFrame(
+        ctrl_4_dictionary.items(), columns=["Transcripts", "Ctrl_4"]
+    )
+    table_ctrl_5 = pandas.DataFrame(
+        ctrl_5_dictionary.items(), columns=["Transcripts", "Ctrl_5"]
+    )
+    table_sh81_1 = pandas.DataFrame(
+        sh81_1_dictionary.items(), columns=["Transcripts", "Sh81_1"]
+    )
+    table_sh81_2 = pandas.DataFrame(
+        sh81_2_dictionary.items(), columns=["Transcripts", "Sh81_2"]
+    )
+    table_sh81_3 = pandas.DataFrame(
+        sh81_3_dictionary.items(), columns=["Transcripts", "Sh81_3"]
+    )
+    table_sh81_4 = pandas.DataFrame(
+        sh81_4_dictionary.items(), columns=["Transcripts", "Sh81_4"]
+    )
+    table_sh81_5 = pandas.DataFrame(
+        sh81_5_dictionary.items(), columns=["Transcripts", "Sh81_5"]
+    )
+    table_number_of_motifs = pandas.DataFrame(
+        number_of_motifs_dictionary.items(),
+        columns=["Transcripts", "Number_Of_Motifs"],
+    )
+    table_ctrl_1.to_csv(
+        "/home/jboom/lumc-work-storage/project_271/coverage_three_prime_utr/featurecount_AATAAA_CCYTCY_CWGGYC_REDO/table_featurecount_ctrl_1.csv",
+        index=False,
+    )
+    table_ctrl_2.to_csv(
+        "/home/jboom/lumc-work-storage/project_271/coverage_three_prime_utr/featurecount_AATAAA_CCYTCY_CWGGYC_REDO/table_featurecount_ctrl_2.csv",
+        index=False,
+    )
+    table_ctrl_3.to_csv(
+        "/home/jboom/lumc-work-storage/project_271/coverage_three_prime_utr/featurecount_AATAAA_CCYTCY_CWGGYC_REDO/table_featurecount_ctrl_3.csv",
+        index=False,
+    )
+    table_ctrl_4.to_csv(
+        "/home/jboom/lumc-work-storage/project_271/coverage_three_prime_utr/featurecount_AATAAA_CCYTCY_CWGGYC_REDO/table_featurecount_ctrl_4.csv",
+        index=False,
+    )
+    table_ctrl_5.to_csv(
+        "/home/jboom/lumc-work-storage/project_271/coverage_three_prime_utr/featurecount_AATAAA_CCYTCY_CWGGYC_REDO/table_featurecount_ctrl_5.csv",
+        index=False,
+    )
+    table_sh81_1.to_csv(
+        "/home/jboom/lumc-work-storage/project_271/coverage_three_prime_utr/featurecount_AATAAA_CCYTCY_CWGGYC_REDO/table_featurecount_sh81_1.csv",
+        index=False,
+    )
+    table_sh81_2.to_csv(
+        "/home/jboom/lumc-work-storage/project_271/coverage_three_prime_utr/featurecount_AATAAA_CCYTCY_CWGGYC_REDO/table_featurecount_sh81_2.csv",
+        index=False,
+    )
+    table_sh81_3.to_csv(
+        "/home/jboom/lumc-work-storage/project_271/coverage_three_prime_utr/featurecount_AATAAA_CCYTCY_CWGGYC_REDO/table_featurecount_sh81_3.csv",
+        index=False,
+    )
+    table_sh81_4.to_csv(
+        "/home/jboom/lumc-work-storage/project_271/coverage_three_prime_utr/featurecount_AATAAA_CCYTCY_CWGGYC_REDO/table_featurecount_sh81_4.csv",
+        index=False,
+    )
+    table_sh81_5.to_csv(
+        "/home/jboom/lumc-work-storage/project_271/coverage_three_prime_utr/featurecount_AATAAA_CCYTCY_CWGGYC_REDO/table_featurecount_sh81_5.csv",
+        index=False,
+    )
+    table_number_of_motifs.to_csv(
+        "/home/jboom/lumc-work-storage/project_271/coverage_three_prime_utr/featurecount_AATAAA_CCYTCY_CWGGYC_REDO/table_featurecount_number_of_motifs.csv",
+        index=False,
+    )
+
 
 def parse_argvs():
     """
@@ -241,6 +328,7 @@ def parse_argvs():
     argvs = parser.parse_args()
     return argvs
 
+
 def main():
     """
     This function calls all processing functions in correct order. The input
@@ -251,6 +339,7 @@ def main():
         process_counts_htseq(user_arguments.input_file)
     elif user_arguments.input_type == "featurecount":
         process_counts_featurecount(user_arguments.input_file)
+
 
 if __name__ == "__main__":
     main()

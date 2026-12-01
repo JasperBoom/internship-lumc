@@ -16,6 +16,7 @@ Prerequisites:
 # Imports
 import argparse
 
+
 def extractReads(flInput, flFasta):
     """
     This function takes a BAM file and a FASTA headers file. It only reads the
@@ -25,6 +26,7 @@ def extractReads(flInput, flFasta):
     with open(flFasta) as oisFastaHeaders:
         for strLine in oisFastaHeaders:
             print(strLine.strip("\n"))
+
 
 def parseArgvs():
     """
@@ -58,12 +60,14 @@ def parseArgvs():
     argvs = parser.parse_args()
     return argvs
 
+
 def main():
     """
     This function calls all processing functions in correct order.
     """
     argvs = parseArgvs()
     extractReads(argvs.flInput, argvs.flFasta)
+
 
 if __name__ == "__main__":
     main()

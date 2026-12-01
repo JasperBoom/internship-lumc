@@ -25,6 +25,7 @@ import argparse
 import re
 import pandas as pd
 
+
 def process_fasta(fasta_file, length_file):
     """
     This function takes a FASTA file with one sequence line per record and a
@@ -51,26 +52,31 @@ def process_fasta(fasta_file, length_file):
             transcript_length = len(nucleotides)
             if transcript_id in length_dictionary:
                 transcript_three_prime = length_dictionary[transcript_id]
-                transcript_three_prime_start = transcript_length - transcript_three_prime
-                print(transcript_id
-                      + "\t"
-                      + "sasc"
-                      + "\t"
-                      + "three_prime_utr"
-                      + "\t"
-                      + str(transcript_three_prime_start)
-                      + "\t"
-                      + str(transcript_length)
-                      + "\t"
-                      + transcript_score
-                      + "\t"
-                      + transcript_strand
-                      + "\t"
-                      + transcript_frame
-                      + "\t"
-                      + 'transcript_id "'
-                      + transcript_id
-                      + '"')
+                transcript_three_prime_start = (
+                    transcript_length - transcript_three_prime
+                )
+                print(
+                    transcript_id
+                    + "\t"
+                    + "sasc"
+                    + "\t"
+                    + "three_prime_utr"
+                    + "\t"
+                    + str(transcript_three_prime_start)
+                    + "\t"
+                    + str(transcript_length)
+                    + "\t"
+                    + transcript_score
+                    + "\t"
+                    + transcript_strand
+                    + "\t"
+                    + transcript_frame
+                    + "\t"
+                    + 'transcript_id "'
+                    + transcript_id
+                    + '"'
+                )
+
 
 def parse_argvs():
     """

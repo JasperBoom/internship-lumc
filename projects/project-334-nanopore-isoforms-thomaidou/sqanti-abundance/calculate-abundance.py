@@ -20,6 +20,7 @@ import argparse
 import os
 import pandas as pd
 
+
 def parseGroupFile(flGroupFile, strOutput):
     """
     This function reads a tab-separated group file and counts the
@@ -36,8 +37,11 @@ def parseGroupFile(flGroupFile, strOutput):
             strReads = strTranscript[1].split(",")
             strLength = str(len(strReads))
             dicAbundance[strName] = strLength
-    dfAbundance = pd.DataFrame(list(dicAbundance.items()), columns=["isoform", "read_count"])
-    dfAbundance.to_csv(strOutput, index = False)
+    dfAbundance = pd.DataFrame(
+        list(dicAbundance.items()), columns=["isoform", "read_count"]
+    )
+    dfAbundance.to_csv(strOutput, index=False)
+
 
 def parseArgvs():
     """
@@ -73,12 +77,14 @@ def parseArgvs():
     argvs = parser.parse_args()
     return argvs
 
+
 def main():
     """
     This function calls all processing functions in correct order.
     """
     disArgvs = parseArgvs()
     parseGroupFile(disArgvs.flInput, disArgvs.flOutput)
+
 
 if __name__ == "__main__":
     main()
