@@ -1,0 +1,182 @@
+---
+    title: "run_dge_analysis_app"
+    author: "J Boom"
+    date: "`r format(Sys.time(), '%d %B %Y %T')`"
+    output:
+        md_document:
+            toc: true
+        html_document:
+            toc: true
+---
+
+# Loading libraries:
+```{r}
+## Shiny environment
+if (!require("shiny")) install.packages("shiny")
+if (!require("shinydashboard")) install.packages("shinydashboard")
+if (!require("shinyWidgets")) install.packages("shinyWidgets")
+if (!require("shinycssloaders")) install.packages("shinycssloaders")
+if (!require("shinyjs")) install.packages("shinyjs")
+
+## Differential expression analysis
+if (!require("BiocManager")) install.packages("BiocManager")
+if (!require("knitr")) install.packages("knitr")
+if (!require("SummarizedExperiment")) BiocManager::install("SummarizedExperiment")
+if (!require("edgeR")) BiocManager::install("edgeR")
+if (!require("limma")) BiocManager::install("limma")
+if (!require("DESeq2")) BiocManager::install("DESeq2")
+if (!require("tidyr")) install.packages("tidyr")
+if (!require("scales")) install.packages("scales")
+if (!require("broom")) install.packages("broom")
+if (!require("plotly")) install.packages("plotly")
+if (!require("rmarkdown")) install.packages("rmarkdown")
+
+## Pathway analysis
+if (!require("gprofiler2")) install.packages("gprofiler2")
+if (!require("igraph")) install.packages("igraph")
+```
+
+# Install dge rshiny app:
+```{r}
+install.packages("devtools")
+devtools::install_github("LUMC/dgeAnalysis")
+```
+
+# Run dge app:
+```{r}
+library(data.table)
+library(tidyverse)
+library("devtools")
+library("dgeAnalysis")
+dgeAnalysis::startApp()
+```
+
+# Log2 CPM to regular CPM:
+```{r}
+table_only_t_vs_u <- read.table("/exports/sasc/project-368-AnishKanhai/src/01_biowdl_rnaseq/shiny/share/de_genes_only_treated_vs_untreated.csv", header = TRUE, sep = ",")
+table_only_t_vs_w <- read.table("/exports/sasc/project-368-AnishKanhai/src/01_biowdl_rnaseq/shiny/share/de_genes_only_treated_vs_wildtype.csv", header = TRUE, sep = ",")
+table_only_u_vs_w <- read.table("/exports/sasc/project-368-AnishKanhai/src/01_biowdl_rnaseq/shiny/share/de_genes_only_untreated_vs_wildtype.csv", header = TRUE, sep = ",")
+table_full_t_vs_u <- read.table("/exports/sasc/project-368-AnishKanhai/src/01_biowdl_rnaseq/shiny/share/full_de_genes_treated_vs_untreated.csv", header = TRUE, sep = ",")
+table_full_t_vs_w <- read.table("/exports/sasc/project-368-AnishKanhai/src/01_biowdl_rnaseq/shiny/share/full_de_genes_treated_vs_wildtype.csv", header = TRUE, sep = ",")
+table_full_u_vs_w <- read.table("/exports/sasc/project-368-AnishKanhai/src/01_biowdl_rnaseq/shiny/share/full_de_genes_untreated_vs_wildtype.csv", header = TRUE, sep = ",")
+```
+
+```{r}
+table_only_t_vs_u$avgCPM = 2^table_only_t_vs_u$avgLog2CPM
+table_only_t_vs_w$avgCPM = 2^table_only_t_vs_w$avgLog2CPM
+table_only_u_vs_w$avgCPM = 2^table_only_u_vs_w$avgLog2CPM
+
+table_full_t_vs_u$avgCPM = 2^table_full_t_vs_u$avgLog2CPM
+table_full_t_vs_w$avgCPM = 2^table_full_t_vs_w$avgLog2CPM
+table_full_u_vs_w$avgCPM = 2^table_full_u_vs_w$avgLog2CPM
+
+table_only_t_vs_u$avgFC = 2^table_only_t_vs_u$avgLog2FC
+table_only_t_vs_w$avgFC = 2^table_only_t_vs_w$avgLog2FC
+table_only_u_vs_w$avgFC = 2^table_only_u_vs_w$avgLog2FC
+
+table_full_t_vs_u$avgFC = 2^table_full_t_vs_u$avgLog2FC
+table_full_t_vs_w$avgFC = 2^table_full_t_vs_w$avgLog2FC
+table_full_u_vs_w$avgFC = 2^table_full_u_vs_w$avgLog2FC
+```
+
+```{r}
+write.csv(table_only_t_vs_u, file = "de_genes_only_treated_vs_untreated_plus_cpm_fc.csv", row.names = FALSE)
+write.csv(table_only_t_vs_w, file = "de_genes_only_treated_vs_wildtype_plus_cpm_fc.csv", row.names = FALSE)
+write.csv(table_only_u_vs_w, file = "de_genes_only_untreated_vs_wildtype_plus_cpm_fc.csv", row.names = FALSE)
+write.csv(table_full_t_vs_u, file = "full_de_genes_treated_vs_untreated_plus_cpm_fc.csv", row.names = FALSE)
+write.csv(table_full_t_vs_w, file = "full_de_genes_treated_vs_wildtype_plus_cpm_fc.csv", row.names = FALSE)
+write.csv(table_full_u_vs_w, file = "full_de_genes_untreated_vs_wildtype_plus_cpm_fc.csv", row.names = FALSE)
+```
+
+```{r}
+library(data.table)
+library(tidyverse)
+
+raw_counts <- read.table("/exports/sasc/project-368-AnishKanhai/src/01_biowdl_rnaseq/shiny/share/raw_counts.tsv", header = TRUE, sep = "\t")
+annotation <- read.table("/exports/sasc/project-368-AnishKanhai/src/01_biowdl_rnaseq/shiny/annotation.tsv", header = TRUE, sep = "\t")
+
+# https://rna-seqblog.com/rpkm-fpkm-and-tpm-clearly-explained/
+# Library should be all aligned reads.
+# Feature length should be all exons.
+# Counts should be the raw HTSeq counts.
+
+## Remove the stats that are added by HTSeq at the bottom of the file.
+raw_counts_removed_stats <- head(raw_counts, -5)
+## Feature column is now rownames.
+feature_counts <- raw_counts_removed_stats[,-1]
+rownames(feature_counts) <- raw_counts_removed_stats[,1]
+## Select just the exon lengths.
+lengths <- annotation[c("feature", "exonLength")]
+feature_lengths <- as.data.frame(lengths["exonLength"])
+## Feature column is now rownames.
+rownames(feature_lengths) <- lengths[,1]
+## Feature names are now columns
+feature_lengths <- as.data.frame(t(feature_lengths))
+
+## Set sample names.
+samples_names <- c("S_104350.001.001R","S_104350.001.002R","S_104350.001.003R","S_104350.001.004R","S_104350.001.005R","S_104350.001.006","S_104350.001.007","S_104350.001.008","S_104350.001.009","S_104350.001.010","S_104350.001.011","S_104350.001.012","S_104350.001.013","S_104350.001.014","S_104350.001.015","S_104350.001.016","S_104350.001.017","S_104350.001.018","S_104350.001.019","S_104350.001.020","S_104350.001.021","S_104350.001.022","S_104350.001.023","S_104350.001.024","S_104350.001.025","S_104350.001.026","S_104350.001.027","S_104350.001.028","S_104350.001.029","S_104350.001.030","S_104350.001.031","S_104350.001.032")
+
+## Isolate the stats added by HTSeq count.
+htseq_stats <- tail(raw_counts, n = 5)
+```
+
+```{r}
+## Add up all reads from the HTSeq count table.
+## "__no_feature" + "__ambiguous" + "__alignment_not_unique" + "sum of all assigned reads".
+htseq_stats_trimmed <- htseq_stats[htseq_stats$feature != "__too_low_aQual" & htseq_stats$feature != "__not_aligned",]
+htseq_stats_trimmed <- htseq_stats_trimmed[,-1]
+htseq_stats_sum <- as.data.frame(colSums(htseq_stats_trimmed))
+colnames(htseq_stats_sum) <- c("Sum")
+
+x <- character(32)
+y <- integer(32)
+for (row in 1:nrow(htseq_stats_sum)) {
+	sample_name <- rownames(htseq_stats_sum)[row]
+	sample_count_sum <- sum(feature_counts[c(sample_name)])
+	total <- sum(htseq_stats_sum[row, "Sum"], sample_count_sum)
+ x[row] <- sample_name
+ y[row] <- total
+}
+
+feature_sums <- data.frame(x, y)
+colnames(feature_sums) <- c("Samples", "Sums")
+
+## Sample names as row names.
+feature_sums_fixed <- as.data.frame(feature_sums["Sums"])
+rownames(feature_sums_fixed) <- feature_sums[,1]
+
+## Sample names as columns.
+feature_lib_sizes <- as.data.frame(t(feature_sums_fixed))
+```
+
+```{r}
+## Function to get FPKM values.
+## Input: sample name list, raw counts with feature column, exon lengths dataframe,
+## library size dataframe.
+getFPKM <- function(samplesObject, countsObject, lengthsObject, libsObject) {
+  dataframe <- data.frame(feature = countsObject["feature"])
+  for(name in samplesObject){
+    fpkmVector <- c()
+    scalingFactor <- libsObject[name] / 1000000
+    countList <- as.data.frame(countsObject[c("feature", name)])
+    for(row in 1:nrow(countList)){
+      featureID <- countList[row,][1]
+      featureIDstring <- as.character(featureID)
+      featureCount <- countList[row,][2]
+      featureLength <- lengthsObject[featureIDstring] / 1000
+      RPM <- featureCount / scalingFactor
+      fpkmValue <- RPM / featureLength
+      fpkmVector[row] <- as.character(fpkmValue)
+    }
+    dataframe <- cbind(dataframe, fpkmVector)
+    names(dataframe)[names(dataframe) == "fpkmVector"] <- name
+  }
+  return(dataframe)
+}
+
+results_FPKM <- getFPKM(samples_names, raw_counts_removed_stats, feature_lengths, feature_lib_sizes)
+```
+
+```{r}
+write.csv(results_FPKM, file="fpkm.csv", row.names = FALSE)
+```

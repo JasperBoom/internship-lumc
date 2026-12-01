@@ -1,0 +1,47 @@
+---
+    title: "annotate_raw_counts"
+    author: "J Boom"
+    date: "`r format(Sys.time(), '%d %B %Y %T')`"
+    output:
+        md_document:
+            toc: true
+        html_document:
+            toc: true
+---
+
+# Loading libraries:
+```{r}
+library(tidyverse)
+library(dplyr)
+options(scipen = 100)
+```
+
+# Loading input files:
+```{r}
+raw_counts_104416 <- read.table("/home/jboom/lumc-work-storage/project_369/annotate_raw_counts/104416_all_samples.fragments_per_gene.tsv", header = TRUE, sep = "\t")
+raw_counts_american <- read.table("/home/jboom/lumc-work-storage/project_369/annotate_raw_counts/american_all_samples.fragments_per_gene.tsv", header = TRUE, sep = "\t")
+annotation <- read.table("/home/jboom/lumc-work-storage/project_369/annotate_raw_counts/gene_annotation.tsv", header = TRUE, sep = "\t")
+colnames(annotation) <- c("feature", "gene_name", "gene_biotype")
+```
+
+```{r}
+annotated_raw_counts_104416 <- left_join(raw_counts_104416, annotation, by = "feature")
+annotated_raw_counts_104416_protein_coding <- annotated_raw_counts_104416[annotated_raw_counts_104416$gene_biotype == "protein_coding",]
+annotated_raw_counts_104416 <- annotated_raw_counts_104416[, -c(38:39)]
+annotated_raw_counts_104416_protein_coding <- annotated_raw_counts_104416_protein_coding[, -c(38:39)]
+#annotated_raw_counts_104416 <- annotated_raw_counts_104416[, -which(names(annotated_raw_counts_104416) %in% c("S_104416.001.003", "S_104416.001.024"))]
+annotated_raw_counts_104416_protein_coding <- annotated_raw_counts_104416_protein_coding[, -which(names(annotated_raw_counts_104416_protein_coding) %in% c("S_104416.001.003", "S_104416.001.024"))]
+
+annotated_raw_counts_american <- left_join(raw_counts_american, annotation, by = "feature")
+annotated_raw_counts_american_protein_coding <- annotated_raw_counts_american[annotated_raw_counts_american$gene_biotype == "protein_coding",]
+annotated_raw_counts_american <- annotated_raw_counts_american[, -c(43:44)]
+annotated_raw_counts_american_protein_coding <- annotated_raw_counts_american_protein_coding[, -c(43:44)]
+```
+
+```{r}
+write.table(annotated_raw_counts_104416, file = "annotated_raw_counts_104416.tsv", sep = "\t", row.names = FALSE)
+write.table(annotated_raw_counts_104416_protein_coding, file = "annotated_raw_counts_104416_protein_coding.tsv", sep = "\t", row.names = FALSE)
+
+write.table(annotated_raw_counts_american, file = "annotated_raw_counts_american.tsv", sep = "\t", row.names = FALSE)
+write.table(annotated_raw_counts_american_protein_coding, file = "annotated_raw_counts_american_protein_coding.tsv", sep = "\t", row.names = FALSE)
+```

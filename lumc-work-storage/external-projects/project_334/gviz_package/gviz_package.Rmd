@@ -1,0 +1,89 @@
+---
+    title: "gviz_package"
+    author: "J Boom"
+    date: "`r format(Sys.time(), '%d %B %Y %T')`"
+    output:
+        md_document:
+            toc: true
+        html_document:
+            toc: true
+---
+
+# Loading libraries:
+```{r}
+library(xml2)
+library(httr)
+library(rvest)
+library(ggplot2)
+library(tidyverse)
+library(ggpubr)
+library(dplyr)
+library(Gviz)
+library(GenomicRanges)
+library(GenomicFeatures)
+```
+
+# Test the Gviz_package:
+```{r}
+#data(cpgIslands)
+#class(cpgIslands)
+#test_chr <- as.character(unique(seqnames(cpgIslands)))
+#test_gen <- genome(cpgIslands)
+#test_atrack <- AnnotationTrack(cpgIslands, name = "CpG")
+#test_gtrack <- GenomeAxisTrack()
+#test_itrack <- IdeogramTrack(genome = test_gen, chromosome = test_chr)
+#data(geneModels)
+#test_grtrack <- GeneRegionTrack(geneModels, genome = test_gen, chromosome = test_chr, name = "Gene Model")
+#plotTracks(list(test_itrack, test_grtrack, test_atrack, test_gtrack))
+```
+
+# Import TALON GTF, either as a GRanges object or a TXDB object (TXDB seems to work better after some conversions):
+```{r}
+#talon_gtf <- rtracklayer::import("TALON_Transcript_Filtered_Fixed.gtf")
+talon_txdb <- makeTxDbFromGFF("TALON_Transcript_Filtered_Fixed.sorted.gtf", format="gtf")
+#talon_txdb <- makeTxDbFromGFF("gencode.v33.annotation.gtf", format="gtf")
+#talon_gtf_df <- as.data.frame(talon_gtf)
+```
+
+# Check which chromosomes are in the dataset:
+```{r}
+seqlevels(talon_txdb) <- seqlevels0(talon_txdb)
+seqlevels(talon_txdb)
+```
+
+# Select just a specific region (there is too much data to show all at once):
+```{r}
+seqlevels(talon_txdb) <- "chrM"
+talon_transcripts <- transcripts(talon_txdb)
+```
+
+# Create the plot showing the transcripts:
+```{r}
+talon_chr <- as.character(unique(seqlevels(talon_transcripts)))
+talon_gen <- "hg38"
+talon_atrack <- AnnotationTrack(talon_transcripts, name = "TALON")
+talon_gtrack <- GenomeAxisTrack()
+talon_itrack <- IdeogramTrack(genome = talon_gen, chromosome = talon_chr)
+#data(geneModels)
+#talon_grtrack <- GeneRegionTrack(geneModels, genome = talon_gen, chromosome = talon_chr, name = "Gene Model")
+plotTracks(list(talon_itrack, talon_gtrack, talon_atrack))
+#plotTracks(list(talon_itrack, talon_gtrack, talon_atrack), from = 0, to = 100000)
+```
+
+```
+# Additional information:
+# =======================
+# sudo apt-get install libxml2-dev
+# sudo apt-get install libssl-dev
+# sudo apt-get install libcurl4-openssl-dev
+#
+# install.packages("xml2")
+# install.packages("httr")
+# install.packages("rvest")
+# install.packages("tidyverse")
+# install.packages("ggpubr")
+# if (!require("BiocManager"))
+#     install.packages("BiocManager")
+# BiocManager::install("GenomicRanges")
+# BiocManager::install("Gviz")
+```

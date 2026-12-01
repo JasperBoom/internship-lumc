@@ -1,0 +1,40 @@
+---
+    title: "check_fold_change_manually"
+    author: "J Boom"
+    date: "`r format(Sys.time(), '%d %B %Y %T')`"
+    output:
+        md_document:
+            toc: true
+        html_document:
+            toc: true
+---
+
+# Loading libraries:
+```{r}
+library(data.table)
+library(tidyverse)
+library(limma)
+library(edgeR)
+```
+
+# Loading input files:
+```{r}
+table_annotation <- read.table("/home/jboom/lumc-work-storage/project_369/check_fold_change_manually/all_samples.fragments_per_gene.tsv", header = TRUE, sep = "\t")
+```
+
+# Try stuff:
+```{r}
+table_annotation_matrix <- table_annotation[,-1]
+rownames(table_annotation_matrix) <- table_annotation[,1]
+dge_list <- DGEList(counts = table_annotation_matrix)
+
+genes_to_keep <- filterByExpr(dge_list)
+dge_list <- dge_list[keep,,keep.lib.sizes=FALSE]
+```
+
+```
+# Additional information:
+# =======================
+# ADAMTS5 = ENSG00000154736
+# IL11 = ENSG00000095752
+```

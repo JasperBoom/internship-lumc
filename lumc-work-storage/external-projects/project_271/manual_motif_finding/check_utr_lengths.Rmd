@@ -1,0 +1,53 @@
+---
+    title: "check_utr_lengths"
+    author: "J Boom"
+    date: "`r format(Sys.time(), '%d %B %Y %T')`"
+    output:
+        md_document:
+            toc: true
+        html_document:
+            toc: true
+---
+
+# Loading libraries:
+```{r}
+library(data.table)
+library(tidyverse)
+```
+
+# Loading input files:
+```{r}
+table_leon_old <- read.table("/home/jboom/lumc-work-storage/project_271/manual_motif_finding/transcriptomic_approach/analysis_04_utr_3prime_utr_3prime_utr.txt", header = TRUE, sep = "\t")
+table_jasper <- read.table("/home/jboom/lumc-work-storage/project_271/manual_motif_finding/transcriptomic_approach/ensembl.103.three.prime.utr.single.line.lengths.tbl", header = TRUE, sep = "\t")
+table_leon_new <- read.table("/exports/sasc/project-271-VeredRibosome/src/11_map_to_transcriptome/samtools_utr_lengths.tbl", header = TRUE, sep = "\t")
+```
+
+# Combine two tables:
+```{r}
+table_leon_old_slim <- table_leon_old[,c("transcript_id", "utr_length")]
+total_one <- left_join(table_jasper, table_leon_old_slim, by = "transcript_id")
+total_one <- total_one %>%
+	rename("python_script" = "utr_lengths", "old_94_leon" = "utr_length")
+
+total_one$compare <- ifelse(total_one$python_script != total_one$old_94_leon, "FALSE",
+	                ifelse(total_one$python_script == total_one$old_94_leon, "TRUE", "DEFAULT"))
+
+write.csv(total_one, file = "length_comparison_table.csv", row.names = FALSE)
+```
+
+# Second check:
+```{r}
+total_two <- left_join(table_jasper, table_leon_new, by = "transcript_id")
+total_two <- total_two %>%
+	rename("python_script" = "utr_lengths", "new_103_leon" = "lengths_utr")
+
+total_two$compare <- ifelse(total_two$python_script != total_two$new_103_leon, "FALSE",
+	                ifelse(total_two$python_script == total_two$new_103_leon, "TRUE", "DEFAULT"))
+```
+
+```
+#########################
+# Additional information:
+# 
+#########################
+```

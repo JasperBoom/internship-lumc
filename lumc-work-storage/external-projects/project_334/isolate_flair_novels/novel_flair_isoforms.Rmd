@@ -1,0 +1,26 @@
+---
+    title: "novel_flair_isoforms"
+    author: "J Boom"
+    date: "`r format(Sys.time(), '%d %B %Y %T')`"
+    output:
+        md_document:
+            toc: true
+        html_document:
+            toc: true
+---
+
+```{r}
+library(data.table)
+library(tidyverse)
+```
+
+```{r}
+novel_isoforms <- read.table("/home/jboom/lumc-work-storage/project_334/isolate_flair_novels/novel_isoforms.tsv", header = TRUE, sep = "\t")
+quantification <- read.table("/exports/sasc/project-334-Thomaidou/src/41_flair/quantify/sofia.quantify.stringent", header = TRUE, sep = ",")
+colnames(quantification) <- c("Isoforms", "mon3619_control_batch1", "mon3618_cytokines_batch1", "koe4641_cytokines_batch1", "koe4642_cytokines_batch1", "koe4643_control_batch1", "koe4644_control_batch1")
+```
+
+```{r}
+new_table <- left_join(novel_isoforms, quantification, by = "Isoforms")
+write.csv(new_table, file = "novel_isoforms_with_counts.csv", row.names = FALSE)
+```

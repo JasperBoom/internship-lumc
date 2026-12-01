@@ -1,0 +1,57 @@
+---
+    title: "transform_ratio_table"
+    author: "J Boom"
+    date: "`r format(Sys.time(), '%d %B %Y %T')`"
+    output:
+        md_document:
+            toc: true
+        html_document:
+            toc: true
+---
+
+# Loading libraries:
+```{r}
+library(tidyverse)
+library(dplyr)
+options(scipen = 100)
+```
+
+# Combine motif number and featurecount table:
+```{r}
+distal_proximal <- read.table("/home/jboom/lumc-work-storage/project_271/coverage_three_prime_utr/featurecount_3_motifs_normalized_total_read_count_REDO/motif_counts_split.csv", header = TRUE, sep = ",")
+corrected_count_table <- read.table("/home/jboom/lumc-work-storage/project_271/coverage_three_prime_utr/featurecount_3_motifs_normalized_total_read_count_REDO/featurecount_ratio_table_corrected.csv", header = TRUE, sep = ",")
+corrected_count_table_dp <- left_join(corrected_count_table, distal_proximal, by = "Transcripts")
+normalized_reads_table <- read.table("/home/jboom/lumc-work-storage/project_271/coverage_three_prime_utr/featurecount_3_motifs_normalized_total_read_count_REDO/featurecount_normalized_read_counts.csv", header = TRUE, sep = ",")
+```
+
+# Loading input files:
+```{r}
+annotation <- read.table("/home/jboom/lumc-work-storage/project_271/coverage_three_prime_utr/annotation.txt", header = TRUE, sep = "\t")
+colnames(annotation) <- c("Genes", "Transcripts", "Gene_Names", "Transcript_Biotypes")
+
+featurecount_total <- left_join(corrected_count_table_dp, annotation, by = "Transcripts")
+
+avg_weighted_fc <- read.table("/home/jboom/Develop/project-271-veredribosome/analysis/12_diffexpr/selected_transcripts_based_on_avg_weighted_fc.csv", header = TRUE, sep = ",")
+complete_avg_weighted_fc <- read.table("/home/jboom/Develop/project-271-veredribosome/analysis/12_diffexpr/avg_weighted_fc_from_tpms_plus_annotation_plus_original_tpms.csv", header = TRUE, sep = ",")
+
+fc_table <- avg_weighted_fc[,c("feature", "avg_weighted_fold_change")]
+colnames(fc_table) <- c("Transcripts", "Average_Weighted_Fold_Change")
+
+complete_fc_table <- complete_avg_weighted_fc[,c("feature", "avg_weighted_fold_change")]
+colnames(complete_fc_table) <- c("Transcripts", "Average_Weighted_Fold_Change_Complete_List")
+
+featurecount_total <- left_join(featurecount_total, fc_table, by = "Transcripts")
+featurecount_total <- left_join(featurecount_total, complete_fc_table, by = "Transcripts")
+featurecount_total <- left_join(featurecount_total, normalized_reads_table, by = "Transcripts")
+
+write.csv(featurecount_total, file = "/home/jboom/lumc-work-storage/project_271/coverage_three_prime_utr/featurecount_3_motifs_normalized_total_read_count_REDO/featurecount_AATAAA_CCYTCY_CWGGYC_corrected_plus_annotation.csv", row.names = FALSE)
+```
+
+```{r}
+#utr_length_table_jasper <- read.table("/home/jboom/lumc-work-storage/project_271/manual_motif_finding/transcriptomic_approach/ensembl.103.three.prime.utr.single.line.lengths.tbl", header = TRUE, sep = "\t")
+#colnames(utr_length_table_jasper) <- c("Transcripts", "UTR_Lengths")
+#featurecount_test <- featurecount_total[,c("Transcripts", "Genes")]
+
+#test <- left_join(featurecount_test, utr_length_table_jasper, by = "Transcripts")
+#test1 <- test[complete.cases(test), ]
+```

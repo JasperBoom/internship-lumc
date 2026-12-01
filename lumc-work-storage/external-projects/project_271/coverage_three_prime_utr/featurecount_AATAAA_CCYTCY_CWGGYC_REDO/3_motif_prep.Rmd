@@ -1,0 +1,93 @@
+---
+    title: "3_motif_prep"
+    author: "J Boom"
+    date: "`r format(Sys.time(), '%d %B %Y %T')`"
+    output:
+        md_document:
+            toc: true
+        html_document:
+            toc: true
+---
+
+# Loading libraries:
+```{r}
+library(tidyverse)
+library(dplyr)
+options(scipen = 100)
+```
+
+# Loading input files:
+```{r}
+featurecount_ctrl_1 <- read.table("/home/jboom/lumc-work-storage/project_271/coverage_three_prime_utr/featurecount_AATAAA_CCYTCY_CWGGYC_REDO/featurecount_ctrl_1.tbl", header = FALSE, sep = "\t")
+featurecount_ctrl_1 <- featurecount_ctrl_1[-1,]
+colnames(featurecount_ctrl_1) <- c("Motifs", "Transcript", "Start", "End", "Strand", "Chromosome", "CTRL_1")
+featurecount_ctrl_1 <- featurecount_ctrl_1[,c("Motifs", "CTRL_1")]
+
+featurecount_ctrl_2 <- read.table("/home/jboom/lumc-work-storage/project_271/coverage_three_prime_utr/featurecount_AATAAA_CCYTCY_CWGGYC_REDO/featurecount_ctrl_2.tbl", header = FALSE, sep = "\t")
+featurecount_ctrl_2 <- featurecount_ctrl_2[-1,]
+colnames(featurecount_ctrl_2) <- c("Motifs", "Transcript", "Start", "End", "Strand", "Chromosome", "CTRL_2")
+featurecount_ctrl_2 <- featurecount_ctrl_2[,c("Motifs", "CTRL_2")]
+
+featurecount_ctrl_3 <- read.table("/home/jboom/lumc-work-storage/project_271/coverage_three_prime_utr/featurecount_AATAAA_CCYTCY_CWGGYC_REDO/featurecount_ctrl_3.tbl", header = FALSE, sep = "\t")
+featurecount_ctrl_3 <- featurecount_ctrl_3[-1,]
+colnames(featurecount_ctrl_3) <- c("Motifs", "Transcript", "Start", "End", "Strand", "Chromosome", "CTRL_3")
+featurecount_ctrl_3 <- featurecount_ctrl_3[,c("Motifs", "CTRL_3")]
+
+featurecount_ctrl_4 <- read.table("/home/jboom/lumc-work-storage/project_271/coverage_three_prime_utr/featurecount_AATAAA_CCYTCY_CWGGYC_REDO/featurecount_ctrl_4.tbl", header = FALSE, sep = "\t")
+featurecount_ctrl_4 <- featurecount_ctrl_4[-1,]
+colnames(featurecount_ctrl_4) <- c("Motifs", "Transcript", "Start", "End", "Strand", "Chromosome", "CTRL_4")
+featurecount_ctrl_4 <- featurecount_ctrl_4[,c("Motifs", "CTRL_4")]
+
+featurecount_ctrl_5 <- read.table("/home/jboom/lumc-work-storage/project_271/coverage_three_prime_utr/featurecount_AATAAA_CCYTCY_CWGGYC_REDO/featurecount_ctrl_5.tbl", header = FALSE, sep = "\t")
+featurecount_ctrl_5 <- featurecount_ctrl_5[-1,]
+colnames(featurecount_ctrl_5) <- c("Motifs", "Transcript", "Start", "End", "Strand", "Chromosome", "CTRL_5")
+featurecount_ctrl_5 <- featurecount_ctrl_5[,c("Motifs", "CTRL_5")]
+
+featurecount_sh81_1 <- read.table("/home/jboom/lumc-work-storage/project_271/coverage_three_prime_utr/featurecount_AATAAA_CCYTCY_CWGGYC_REDO/featurecount_sh81_1.tbl", header = FALSE, sep = "\t")
+featurecount_sh81_1 <- featurecount_sh81_1[-1,]
+colnames(featurecount_sh81_1) <- c("Motifs", "Transcript", "Start", "End", "Strand", "Chromosome", "SH81_1")
+featurecount_sh81_1 <- featurecount_sh81_1[,c("Motifs", "SH81_1")]
+
+featurecount_sh81_2 <- read.table("/home/jboom/lumc-work-storage/project_271/coverage_three_prime_utr/featurecount_AATAAA_CCYTCY_CWGGYC_REDO/featurecount_sh81_2.tbl", header = FALSE, sep = "\t")
+featurecount_sh81_2 <- featurecount_sh81_2[-1,]
+colnames(featurecount_sh81_2) <- c("Motifs", "Transcript", "Start", "End", "Strand", "Chromosome", "SH81_2")
+featurecount_sh81_2 <- featurecount_sh81_2[,c("Motifs", "SH81_2")]
+
+featurecount_sh81_3 <- read.table("/home/jboom/lumc-work-storage/project_271/coverage_three_prime_utr/featurecount_AATAAA_CCYTCY_CWGGYC_REDO/featurecount_sh81_3.tbl", header = FALSE, sep = "\t")
+featurecount_sh81_3 <- featurecount_sh81_3[-1,]
+colnames(featurecount_sh81_3) <- c("Motifs", "Transcript", "Start", "End", "Strand", "Chromosome", "SH81_3")
+featurecount_sh81_3 <- featurecount_sh81_3[,c("Motifs", "SH81_3")]
+
+featurecount_sh81_4 <- read.table("/home/jboom/lumc-work-storage/project_271/coverage_three_prime_utr/featurecount_AATAAA_CCYTCY_CWGGYC_REDO/featurecount_sh81_4.tbl", header = FALSE, sep = "\t")
+featurecount_sh81_4 <- featurecount_sh81_4[-1,]
+colnames(featurecount_sh81_4) <- c("Motifs", "Transcript", "Start", "End", "Strand", "Chromosome", "SH81_4")
+featurecount_sh81_4 <- featurecount_sh81_4[,c("Motifs", "SH81_4")]
+
+featurecount_sh81_5 <- read.table("/home/jboom/lumc-work-storage/project_271/coverage_three_prime_utr/featurecount_AATAAA_CCYTCY_CWGGYC_REDO/featurecount_sh81_5.tbl", header = FALSE, sep = "\t")
+featurecount_sh81_5 <- featurecount_sh81_5[-1,]
+colnames(featurecount_sh81_5) <- c("Motifs", "Transcript", "Start", "End", "Strand", "Chromosome", "SH81_5")
+featurecount_sh81_5 <- featurecount_sh81_5[,c("Motifs", "SH81_5")]
+```
+
+# Combine all count tables:
+```{r}
+featurecount_ctrl <- left_join(featurecount_ctrl_1, featurecount_ctrl_2, by = "Motifs")
+featurecount_ctrl <- left_join(featurecount_ctrl, featurecount_ctrl_3, by = "Motifs")
+featurecount_ctrl <- left_join(featurecount_ctrl, featurecount_ctrl_4, by = "Motifs")
+featurecount_ctrl <- left_join(featurecount_ctrl, featurecount_ctrl_5, by = "Motifs")
+
+featurecount_sh81 <- left_join(featurecount_sh81_1, featurecount_sh81_2, by = "Motifs")
+featurecount_sh81 <- left_join(featurecount_sh81, featurecount_sh81_3, by = "Motifs")
+featurecount_sh81 <- left_join(featurecount_sh81, featurecount_sh81_4, by = "Motifs")
+featurecount_sh81 <- left_join(featurecount_sh81, featurecount_sh81_5, by = "Motifs")
+```
+
+# Combine control and sh81:
+```{r}
+featurecount_total <- left_join(featurecount_ctrl, featurecount_sh81, by = "Motifs")
+```
+
+# Write total counts to file:
+```{r}
+write.csv(featurecount_total, file = "/home/jboom/lumc-work-storage/project_271/coverage_three_prime_utr/featurecount_AATAAA_CCYTCY_CWGGYC_REDO/featurecount_AATAAA_CCYTCY_CWGGYC_raw_counts.csv", row.names = FALSE)
+```

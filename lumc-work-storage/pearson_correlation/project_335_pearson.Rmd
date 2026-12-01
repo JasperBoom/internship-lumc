@@ -1,0 +1,208 @@
+---
+    title: "project_335_pearson"
+    author: "J Boom"
+    date: "`r format(Sys.time(), '%d %B %Y %T')`"
+    output:
+        md_document:
+            toc: true
+        html_document:
+            toc: true
+---
+
+# Loading libraries.
+```{r}
+# sudo apt-get install libxml2-dev
+# sudo apt-get install libssl-dev
+# sudo apt-get install libcurl4-openssl-dev
+
+library(xml2)
+library(httr)
+library(rvest)
+library(ggplot2)
+library(tidyverse)
+library(ggpubr)
+library(dplyr)
+```
+
+# Loading input files.
+```{r}
+table_fpkm<- read.table("/home/jboom/Documents/project-335/FPKM_CountTable.tsv", header = TRUE, sep = "\t")
+table_hrd <- read.table("/home/jboom/Documents/project-335/HRD_scores.txt", header = TRUE, sep = "\t")
+table_fixed_hrd <- read.table("/home/jboom/Temp/lumc-work-storage/pearson_correlation/newHRDfileWithPoints.tbl", header = TRUE, sep = "\t")
+#table_fpkm <- read.table("/home/jboom/Documents/project-335/Regular_CountTable.tsv", header = TRUE, sep = "\t")
+```
+
+# Check for `NA` in files.
+```{r}
+table_fixed_hrd_NA <- table_fixed_hrd[is.na(table_fixed_hrd$HRD),]
+table_fixed_hrd_filtered <- na.omit(table_fixed_hrd)
+```
+
+# Combine duplicate samples through their averages.
+```{r}
+table_fpkm_duplicates <- table_fpkm[,c("Ensembl_ID", "TCGA.A7.A0DB.01A", "TCGA.A7.A0DB.01C", "TCGA.A7.A13D.01A", "TCGA.A7.A13D.01B", "TCGA.A7.A0DC.01A", "TCGA.A7.A0DC.01B", "TCGA.A7.A26J.01A", "TCGA.A7.A26J.01B", "TCGA.A7.A13E.01A", "TCGA.A7.A13E.01B", "TCGA.A7.A26E.01A", "TCGA.A7.A26E.01B")]
+table_fpkm_duplicates$TCGA.A7.A0DB.01AC <- rowMeans(table_fpkm_duplicates[,c("TCGA.A7.A0DB.01A", "TCGA.A7.A0DB.01C")], na.rm=TRUE)
+table_fpkm_duplicates$TCGA.A7.A13D.01AB <- rowMeans(table_fpkm_duplicates[,c("TCGA.A7.A13D.01A", "TCGA.A7.A13D.01B")], na.rm=TRUE)
+table_fpkm_duplicates$TCGA.A7.A0DC.01AB <- rowMeans(table_fpkm_duplicates[,c("TCGA.A7.A0DC.01A", "TCGA.A7.A0DC.01B")], na.rm=TRUE)
+table_fpkm_duplicates$TCGA.A7.A26J.01AB <- rowMeans(table_fpkm_duplicates[,c("TCGA.A7.A26J.01A", "TCGA.A7.A26J.01B")], na.rm=TRUE)
+table_fpkm_duplicates$TCGA.A7.A13E.01AB <- rowMeans(table_fpkm_duplicates[,c("TCGA.A7.A13E.01A", "TCGA.A7.A13E.01B")], na.rm=TRUE)
+table_fpkm_duplicates$TCGA.A7.A26E.01AB <- rowMeans(table_fpkm_duplicates[,c("TCGA.A7.A26E.01A", "TCGA.A7.A26E.01B")], na.rm=TRUE)
+table_fpkm_duplicates <- table_fpkm_duplicates[,c("Ensembl_ID", "TCGA.A7.A0DB.01AC", "TCGA.A7.A13D.01AB", "TCGA.A7.A0DC.01AB", "TCGA.A7.A26J.01AB", "TCGA.A7.A13E.01AB", "TCGA.A7.A26E.01AB")]
+```
+
+# Remove samples from FPKM that are not in the HRD-score table.
+# Filter out the duplicate samples and add the averages.
+```{r}
+table_fpkm_trimmed_1 <- table_fpkm[ , -which(names(table_fpkm) %in% c("TCGA.A7.A0DB.01A", "TCGA.A7.A0DB.01C", "TCGA.A7.A13D.01A", "TCGA.A7.A13D.01B", "TCGA.A7.A0DC.01A", "TCGA.A7.A0DC.01B", "TCGA.A7.A26J.01A", "TCGA.A7.A26J.01B", "TCGA.A7.A13E.01A", "TCGA.A7.A13E.01B", "TCGA.A7.A26E.01A", "TCGA.A7.A26E.01B"))]
+table_fpkm_trimmed_2 <- left_join(table_fpkm_trimmed_1, table_fpkm_duplicates, by = "Ensembl_ID")
+sampleNamesHRD <- as.vector(table_fixed_hrd_filtered[,c("Sample")])
+temp <- c("Ensembl_ID", sampleNamesHRD)
+table_fpkm_trimmed_3 <- select(table_fpkm_trimmed_2, matches(temp))
+```
+
+# Recheck sample names in HRD and FPKM.
+```{r}
+table_fpkm_trimmed_colnames <- as.data.frame(table_fpkm_trimmed_3[,-1])
+rownames(table_fpkm_trimmed_colnames) <- table_fpkm_trimmed_3[,1]
+table_fpkm_trimmed_colnames <- colnames(table_fpkm_trimmed_colnames)
+
+table_fixed_hrd_filtered_final <- table_fixed_hrd_filtered[table_fixed_hrd_filtered$Sample %in% table_fpkm_trimmed_colnames,]
+```
+
+# Calculate pearson correlation between gene expression and HRD score.
+## Create a vector for every gene, with the expression values in all samples.
+## Create a vector of the HRD scores of all samples.
+## Compare every gene vector with the HRD score vector and calculate the pearson correlation, this will result in a number for every gene.
+```{r}
+fpkm_test_subset <- table_fpkm[,c("Ensembl_ID", "TCGA.E9.A1NI.01A", "TCGA.A1.A0SP.01A", "TCGA.BH.A1EU.11A")]
+sample <- c("TCGA.E9.A1NI.01A", "TCGA.A1.A0SP.01A", "TCGA.BH.A1EU.11A")
+HRD <- c("24", "19", "11")
+HRD_test_subset <- data.frame(sample, HRD)
+
+select_genes <- function(fpkm, HRD) {
+    dfOutput <- data.frame(Sample=character(), PC=character())
+    fpkm_with_rownames <- as.data.frame(fpkm[,-1])
+    rownames(fpkm_with_rownames) <- fpkm[,1]
+    HRD_with_rownames <- as.data.frame(HRD[,-1])
+    rownames(HRD_with_rownames) <- HRD[,1]
+    colnames(HRD_with_rownames)[1] <- "HRD"
+    pearson_correlation <- c()
+    for (row in 1:60483) {
+        calculate <- cor(as.numeric(as.vector(fpkm_with_rownames[row,])), as.numeric(as.vector(unlist(HRD_with_rownames["HRD"]))), method = "pearson")
+        pearson_correlation <- c(pearson_correlation, calculate)
+        dfTemp <- data.frame(rownames(fpkm_with_rownames)[row], calculate)
+        names(dfTemp) <- c("Sample", "PC")
+        dfOutput <- rbind(dfOutput, dfTemp)
+    }
+    return(dfOutput)
+}
+#table_PC <- as.data.frame(select_genes(fpkm_test_subset, HRD_test_subset))
+table_PC <- as.data.frame(select_genes(table_fpkm_trimmed_3, table_fixed_hrd_filtered_final))
+```
+
+# Add gene names to output table.
+```{r}
+table_gene_names <- read.table("/home/jboom/Documents/project-335/gencode.v22.annotation.gene.probeMap", header = TRUE, sep = "\t")
+table_gene_names <- table_gene_names[,c("id", "gene")]
+table_gene_names <- table_gene_names %>%
+    rename(Sample = id, GeneName = gene)
+table_PC <- left_join(table_PC, table_gene_names, by = "Sample")
+output_table_pc <- table_PC[,c("Sample", "GeneName", "PC")]
+write.csv(output_table_pc, "table_PC.csv", row.names = FALSE)
+```
+
+# Generate table for Bert 12-06-2020.
+## Sample name - HRD score - FPKM expression data.
+```{r}
+table_gene_names_fixed <- table_gene_names %>%
+    rename(Ensembl_ID = Sample)
+table_fpkm_plus_gene_name <- left_join(table_fpkm_trimmed_3, table_gene_names_fixed, by = "Ensembl_ID")
+bert_gene_names <- c("MRE11A", "RBBP8", "EXO1", "BLM", "DNA2", "POLQ", "RAD52", "LIG4", "RAD51")
+table_selected_genes <- table_fpkm_plus_gene_name[table_fpkm_plus_gene_name$GeneName %in% bert_gene_names,]
+table_selected_genes_ordered <- table_selected_genes %>%
+    select(GeneName, everything())
+
+bert_sample_names <- table_fixed_hrd_filtered_final$Sample
+bert_hrd_info_1 <- t(table_fixed_hrd_filtered_final)
+colnames(bert_hrd_info_1) <- bert_sample_names
+bert_hrd_info_2 <- as.data.frame(bert_hrd_info_1[-1,])
+bert_hrd_info_3 <- t(bert_hrd_info_2)
+row.names(bert_hrd_info_3) <- NULL
+bert_hrd_info_4 <- cbind(GeneName = "HRD", Ensembl_ID = "Score", bert_hrd_info_3)
+bert_new_table <- rbind(table_selected_genes_ordered, bert_hrd_info_4)
+
+write.csv(bert_new_table, "FPKM_HRD_Sample.csv", row.names = FALSE)
+```
+
+# Manually check PC results for a few genes.
+```{r}
+table_fpkm_trimmed_checked <- as.data.frame(table_fpkm_trimmed_3[,-1])
+rownames(table_fpkm_trimmed_checked) <- table_fpkm_trimmed_3[,1]
+ENSG00000085999.10 <- cor(as.numeric(as.vector(table_fpkm_trimmed_checked[c("ENSG00000085999.10"),])), as.numeric(as.vector(unlist(table_fixed_hrd_filtered_final["HRD"]))))
+ENSG00000109805.8 <- cor(as.numeric(as.vector(table_fpkm_trimmed_checked[c("ENSG00000109805.8"),])), as.numeric(as.vector(unlist(table_fixed_hrd_filtered_final["HRD"]))))
+ENSG00000174013.7 <- cor(as.numeric(as.vector(table_fpkm_trimmed_checked[c("ENSG00000174013.7"),])), as.numeric(as.vector(unlist(table_fixed_hrd_filtered_final["HRD"]))))
+```
+
+# Check headers of input files.
+```{r}
+sample_HRD <- table_hrd[,c("sample", "HRD")]
+colnames_fpkm <- as.data.frame(colnames(table_fpkm))
+colnames(colnames_fpkm)[1] <- "sample"
+colnames_fpkm_asCharacter <- lapply(colnames_fpkm, as.character)
+colnames_fpkm_asCharacter_minusFirstRow <- as.data.frame(substr(colnames_fpkm_asCharacter$sample,1,nchar(colnames_fpkm_asCharacter$sample)-1))
+
+colnames_fpkm_duplicates <- table_fpkm[,c("Ensembl_ID", "TCGA.A7.A0DB.01A", "TCGA.A7.A0DB.01C", "TCGA.A7.A13D.01A", "TCGA.A7.A13D.01B", "TCGA.A7.A0DC.01A", "TCGA.A7.A0DC.01B", "TCGA.A7.A26J.01A", "TCGA.A7.A26J.01B", "TCGA.A7.A13E.01A", "TCGA.A7.A13E.01B", "TCGA.A7.A26E.01A", "TCGA.A7.A26E.01B")]
+
+A0DB_01 <- cor(colnames_fpkm_duplicates$TCGA.A7.A0DB.01A, colnames_fpkm_duplicates$TCGA.A7.A0DB.01C, method = "pearson")
+A13D_01 <- cor(colnames_fpkm_duplicates$TCGA.A7.A13D.01A, colnames_fpkm_duplicates$TCGA.A7.A13D.01B, method = "pearson")
+A0DC_01 <- cor(colnames_fpkm_duplicates$TCGA.A7.A0DC.01A, colnames_fpkm_duplicates$TCGA.A7.A0DC.01B, method = "pearson")
+A26J_01 <- cor(colnames_fpkm_duplicates$TCGA.A7.A26J.01A, colnames_fpkm_duplicates$TCGA.A7.A26J.01B, method = "pearson")
+A13E_01 <- cor(colnames_fpkm_duplicates$TCGA.A7.A13E.01A, colnames_fpkm_duplicates$TCGA.A7.A13E.01B, method = "pearson")
+A26E_01 <- cor(colnames_fpkm_duplicates$TCGA.A7.A26E.01A, colnames_fpkm_duplicates$TCGA.A7.A26E.01B, method = "pearson")
+
+A0DB_01_plot <- ggscatter(colnames_fpkm_duplicates, x = "TCGA.A7.A0DB.01A", y = "TCGA.A7.A0DB.01C",
+                          add = "reg.line", conf.int = TRUE,
+                          cor.coef = TRUE, cor.method = "pearson",
+                          xlab = "TCGA.A7.A0DB.01A", ylab = "TCGA.A7.A0DB.01C")
+
+A13D_01_plot <- ggscatter(colnames_fpkm_duplicates, x = "TCGA.A7.A13D.01A", y = "TCGA.A7.A13D.01B",
+                          add = "reg.line", conf.int = TRUE,
+                          cor.coef = TRUE, cor.method = "pearson",
+                          xlab = "TCGA.A7.A13D.01A", ylab = "TCGA.A7.A13D.01B")
+
+A0DC_01_plot <- ggscatter(colnames_fpkm_duplicates, x = "TCGA.A7.A0DC.01A", y = "TCGA.A7.A0DC.01B",
+                          add = "reg.line", conf.int = TRUE,
+                          cor.coef = TRUE, cor.method = "pearson",
+                          xlab = "TCGA.A7.A0DC.01A", ylab = "TCGA.A7.A0DC.01B")
+
+A26J_01_plot <- ggscatter(colnames_fpkm_duplicates, x = "TCGA.A7.A26J.01A", y = "TCGA.A7.A26J.01B",
+                          add = "reg.line", conf.int = TRUE,
+                          cor.coef = TRUE, cor.method = "pearson",
+                          xlab = "TCGA.A7.A26J.01A", ylab = "TCGA.A7.A26J.01B")
+
+A13E_01_plot <- ggscatter(colnames_fpkm_duplicates, x = "TCGA.A7.A13E.01A", y = "TCGA.A7.A13E.01B",
+                          add = "reg.line", conf.int = TRUE,
+                          cor.coef = TRUE, cor.method = "pearson",
+                          xlab = "TCGA.A7.A13E.01A", ylab = "TCGA.A7.A13E.01B")
+
+A26E_01_plot <- ggscatter(colnames_fpkm_duplicates, x = "TCGA.A7.A26E.01A", y = "TCGA.A7.A26E.01B",
+                          add = "reg.line", conf.int = TRUE,
+                          cor.coef = TRUE, cor.method = "pearson",
+                          xlab = "TCGA.A7.A26E.01A", ylab = "TCGA.A7.A26E.01B")
+
+#pdf(file = "duplicate_samples.pdf")
+#A0DB_01_plot
+#A13D_01_plot
+#A0DC_01_plot
+#A26J_01_plot
+#A13E_01_plot
+#A26E_01_plot
+#dev.off()
+```
+
+<!--
+#########################
+# Additional information:
+#
+#########################
+-->

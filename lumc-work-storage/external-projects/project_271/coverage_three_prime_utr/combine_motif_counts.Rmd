@@ -1,0 +1,364 @@
+---
+    title: "combine_motif_counts"
+    author: "J Boom"
+    date: "`r format(Sys.time(), '%d %B %Y %T')`"
+    output:
+        md_document:
+            toc: true
+        html_document:
+            toc: true
+---
+
+# Loading libraries:
+```{r}
+library(tidyverse)
+library(dplyr)
+options(scipen = 100)
+```
+
+# Loading input files:
+```{r}
+ctrl_1 <- read.table("/home/jboom/lumc-work-storage/project_271/coverage_three_prime_utr/htseq/htseq_ctrl_1.tbl", header = FALSE, sep = "\t")
+colnames(ctrl_1) <- c("Motifs", "CTRL_1")
+ctrl_2 <- read.table("/home/jboom/lumc-work-storage/project_271/coverage_three_prime_utr/htseq/htseq_ctrl_2.tbl", header = FALSE, sep = "\t")
+colnames(ctrl_2) <- c("Motifs", "CTRL_2")
+ctrl_3 <- read.table("/home/jboom/lumc-work-storage/project_271/coverage_three_prime_utr/htseq/htseq_ctrl_3.tbl", header = FALSE, sep = "\t")
+colnames(ctrl_3) <- c("Motifs", "CTRL_3")
+ctrl_4 <- read.table("/home/jboom/lumc-work-storage/project_271/coverage_three_prime_utr/htseq/htseq_ctrl_4.tbl", header = FALSE, sep = "\t")
+colnames(ctrl_4) <- c("Motifs", "CTRL_4")
+ctrl_5 <- read.table("/home/jboom/lumc-work-storage/project_271/coverage_three_prime_utr/htseq/htseq_ctrl_5.tbl", header = FALSE, sep = "\t")
+colnames(ctrl_5) <- c("Motifs", "CTRL_5")
+sh81_1 <- read.table("/home/jboom/lumc-work-storage/project_271/coverage_three_prime_utr/htseq/htseq_sh81_1.tbl", header = FALSE, sep = "\t")
+colnames(sh81_1) <- c("Motifs", "SH81_1")
+sh81_2 <- read.table("/home/jboom/lumc-work-storage/project_271/coverage_three_prime_utr/htseq/htseq_sh81_2.tbl", header = FALSE, sep = "\t")
+colnames(sh81_2) <- c("Motifs", "SH81_2")
+sh81_3 <- read.table("/home/jboom/lumc-work-storage/project_271/coverage_three_prime_utr/htseq/htseq_sh81_3.tbl", header = FALSE, sep = "\t")
+colnames(sh81_3) <- c("Motifs", "SH81_3")
+sh81_4 <- read.table("/home/jboom/lumc-work-storage/project_271/coverage_three_prime_utr/htseq/htseq_sh81_4.tbl", header = FALSE, sep = "\t")
+colnames(sh81_4) <- c("Motifs", "SH81_4")
+sh81_5 <- read.table("/home/jboom/lumc-work-storage/project_271/coverage_three_prime_utr/htseq/htseq_sh81_5.tbl", header = FALSE, sep = "\t")
+colnames(sh81_5) <- c("Motifs", "SH81_5")
+```
+
+# Combine all count tables:
+```{r}
+ctrl <- left_join(ctrl_1, ctrl_2, by = "Motifs")
+ctrl <- left_join(ctrl, ctrl_3, by = "Motifs")
+ctrl <- left_join(ctrl, ctrl_4, by = "Motifs")
+ctrl <- left_join(ctrl, ctrl_5, by = "Motifs")
+ctrl <- head(ctrl, -5)
+
+sh81 <- left_join(sh81_1, sh81_2, by = "Motifs")
+sh81 <- left_join(sh81, sh81_3, by = "Motifs")
+sh81 <- left_join(sh81, sh81_4, by = "Motifs")
+sh81 <- left_join(sh81, sh81_5, by = "Motifs")
+sh81 <- head(sh81, -5)
+```
+
+# Combine control and sh81:
+```{r}
+total <- left_join(ctrl, sh81, by = "Motifs")
+```
+
+# Write total counts to file:
+```{r}
+#write.csv(total, file = "total.csv", row.names = FALSE)
+```
+
+# Loading input files:
+```{r}
+python_ctrl_1 <- read.table("/home/jboom/lumc-work-storage/project_271/coverage_three_prime_utr/htseq/table_ctrl_1.csv", header = TRUE, sep = ",")
+python_ctrl_2 <- read.table("/home/jboom/lumc-work-storage/project_271/coverage_three_prime_utr/htseq/table_ctrl_2.csv", header = TRUE, sep = ",")
+python_ctrl_3 <- read.table("/home/jboom/lumc-work-storage/project_271/coverage_three_prime_utr/htseq/table_ctrl_3.csv", header = TRUE, sep = ",")
+python_ctrl_4 <- read.table("/home/jboom/lumc-work-storage/project_271/coverage_three_prime_utr/htseq/table_ctrl_4.csv", header = TRUE, sep = ",")
+python_ctrl_5 <- read.table("/home/jboom/lumc-work-storage/project_271/coverage_three_prime_utr/htseq/table_ctrl_5.csv", header = TRUE, sep = ",")
+
+python_sh81_1 <- read.table("/home/jboom/lumc-work-storage/project_271/coverage_three_prime_utr/htseq/table_sh81_1.csv", header = TRUE, sep = ",")
+python_sh81_2 <- read.table("/home/jboom/lumc-work-storage/project_271/coverage_three_prime_utr/htseq/table_sh81_2.csv", header = TRUE, sep = ",")
+python_sh81_3 <- read.table("/home/jboom/lumc-work-storage/project_271/coverage_three_prime_utr/htseq/table_sh81_3.csv", header = TRUE, sep = ",")
+python_sh81_4 <- read.table("/home/jboom/lumc-work-storage/project_271/coverage_three_prime_utr/htseq/table_sh81_4.csv", header = TRUE, sep = ",")
+python_sh81_5 <- read.table("/home/jboom/lumc-work-storage/project_271/coverage_three_prime_utr/htseq/table_sh81_5.csv", header = TRUE, sep = ",")
+```
+
+# Get factor:
+```{r}
+python_ctrl_1_aligned_reads <- sum(python_ctrl_1$Ctrl_1)
+python_ctrl_1_total_reads <- 18353729 + 9309 + 261828252
+python_ctrl_2_aligned_reads <- sum(python_ctrl_2$Ctrl_2)
+python_ctrl_2_total_reads <- 11446714 + 45192 + 131690297
+python_ctrl_3_aligned_reads <- sum(python_ctrl_3$Ctrl_3)
+python_ctrl_3_total_reads <- 9789727 + 149160 + 104961405
+python_ctrl_4_aligned_reads <- sum(python_ctrl_4$Ctrl_4)
+python_ctrl_4_total_reads <- 6058839 + 136569 + 62683273
+python_ctrl_5_aligned_reads <- sum(python_ctrl_5$Ctrl_5)
+python_ctrl_5_total_reads <- 5726667 + 375586 + 163073465
+
+python_sh81_1_aligned_reads <- sum(python_sh81_1$Sh81_1)
+python_sh81_1_total_reads <- 5405247 + 7988 + 88763592
+python_sh81_2_aligned_reads <- sum(python_sh81_2$Sh81_2)
+python_sh81_2_total_reads <- 12231638 + 87206 + 193391744
+python_sh81_3_aligned_reads <- sum(python_sh81_3$Sh81_3)
+python_sh81_3_total_reads <- 15419921 + 85440 + 67482789
+python_sh81_4_aligned_reads <- sum(python_sh81_4$Sh81_4)
+python_sh81_4_total_reads <- 5405074 + 193170 + 83501501
+python_sh81_5_aligned_reads <- sum(python_sh81_5$Sh81_5)
+python_sh81_5_total_reads <- 3219035 + 210797 + 90479188
+```
+
+# Calculate cpm:
+```{r}
+get_cpm <- function(count_table, factor, total_table) {
+	cpm_vector <- c()
+	count <- 1
+	for(fraction in count_table) {
+		calculate_cpm <- fraction * 1000000
+		calculate_cpm <- calculate_cpm / factor
+		if (is.na(calculate_cpm)) {
+			calculate_cpm <- 0
+		}
+		cpm_vector <- c(cpm_vector, calculate_cpm)
+	 count <- count + 1
+	}
+	total_table$cpm <- cpm_vector
+	return(total_table)
+}
+
+cpm_ctrl_1 <- get_cpm(python_ctrl_1$Ctrl_1, python_ctrl_1_total_reads, python_ctrl_1)
+colnames(cpm_ctrl_1) <- c("Motifs", "CTRL_1", "CPM_CTRL_1")
+cpm_ctrl_2 <- get_cpm(python_ctrl_2$Ctrl_2, python_ctrl_2_aligned_reads, python_ctrl_2)
+colnames(cpm_ctrl_2) <- c("Motifs", "CTRL_2", "CPM_CTRL_2")
+cpm_ctrl_3 <- get_cpm(python_ctrl_3$Ctrl_3, python_ctrl_3_aligned_reads, python_ctrl_3)
+colnames(cpm_ctrl_3) <- c("Motifs", "CTRL_3", "CPM_CTRL_3")
+cpm_ctrl_4 <- get_cpm(python_ctrl_4$Ctrl_4, python_ctrl_4_aligned_reads, python_ctrl_4)
+colnames(cpm_ctrl_4) <- c("Motifs", "CTRL_4", "CPM_CTRL_4")
+cpm_ctrl_5 <- get_cpm(python_ctrl_5$Ctrl_5, python_ctrl_5_aligned_reads, python_ctrl_5)
+colnames(cpm_ctrl_5) <- c("Motifs", "CTRL_5", "CPM_CTRL_5")
+cpm_sh81_1 <- get_cpm(python_sh81_1$Sh81_1, python_sh81_1_aligned_reads, python_sh81_1)
+colnames(cpm_sh81_1) <- c("Motifs", "SH81_1", "CPM_SH81_1")
+cpm_sh81_2 <- get_cpm(python_sh81_2$Sh81_2, python_sh81_2_aligned_reads, python_sh81_2)
+colnames(cpm_sh81_2) <- c("Motifs", "SH81_2", "CPM_SH81_2")
+cpm_sh81_3 <- get_cpm(python_sh81_3$Sh81_3, python_sh81_3_aligned_reads, python_sh81_3)
+colnames(cpm_sh81_3) <- c("Motifs", "SH81_3", "CPM_SH81_3")
+cpm_sh81_4 <- get_cpm(python_sh81_4$Sh81_4, python_sh81_4_aligned_reads, python_sh81_4)
+colnames(cpm_sh81_4) <- c("Motifs", "SH81_4", "CPM_SH81_4")
+cpm_sh81_5 <- get_cpm(python_sh81_5$Sh81_5, python_sh81_5_aligned_reads, python_sh81_5)
+colnames(cpm_sh81_5) <- c("Motifs", "SH81_5", "CPM_SH81_5")
+```
+
+# Combine tables in one total cpm table:
+```{r}
+cpm_ctrl_1 <- cpm_ctrl_1[,c("Motifs", "CPM_CTRL_1")]
+cpm_ctrl_2 <- cpm_ctrl_2[,c("Motifs", "CPM_CTRL_2")]
+cpm_ctrl_3 <- cpm_ctrl_3[,c("Motifs", "CPM_CTRL_3")]
+cpm_ctrl_4 <- cpm_ctrl_4[,c("Motifs", "CPM_CTRL_4")]
+cpm_ctrl_5 <- cpm_ctrl_5[,c("Motifs", "CPM_CTRL_5")]
+cpm_sh81_1 <- cpm_sh81_1[,c("Motifs", "CPM_SH81_1")]
+cpm_sh81_2 <- cpm_sh81_2[,c("Motifs", "CPM_SH81_2")]
+cpm_sh81_3 <- cpm_sh81_3[,c("Motifs", "CPM_SH81_3")]
+cpm_sh81_4 <- cpm_sh81_4[,c("Motifs", "CPM_SH81_4")]
+cpm_sh81_5 <- cpm_sh81_5[,c("Motifs", "CPM_SH81_5")]
+cpm_total_table <- left_join(cpm_ctrl_1, cpm_ctrl_2, by = "Motifs")
+cpm_total_table <- left_join(cpm_total_table, cpm_ctrl_3, by = "Motifs")
+cpm_total_table <- left_join(cpm_total_table, cpm_ctrl_4, by = "Motifs")
+cpm_total_table <- left_join(cpm_total_table, cpm_ctrl_5, by = "Motifs")
+cpm_total_table <- left_join(cpm_total_table, cpm_sh81_1, by = "Motifs")
+cpm_total_table <- left_join(cpm_total_table, cpm_sh81_2, by = "Motifs")
+cpm_total_table <- left_join(cpm_total_table, cpm_sh81_3, by = "Motifs")
+cpm_total_table <- left_join(cpm_total_table, cpm_sh81_4, by = "Motifs")
+cpm_total_table <- left_join(cpm_total_table, cpm_sh81_5, by = "Motifs")
+
+#write.csv(cpm_total_table, file = "cpm_total_table_htseq.csv", row.names = FALSE)
+```
+
+# Loading input files:
+```{r}
+featurecount_ctrl_1 <- read.table("/home/jboom/lumc-work-storage/project_271/coverage_three_prime_utr/featurecount/featurecount_ctrl_1.tbl", header = FALSE, sep = "\t")
+featurecount_ctrl_1 <- featurecount_ctrl_1[-1,]
+colnames(featurecount_ctrl_1) <- c("Motifs", "Transcript", "Start", "End", "Strand", "Chromosome", "CTRL_1")
+featurecount_ctrl_1 <- featurecount_ctrl_1[,c("Motifs", "CTRL_1")]
+
+featurecount_ctrl_2 <- read.table("/home/jboom/lumc-work-storage/project_271/coverage_three_prime_utr/featurecount/featurecount_ctrl_2.tbl", header = FALSE, sep = "\t")
+featurecount_ctrl_2 <- featurecount_ctrl_2[-1,]
+colnames(featurecount_ctrl_2) <- c("Motifs", "Transcript", "Start", "End", "Strand", "Chromosome", "CTRL_2")
+featurecount_ctrl_2 <- featurecount_ctrl_2[,c("Motifs", "CTRL_2")]
+
+featurecount_ctrl_3 <- read.table("/home/jboom/lumc-work-storage/project_271/coverage_three_prime_utr/featurecount/featurecount_ctrl_3.tbl", header = FALSE, sep = "\t")
+featurecount_ctrl_3 <- featurecount_ctrl_3[-1,]
+colnames(featurecount_ctrl_3) <- c("Motifs", "Transcript", "Start", "End", "Strand", "Chromosome", "CTRL_3")
+featurecount_ctrl_3 <- featurecount_ctrl_3[,c("Motifs", "CTRL_3")]
+
+featurecount_ctrl_4 <- read.table("/home/jboom/lumc-work-storage/project_271/coverage_three_prime_utr/featurecount/featurecount_ctrl_4.tbl", header = FALSE, sep = "\t")
+featurecount_ctrl_4 <- featurecount_ctrl_4[-1,]
+colnames(featurecount_ctrl_4) <- c("Motifs", "Transcript", "Start", "End", "Strand", "Chromosome", "CTRL_4")
+featurecount_ctrl_4 <- featurecount_ctrl_4[,c("Motifs", "CTRL_4")]
+
+featurecount_ctrl_5 <- read.table("/home/jboom/lumc-work-storage/project_271/coverage_three_prime_utr/featurecount/featurecount_ctrl_5.tbl", header = FALSE, sep = "\t")
+featurecount_ctrl_5 <- featurecount_ctrl_5[-1,]
+colnames(featurecount_ctrl_5) <- c("Motifs", "Transcript", "Start", "End", "Strand", "Chromosome", "CTRL_5")
+featurecount_ctrl_5 <- featurecount_ctrl_5[,c("Motifs", "CTRL_5")]
+
+featurecount_sh81_1 <- read.table("/home/jboom/lumc-work-storage/project_271/coverage_three_prime_utr/featurecount/featurecount_sh81_1.tbl", header = FALSE, sep = "\t")
+featurecount_sh81_1 <- featurecount_sh81_1[-1,]
+colnames(featurecount_sh81_1) <- c("Motifs", "Transcript", "Start", "End", "Strand", "Chromosome", "SH81_1")
+featurecount_sh81_1 <- featurecount_sh81_1[,c("Motifs", "SH81_1")]
+
+featurecount_sh81_2 <- read.table("/home/jboom/lumc-work-storage/project_271/coverage_three_prime_utr/featurecount/featurecount_sh81_2.tbl", header = FALSE, sep = "\t")
+featurecount_sh81_2 <- featurecount_sh81_2[-1,]
+colnames(featurecount_sh81_2) <- c("Motifs", "Transcript", "Start", "End", "Strand", "Chromosome", "SH81_2")
+featurecount_sh81_2 <- featurecount_sh81_2[,c("Motifs", "SH81_2")]
+
+featurecount_sh81_3 <- read.table("/home/jboom/lumc-work-storage/project_271/coverage_three_prime_utr/featurecount/featurecount_sh81_3.tbl", header = FALSE, sep = "\t")
+featurecount_sh81_3 <- featurecount_sh81_3[-1,]
+colnames(featurecount_sh81_3) <- c("Motifs", "Transcript", "Start", "End", "Strand", "Chromosome", "SH81_3")
+featurecount_sh81_3 <- featurecount_sh81_3[,c("Motifs", "SH81_3")]
+
+featurecount_sh81_4 <- read.table("/home/jboom/lumc-work-storage/project_271/coverage_three_prime_utr/featurecount/featurecount_sh81_4.tbl", header = FALSE, sep = "\t")
+featurecount_sh81_4 <- featurecount_sh81_4[-1,]
+colnames(featurecount_sh81_4) <- c("Motifs", "Transcript", "Start", "End", "Strand", "Chromosome", "SH81_4")
+featurecount_sh81_4 <- featurecount_sh81_4[,c("Motifs", "SH81_4")]
+
+featurecount_sh81_5 <- read.table("/home/jboom/lumc-work-storage/project_271/coverage_three_prime_utr/featurecount/featurecount_sh81_5.tbl", header = FALSE, sep = "\t")
+featurecount_sh81_5 <- featurecount_sh81_5[-1,]
+colnames(featurecount_sh81_5) <- c("Motifs", "Transcript", "Start", "End", "Strand", "Chromosome", "SH81_5")
+featurecount_sh81_5 <- featurecount_sh81_5[,c("Motifs", "SH81_5")]
+```
+
+# Combine all count tables:
+```{r}
+featurecount_ctrl <- left_join(featurecount_ctrl_1, featurecount_ctrl_2, by = "Motifs")
+featurecount_ctrl <- left_join(featurecount_ctrl, featurecount_ctrl_3, by = "Motifs")
+featurecount_ctrl <- left_join(featurecount_ctrl, featurecount_ctrl_4, by = "Motifs")
+featurecount_ctrl <- left_join(featurecount_ctrl, featurecount_ctrl_5, by = "Motifs")
+
+featurecount_sh81 <- left_join(featurecount_sh81_1, featurecount_sh81_2, by = "Motifs")
+featurecount_sh81 <- left_join(featurecount_sh81, featurecount_sh81_3, by = "Motifs")
+featurecount_sh81 <- left_join(featurecount_sh81, featurecount_sh81_4, by = "Motifs")
+featurecount_sh81 <- left_join(featurecount_sh81, featurecount_sh81_5, by = "Motifs")
+```
+
+# Combine control and sh81:
+```{r}
+featurecount_total <- left_join(featurecount_ctrl, featurecount_sh81, by = "Motifs")
+```
+
+# Write total counts to file:
+```{r}
+#write.csv(featurecount_total, file = "featurecount_total.csv", row.names = FALSE)
+```
+
+# Loading input files:
+```{r}
+python_featurecount_ctrl_1 <- read.table("/home/jboom/lumc-work-storage/project_271/coverage_three_prime_utr/featurecount_AATAAA_CCYTCY_CWGGYC_REDO/table_featurecount_ctrl_1.csv", header = TRUE, sep = ",")
+python_featurecount_ctrl_2 <- read.table("/home/jboom/lumc-work-storage/project_271/coverage_three_prime_utr/featurecount_AATAAA_CCYTCY_CWGGYC_REDO/table_featurecount_ctrl_2.csv", header = TRUE, sep = ",")
+python_featurecount_ctrl_3 <- read.table("/home/jboom/lumc-work-storage/project_271/coverage_three_prime_utr/featurecount_AATAAA_CCYTCY_CWGGYC_REDO/table_featurecount_ctrl_3.csv", header = TRUE, sep = ",")
+python_featurecount_ctrl_4 <- read.table("/home/jboom/lumc-work-storage/project_271/coverage_three_prime_utr/featurecount_AATAAA_CCYTCY_CWGGYC_REDO/table_featurecount_ctrl_4.csv", header = TRUE, sep = ",")
+python_featurecount_ctrl_5 <- read.table("/home/jboom/lumc-work-storage/project_271/coverage_three_prime_utr/featurecount_AATAAA_CCYTCY_CWGGYC_REDO/table_featurecount_ctrl_5.csv", header = TRUE, sep = ",")
+
+python_featurecount_sh81_1 <- read.table("/home/jboom/lumc-work-storage/project_271/coverage_three_prime_utr/featurecount_AATAAA_CCYTCY_CWGGYC_REDO/table_featurecount_sh81_1.csv", header = TRUE, sep = ",")
+python_featurecount_sh81_2 <- read.table("/home/jboom/lumc-work-storage/project_271/coverage_three_prime_utr/featurecount_AATAAA_CCYTCY_CWGGYC_REDO/table_featurecount_sh81_2.csv", header = TRUE, sep = ",")
+python_featurecount_sh81_3 <- read.table("/home/jboom/lumc-work-storage/project_271/coverage_three_prime_utr/featurecount_AATAAA_CCYTCY_CWGGYC_REDO/table_featurecount_sh81_3.csv", header = TRUE, sep = ",")
+python_featurecount_sh81_4 <- read.table("/home/jboom/lumc-work-storage/project_271/coverage_three_prime_utr/featurecount_AATAAA_CCYTCY_CWGGYC_REDO/table_featurecount_sh81_4.csv", header = TRUE, sep = ",")
+python_featurecount_sh81_5 <- read.table("/home/jboom/lumc-work-storage/project_271/coverage_three_prime_utr/featurecount_AATAAA_CCYTCY_CWGGYC_REDO/table_featurecount_sh81_5.csv", header = TRUE, sep = ",")
+```
+
+# Get factor:
+```{r}
+python_featurecount_ctrl_1_aligned_reads <- sum(python_featurecount_ctrl_1$Ctrl_1)
+python_featurecount_ctrl_2_aligned_reads <- sum(python_featurecount_ctrl_2$Ctrl_2)
+python_featurecount_ctrl_3_aligned_reads <- sum(python_featurecount_ctrl_3$Ctrl_3)
+python_featurecount_ctrl_4_aligned_reads <- sum(python_featurecount_ctrl_4$Ctrl_4)
+python_featurecount_ctrl_5_aligned_reads <- sum(python_featurecount_ctrl_5$Ctrl_5)
+
+python_featurecount_sh81_1_aligned_reads <- sum(python_featurecount_sh81_1$Sh81_1)
+python_featurecount_sh81_2_aligned_reads <- sum(python_featurecount_sh81_2$Sh81_2)
+python_featurecount_sh81_3_aligned_reads <- sum(python_featurecount_sh81_3$Sh81_3)
+python_featurecount_sh81_4_aligned_reads <- sum(python_featurecount_sh81_4$Sh81_4)
+python_featurecount_sh81_5_aligned_reads <- sum(python_featurecount_sh81_5$Sh81_5)
+```
+
+# Calculate cpm:
+```{r}
+cpm_featurecount_ctrl_1 <- get_cpm(python_featurecount_ctrl_1$Ctrl_1, python_featurecount_ctrl_1_aligned_reads, python_featurecount_ctrl_1)
+colnames(cpm_featurecount_ctrl_1) <- c("Motifs", "CTRL_1", "CPM_CTRL_1")
+cpm_featurecount_ctrl_2 <- get_cpm(python_featurecount_ctrl_2$Ctrl_2, python_featurecount_ctrl_2_aligned_reads, python_featurecount_ctrl_2)
+colnames(cpm_featurecount_ctrl_2) <- c("Motifs", "CTRL_2", "CPM_CTRL_2")
+cpm_featurecount_ctrl_3 <- get_cpm(python_featurecount_ctrl_3$Ctrl_3, python_featurecount_ctrl_3_aligned_reads, python_featurecount_ctrl_3)
+colnames(cpm_featurecount_ctrl_3) <- c("Motifs", "CTRL_3", "CPM_CTRL_3")
+cpm_featurecount_ctrl_4 <- get_cpm(python_featurecount_ctrl_4$Ctrl_4, python_featurecount_ctrl_4_aligned_reads, python_featurecount_ctrl_4)
+colnames(cpm_featurecount_ctrl_4) <- c("Motifs", "CTRL_4", "CPM_CTRL_4")
+cpm_featurecount_ctrl_5 <- get_cpm(python_featurecount_ctrl_5$Ctrl_5, python_featurecount_ctrl_5_aligned_reads, python_featurecount_ctrl_5)
+colnames(cpm_featurecount_ctrl_5) <- c("Motifs", "CTRL_5", "CPM_CTRL_5")
+cpm_featurecount_sh81_1 <- get_cpm(python_featurecount_sh81_1$Sh81_1, python_featurecount_sh81_1_aligned_reads, python_featurecount_sh81_1)
+colnames(cpm_featurecount_sh81_1) <- c("Motifs", "SH81_1", "CPM_SH81_1")
+cpm_featurecount_sh81_2 <- get_cpm(python_featurecount_sh81_2$Sh81_2, python_featurecount_sh81_2_aligned_reads, python_featurecount_sh81_2)
+colnames(cpm_featurecount_sh81_2) <- c("Motifs", "SH81_2", "CPM_SH81_2")
+cpm_featurecount_sh81_3 <- get_cpm(python_featurecount_sh81_3$Sh81_3, python_featurecount_sh81_3_aligned_reads, python_featurecount_sh81_3)
+colnames(cpm_featurecount_sh81_3) <- c("Motifs", "SH81_3", "CPM_SH81_3")
+cpm_featurecount_sh81_4 <- get_cpm(python_featurecount_sh81_4$Sh81_4, python_featurecount_sh81_4_aligned_reads, python_featurecount_sh81_4)
+colnames(cpm_featurecount_sh81_4) <- c("Motifs", "SH81_4", "CPM_SH81_4")
+cpm_featurecount_sh81_5 <- get_cpm(python_featurecount_sh81_5$Sh81_5, python_featurecount_sh81_5_aligned_reads, python_featurecount_sh81_5)
+colnames(cpm_featurecount_sh81_5) <- c("Motifs", "SH81_5", "CPM_SH81_5")
+```
+
+# Combine tables in one total cpm table:
+```{r}
+cpm_featurecount_ctrl_1 <- cpm_featurecount_ctrl_1[,c("Motifs", "CPM_CTRL_1")]
+cpm_featurecount_ctrl_2 <- cpm_featurecount_ctrl_2[,c("Motifs", "CPM_CTRL_2")]
+cpm_featurecount_ctrl_3 <- cpm_featurecount_ctrl_3[,c("Motifs", "CPM_CTRL_3")]
+cpm_featurecount_ctrl_4 <- cpm_featurecount_ctrl_4[,c("Motifs", "CPM_CTRL_4")]
+cpm_featurecount_ctrl_5 <- cpm_featurecount_ctrl_5[,c("Motifs", "CPM_CTRL_5")]
+cpm_featurecount_sh81_1 <- cpm_featurecount_sh81_1[,c("Motifs", "CPM_SH81_1")]
+cpm_featurecount_sh81_2 <- cpm_featurecount_sh81_2[,c("Motifs", "CPM_SH81_2")]
+cpm_featurecount_sh81_3 <- cpm_featurecount_sh81_3[,c("Motifs", "CPM_SH81_3")]
+cpm_featurecount_sh81_4 <- cpm_featurecount_sh81_4[,c("Motifs", "CPM_SH81_4")]
+cpm_featurecount_sh81_5 <- cpm_featurecount_sh81_5[,c("Motifs", "CPM_SH81_5")]
+cpm_featurecount_total_table <- left_join(cpm_featurecount_ctrl_1, cpm_featurecount_ctrl_2, by = "Motifs")
+cpm_featurecount_total_table <- left_join(cpm_featurecount_total_table, cpm_featurecount_ctrl_3, by = "Motifs")
+cpm_featurecount_total_table <- left_join(cpm_featurecount_total_table, cpm_featurecount_ctrl_4, by = "Motifs")
+cpm_featurecount_total_table <- left_join(cpm_featurecount_total_table, cpm_featurecount_ctrl_5, by = "Motifs")
+cpm_featurecount_total_table <- left_join(cpm_featurecount_total_table, cpm_featurecount_sh81_1, by = "Motifs")
+cpm_featurecount_total_table <- left_join(cpm_featurecount_total_table, cpm_featurecount_sh81_2, by = "Motifs")
+cpm_featurecount_total_table <- left_join(cpm_featurecount_total_table, cpm_featurecount_sh81_3, by = "Motifs")
+cpm_featurecount_total_table <- left_join(cpm_featurecount_total_table, cpm_featurecount_sh81_4, by = "Motifs")
+cpm_featurecount_total_table <- left_join(cpm_featurecount_total_table, cpm_featurecount_sh81_5, by = "Motifs")
+
+#write.csv(cpm_featurecount_total_table, file = "cpm_featurecount_total_table_htseq.csv", row.names = FALSE)
+```
+
+# Combine raw count tables:
+```{r}
+#z_htseq_raw_counts <- left_join(python_ctrl_1, python_ctrl_2, by = "Transcripts")
+#z_htseq_raw_counts <- left_join(z_htseq_raw_counts, python_ctrl_3, by = "Transcripts")
+#z_htseq_raw_counts <- left_join(z_htseq_raw_counts, python_ctrl_4, by = "Transcripts")
+#z_htseq_raw_counts <- left_join(z_htseq_raw_counts, python_ctrl_5, by = "Transcripts")
+#z_htseq_raw_counts <- left_join(z_htseq_raw_counts, python_sh81_1, by = "Transcripts")
+#z_htseq_raw_counts <- left_join(z_htseq_raw_counts, python_sh81_2, by = "Transcripts")
+#z_htseq_raw_counts <- left_join(z_htseq_raw_counts, python_sh81_3, by = "Transcripts")
+#z_htseq_raw_counts <- left_join(z_htseq_raw_counts, python_sh81_4, by = "Transcripts")
+#z_htseq_raw_counts <- left_join(z_htseq_raw_counts, python_sh81_5, by = "Transcripts")
+z_featurecount_raw_counts <- left_join(python_featurecount_ctrl_1, python_featurecount_ctrl_2, by = "Transcripts")
+z_featurecount_raw_counts <- left_join(z_featurecount_raw_counts, python_featurecount_ctrl_3, by = "Transcripts")
+z_featurecount_raw_counts <- left_join(z_featurecount_raw_counts, python_featurecount_ctrl_4, by = "Transcripts")
+z_featurecount_raw_counts <- left_join(z_featurecount_raw_counts, python_featurecount_ctrl_5, by = "Transcripts")
+z_featurecount_raw_counts <- left_join(z_featurecount_raw_counts, python_featurecount_sh81_1, by = "Transcripts")
+z_featurecount_raw_counts <- left_join(z_featurecount_raw_counts, python_featurecount_sh81_2, by = "Transcripts")
+z_featurecount_raw_counts <- left_join(z_featurecount_raw_counts, python_featurecount_sh81_3, by = "Transcripts")
+z_featurecount_raw_counts <- left_join(z_featurecount_raw_counts, python_featurecount_sh81_4, by = "Transcripts")
+z_featurecount_raw_counts <- left_join(z_featurecount_raw_counts, python_featurecount_sh81_5, by = "Transcripts")
+
+z_featurecount_number_of_motifs <- read.table("/home/jboom/lumc-work-storage/project_271/coverage_three_prime_utr/featurecount_AATAAA_CCYTCY_CWGGYC_REDO/table_featurecount_number_of_motifs.csv", header = TRUE, sep = ",")
+
+z_featurecount_raw_counts <- left_join(z_featurecount_raw_counts, z_featurecount_number_of_motifs, by = "Transcripts")
+z_featurecount_raw_counts <- z_featurecount_raw_counts[,c("Transcripts", "Number_Of_Motifs", "Ctrl_1", "Ctrl_2", "Ctrl_3", "Ctrl_4", "Ctrl_5", "Sh81_1", "Sh81_2", "Sh81_3", "Sh81_4", "Sh81_5")]
+
+#z_htseq_raw_counts_split <- z_htseq_raw_counts %>%
+#	separate(Transcripts, c("Transcripts", "Groups"))
+z_featurecount_raw_counts_split <- z_featurecount_raw_counts %>%
+	separate(Transcripts, c("Transcripts", "Groups"))
+
+#write.csv(z_htseq_raw_counts_split, file = "/home/jboom/lumc-work-storage/project_271/coverage_three_prime_utr/z_htseq_raw_counts_split.csv", row.names = FALSE)
+write.csv(z_featurecount_raw_counts_split, file = "/home/jboom/lumc-work-storage/project_271/coverage_three_prime_utr/featurecount_AATAAA_CCYTCY_CWGGYC_REDO/z_featurecount_raw_counts_split.csv", row.names = FALSE)
+
+#z_no_zero_htseq_raw_counts <- z_htseq_raw_counts[apply(z_htseq_raw_counts[,-1], 1, function(x) !all(x==0)),]
+#z_no_zero_featurecount_raw_counts <- z_featurecount_raw_counts[apply(z_featurecount_raw_counts[,-1], 1, function(x) !all(x==0)),]
+```

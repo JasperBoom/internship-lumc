@@ -1,0 +1,76 @@
+---
+    title: "transform_ratio_table"
+    author: "J Boom"
+    date: "`r format(Sys.time(), '%d %B %Y %T')`"
+    output:
+        md_document:
+            toc: true
+        html_document:
+            toc: true
+---
+
+# Loading libraries:
+```{r}
+library(tidyverse)
+library(dplyr)
+options(scipen = 100)
+```
+
+# Combine motif number and featurecount table:
+```{r}
+distal_proximal <- read.table("/home/jboom/lumc-work-storage/project_271/coverage_three_prime_utr/featurecount_3_motifs_normalized_total_read_count/motif_counts_split.csv", header = TRUE, sep = ",")
+corrected_count_table <- read.table("/home/jboom/lumc-work-storage/project_271/coverage_three_prime_utr/featurecount_3_motifs_normalized_total_read_count/featurecount_ratio_table_corrected.csv", header = TRUE, sep = ",")
+corrected_count_table_dp <- left_join(corrected_count_table, distal_proximal, by = "Transcripts")
+
+normalized_reads_table <- read.table("/home/jboom/lumc-work-storage/project_271/coverage_three_prime_utr/featurecount_3_motifs_normalized_total_read_count/featurecount_normalized_read_counts.csv", header = TRUE, sep = ",")
+normalized_reads_table[normalized_reads_table == 0] <- ""
+normalized_reads_table_reordered <- normalized_reads_table[,c("Transcripts", "Reads_Ctrl_1_Distal", "Reads_Ctrl_2_Distal", "Reads_Ctrl_3_Distal", "Reads_Ctrl_4_Distal", "Reads_Ctrl_5_Distal", "Reads_Ctrl_1_Proximal", "Reads_Ctrl_2_Proximal", "Reads_Ctrl_3_Proximal", "Reads_Ctrl_4_Proximal", "Reads_Ctrl_5_Proximal", "Reads_Sh81_1_Distal", "Reads_Sh81_2_Distal", "Reads_Sh81_3_Distal", "Reads_Sh81_4_Distal", "Reads_Sh81_5_Distal", "Reads_Sh81_1_Proximal", "Reads_Sh81_2_Proximal", "Reads_Sh81_3_Proximal", "Reads_Sh81_4_Proximal", "Reads_Sh81_5_Proximal")]
+
+transcript_filter_file = read.table("/home/jboom/lumc-work-storage/project_271/coverage_three_prime_utr/featurecount_3_motifs_normalized_total_read_count/filtered_transcript_ids.txt", header = TRUE)
+
+filtered_corrected_count_table_dp <- left_join(transcript_filter_file, corrected_count_table_dp, by = "Transcripts")
+```
+
+# Loading input files:
+```{r}
+annotation <- read.table("/home/jboom/lumc-work-storage/project_271/coverage_three_prime_utr/annotation.txt", header = TRUE, sep = "\t")
+colnames(annotation) <- c("Genes", "Transcripts", "Gene_Names", "Transcript_Biotypes")
+
+featurecount_total <- left_join(filtered_corrected_count_table_dp, annotation, by = "Transcripts")
+
+avg_weighted_fc <- read.table("/home/jboom/Develop/project-271-veredribosome/analysis/12_diffexpr/selected_transcripts_based_on_avg_weighted_fc.csv", header = TRUE, sep = ",")
+complete_avg_weighted_fc <- read.table("/home/jboom/Develop/project-271-veredribosome/analysis/12_diffexpr/avg_weighted_fc_from_tpms_plus_annotation_plus_original_tpms.csv", header = TRUE, sep = ",")
+
+fc_table <- avg_weighted_fc[,c("feature", "avg_weighted_fold_change")]
+colnames(fc_table) <- c("Transcripts", "Average_Weighted_Fold_Change")
+
+complete_fc_table <- complete_avg_weighted_fc[,c("feature", "avg_weighted_fold_change")]
+colnames(complete_fc_table) <- c("Transcripts", "Average_Weighted_Fold_Change_Complete_List")
+
+featurecount_total <- left_join(featurecount_total, fc_table, by = "Transcripts")
+featurecount_total <- left_join(featurecount_total, complete_fc_table, by = "Transcripts")
+featurecount_total <- left_join(featurecount_total, normalized_reads_table_reordered, by = "Transcripts")
+
+write.csv(featurecount_total, file = "/home/jboom/lumc-work-storage/project_271/coverage_three_prime_utr/featurecount_3_motifs_normalized_total_read_count/featurecount_3_motifs_normalized_corrected_plus_annotation.csv", row.names = FALSE)
+```
+
+```{r}
+# Filtered out: tr_c_gene and ig_c_gene
+featurecount_total_split <- split(featurecount_total, featurecount_total$Transcript_Biotypes)
+table_nonsense_mediated_decay <- featurecount_total_split[[1]]
+table_polymorphic_pseudogene <- featurecount_total_split[[2]]
+table_protein_coding <- featurecount_total_split[[3]]
+table_rest <- rbind(table_nonsense_mediated_decay, table_polymorphic_pseudogene)
+
+write.table(table_protein_coding, file = "/home/jboom/lumc-work-storage/project_271/coverage_three_prime_utr/featurecount_3_motifs_normalized_total_read_count/protein_coding.tsv", sep = "\t", row.names = FALSE)
+write.table(table_rest, file = "/home/jboom/lumc-work-storage/project_271/coverage_three_prime_utr/featurecount_3_motifs_normalized_total_read_count/remainder.tsv", sep = "\t", row.names = FALSE)
+```
+
+```{r}
+#utr_length_table_jasper <- read.table("/home/jboom/lumc-work-storage/project_271/manual_motif_finding/transcriptomic_approach/ensembl.103.three.prime.utr.single.line.lengths.tbl", header = TRUE, sep = "\t")
+#colnames(utr_length_table_jasper) <- c("Transcripts", "UTR_Lengths")
+#featurecount_test <- featurecount_total[,c("Transcripts", "Genes")]
+
+#test <- left_join(featurecount_test, utr_length_table_jasper, by = "Transcripts")
+#test1 <- test[complete.cases(test), ]
+```

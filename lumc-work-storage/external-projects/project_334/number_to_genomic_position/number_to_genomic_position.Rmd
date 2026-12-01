@@ -1,0 +1,139 @@
+---
+    title: "number_to_genomic_position"
+    author: "J Boom"
+    date: "`r format(Sys.time(), '%d %B %Y %T')`"
+    output:
+        md_document:
+            toc: true
+        html_document:
+            toc: true
+---
+
+# Loading libraries:
+```{r}
+library(data.table)
+library(tidyverse)
+```
+
+# Loading input files:
+```{r}
+table_2 <- read.table("/home/jboom/Develop/lumc-work-storage/dna_to_protein/number_to_genomic/Table2.csv", header = TRUE, sep = ",")
+table_2_annotation <- read.table("/home/jboom/Develop/lumc-work-storage/dna_to_protein/number_to_genomic/gtf_files/filteredAnnotationFileV99.csv", header = TRUE, sep = ",")
+
+table_5 <- read.table("/home/jboom/Develop/lumc-work-storage/dna_to_protein/number_to_genomic/Table5.csv", header = TRUE, sep = ",")
+table_5_annotation <- read.table("/home/jboom/Develop/lumc-work-storage/dna_to_protein/number_to_genomic/gtf_files/filteredAnnotationFileTALON.csv", header = TRUE, sep = ",")
+```
+
+# Generate new genomic positions table 2:
+```
+# Loop through all rows in the table_2 file.
+# Look for the annotation per row(transcript) in the table_2_annotation file.
+# Grab the start position and add the position number to it.
+# Paste a formatted genomic position into a temporary dataframe.
+
+# Old:
+# Based on strandedness: add or subtract the position number.
+# Paste a formatted genomic position into a temporary dataframe.
+```
+```{r}
+functionName2 <- function(oldTable, transcriptAnnotation){
+  updatedFirstColumn <- data.frame(matrix(ncol = 2, nrow = 0))
+  colnames(updatedFirstColumn) <- c("ID", "NewID")
+  listID <- as.data.frame(oldTable["ID"])
+  for(row in 1:nrow(listID)){
+    stringID <- listID[row,]
+    code <- sub("\\_.*", "", stringID)
+    position <- sub(".*_", "", stringID)
+    idAnnotation <- transcriptAnnotation[transcriptAnnotation$TranscriptID == code,]
+    genomicStart <- idAnnotation$Start
+    genomicEnd <- idAnnotation$End
+    direction <- idAnnotation$Strand
+    chromosome <- idAnnotation$Chromosome
+    adjustedPosition <- genomicStart + strtoi(position)
+    adjustedColumn <- paste("chr", chromosome, ":",adjustedPosition, sep = "")
+    updatedFirstColumn[row, ] <- c(stringID, adjustedColumn)
+  }
+  return(updatedFirstColumn)
+}
+
+#    if (direction == "+") {
+#      adjustedPosition <- genomicStart + strtoi(position)
+#      adjustedColumn <- paste("chr", chromosome, ":",adjustedPosition, sep = "")
+#    }
+#    else if (direction == "-") {
+#      adjustedPosition <- genomicEnd - strtoi(position)
+#      adjustedColumn <- paste("chr", chromosome, ":",adjustedPosition, sep = "")
+#    }
+
+newIDs_table2 <- functionName2(table_2, table_2_annotation)
+```
+
+# Generate new genomic positions table 5:
+```
+# Loop through all rows in the table_5 file.
+# Look for the annotation per row(transcript) in the table_5_annotation file.
+# Grab the start position and add the position number to it.
+# Paste a formatted genomic position into a temporary dataframe.
+
+# Old:
+# Based on strandedness: add or subtract the position number.
+# Paste a formatted genomic position into a temporary dataframe.
+```
+```{r}
+functionName5 <- function(oldTable, transcriptAnnotation){
+  updatedFirstColumn <- data.frame(matrix(ncol = 2, nrow = 0))
+  colnames(updatedFirstColumn) <- c("ID", "NewID")
+  listID <- as.data.frame(oldTable["ID"])
+  for(row in 1:nrow(listID)){
+    stringID <- listID[row,]
+    code <- sub("\\_.*", "", stringID)
+    position <- sub(".*_", "", stringID)
+    idAnnotation <- transcriptAnnotation[transcriptAnnotation$TranscriptID == code,]
+    genomicStart <- idAnnotation$Start
+    genomicEnd <- idAnnotation$End
+    direction <- idAnnotation$Strand
+    chromosome <- idAnnotation$Chromosome
+    adjustedPosition <- genomicStart + strtoi(position)
+    adjustedColumn <- paste(chromosome, ":",adjustedPosition, sep = "")
+    updatedFirstColumn[row, ] <- c(stringID, adjustedColumn)
+  }
+  return(updatedFirstColumn)
+}
+
+#    if (direction == "+") {
+#      adjustedPosition <- genomicStart + strtoi(position)
+#      adjustedColumn <- paste(chromosome, ":",adjustedPosition, sep = "")
+#    }
+#    else if (direction == "-") {
+#      adjustedPosition <- genomicEnd - strtoi(position)
+#      adjustedColumn <- paste(chromosome, ":",adjustedPosition, sep = "")
+#    }
+
+newIDs_table5 <- functionName5(table_5, table_5_annotation)
+```
+
+# Combine new and old tables:
+```{r}
+new_table_2 <- left_join(table_2, newIDs_table2, by = "ID")
+new_table_2_reformatted <- new_table_2[c("ID", "NewID", "gene_name", "transcript", "transcript_biotype", "cds_start", "cds_stop", "psite_from_start", "psite_region", "p_site_codon", "a_site_codon", "e_site_codon", "frame", "logFC", "PValue", "Enrichment.E._control", "Pvalue.E._control", "Enrichment.E._cytokines", "Pvalue.E._cytokines", "length..aa.", "protein_processed")]
+new_table_2_reformatted <- new_table_2_reformatted %>%
+  rename(genomic_position = "NewID")
+
+new_table_5 <- left_join(table_5, newIDs_table5, by = "ID")
+colnames(new_table_5)
+new_table_5_reformatted <- new_table_5[c("ID", "NewID", "gene_name", "transcript", "transcript_novelty", "p_site_codon", "a_site_codon", "e_site_codon", "logFC", "PValue", "Enrichment..E._control", "Pvalue.E._control", "Enrichment.E._cytokines", "Pvalue.E._cytokines", "length.aa.", "protein_processed")]
+new_table_5_reformatted <- new_table_5_reformatted %>%
+  rename(genomic_position = "NewID")
+```
+
+# Write to file:
+```{r}
+write_csv(new_table_2_reformatted, file = "Supplementary_Table_2_psites_transcriptome.csv")
+write_csv(new_table_5_reformatted, file = "Supplementary_Table_5_psites_nanopore.csv")
+```
+
+```
+# Additional information:
+# =======================
+# 
+```

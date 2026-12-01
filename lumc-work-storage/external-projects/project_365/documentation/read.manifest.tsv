@@ -1,0 +1,6 @@
+T0	stage1	batch1	/exports/sasc/project-365-nanopore-adenovirus-selas/src/04_filtering/filtered/T0_fastq_pass.filtered.fastq
+T1	stage2	batch1	/exports/sasc/project-365-nanopore-adenovirus-selas/src/04_filtering/filtered/T1_fastq_pass.filtered.fastq
+T2	stage3	batch1	/exports/sasc/project-365-nanopore-adenovirus-selas/src/04_filtering/filtered/T2_fastq_pass.filtered.fastq
+T3	stage4	batch1	/exports/sasc/project-365-nanopore-adenovirus-selas/src/04_filtering/filtered/T3_fastq_pass.filtered.fastq
+T4	stage5	batch1	/exports/sasc/project-365-nanopore-adenovirus-selas/src/04_filtering/filtered/T4_fastq_pass.filtered.fastq
+T5	stage6	batch1	/exports/sasc/project-365-nanopore-adenovirus-selas/src/04_filtering/filtered/T5_fastq_pass.filtered.fastq

@@ -1,0 +1,147 @@
+---
+    title: "number_to_genomic_position"
+    author: "J Boom"
+    date: "`r format(Sys.time(), '%d %B %Y %T')`"
+    output:
+        md_document:
+            toc: true
+        html_document:
+            toc: true
+---
+
+# Loading libraries:
+```{r}
+library(data.table)
+library(tidyverse)
+library(ensembldb)
+library(AnnotationHub)
+```
+
+# Loading input files:
+```{r}
+table_2 <- read.table("/home/jboom/Documents/supplementary_table 2_all_psites_n_47570.csv", header = TRUE, sep = ",")
+table_5 <- read.table("/home/jboom/Documents/supplementary_table 5_all_psites.csv", header = TRUE, sep = ",")
+```
+
+# Run test:
+```{r}
+#if (!requireNamespace("BiocManager", quietly = TRUE))
+#    install.packages("BiocManager")
+#BiocManager::install("EnsDb.Hsapiens.v86")
+
+#ah <- AnnotationHub()
+#query <- query(ah, c("EnsDb", "Hsapiens", "86"))
+
+#library(EnsDb.Hsapiens.v86)
+#edb <- EnsDb.Hsapiens.v86
+
+#rng_tx <- IRanges(start = c(282, 46), width = c(1, 1),
+#                  names = c("ENST00000282641", "ENST00000373993"))
+#rng_gnm <- transcriptToGenome(rng_tx, edb)
+
+#as.data.frame(rng_gnm)
+```
+
+# Extract transcript IDs and start sites from input table:
+```{r}
+tableToIDs <- function(oldTable){
+  vectorIDs <- c()
+  listID <- as.data.frame(oldTable["ID"])
+  for(row in 1:nrow(listID)){
+    stringID <- listID[row,]
+    code <- sub("\\_.*", "", stringID)
+    vectorIDs[row] <- code
+  }
+  return(vectorIDs)
+}
+
+tableToPositions <- function(oldTable){
+  vectorStartSites <- c()
+  listID <- as.data.frame(oldTable["ID"])
+  for(row in 1:nrow(listID)){
+    stringID <- listID[row,]
+    position <- sub(".*_", "", stringID)
+    vectorStartSites[row] <- position
+  }
+  return(vectorStartSites)
+}
+
+#test_table <- head(table_2, n = 5)
+#listIDs <- tableToIDs(test_table)
+#listStartSites <- tableToPositions(test_table)
+
+listIDs <- tableToIDs(table_2)
+listStartSites <- tableToPositions(table_2)
+```
+
+# Run ensembldb package:
+```{r}
+library(EnsDb.Hsapiens.v86)
+edb <- EnsDb.Hsapiens.v86
+
+rng_tx <- IRanges(start = as.numeric(listStartSites), width = c(1, 1), names = listIDs)
+rng_gnm <- transcriptToGenome(rng_tx, edb)
+
+results_ensemblDB <- as.data.frame(rng_gnm)
+```
+
+# Add new column:
+```{r}
+tableToColumn <- function(packageTable, oldTable){
+  updatedFirstColumn <- data.frame(matrix(ncol = 3, nrow = 0))
+  colnames(updatedFirstColumn) <- c("ID", "position", "check")
+  listID <- as.data.frame(oldTable["ID"])
+  intCount = 1
+  for(row in 1:nrow(listID)){
+    oldTableID <- listID[row,]
+    oldTableTranscriptID <- sub("\\_.*", "", oldTableID)
+    packageRow <- packageTable[intCount,]
+    packageTranscriptID <- as.character(packageRow["group_name"])
+    if (packageTranscriptID == oldTableTranscriptID) {
+      intCount = intCount + 1
+      packageChromosome <- as.character(packageRow["seqnames"])
+      packagePosition <- as.character(packageRow["start"])
+    } else {
+      packageChromosome <- "?"
+      packagePosition <- "?"
+    }
+    NEW_POSITION <- paste("chr", packageChromosome, ":", packagePosition, sep = "")
+    updatedFirstColumn[row, ] <- c(oldTableID, NEW_POSITION, packageTranscriptID)
+  }
+  return(updatedFirstColumn)
+}
+
+#test1 <- head(results_ensemblDB, n = 5)
+#test2 <- head(table_2, n = 5)
+#newTable <- tableToColumn(test1, test2)
+
+newTable <- tableToColumn(results_ensemblDB, table_2)
+newTableTrimmed <- newTable[c("ID", "position")]
+```
+
+# Combine tables:
+```{r}
+new_table_2 <- left_join(table_2, newTableTrimmed, by = "ID")
+new_table_2_reformatted <- new_table_2[c("ID", "position", "gene_name", "transcript", "transcript_biotype", "cds_start", "cds_stop", "psite_from_start", "psite_region", "p_site_codon", "a_site_codon", "e_site_codon", "frame", "logFC", "PValue", "Enrichment.E._control", "Pvalue.E._control", "Enrichment.E._cytokines", "Pvalue.E._cytokines", "length..aa.", "protein_processed")]
+```
+
+# Write to file:
+```{r}
+write_csv(new_table_2_reformatted, file = "Supplementary_Table_2_psites_transcriptome.csv")
+```
+
+```
+#########################
+# Additional information:
+#     Errors for certain transcripts.
+#     Can't use for TALON IDs.
+#     https://www.bioconductor.org/packages/release/bioc/vignettes/ensembldb/inst/doc/coordinate-mapping.html
+#
+#     if (!requireNamespace("BiocManager", quietly = TRUE))
+#         install.packages("BiocManager")
+#     BiocManager::install("ensembldb")
+#     if (!requireNamespace("BiocManager", quietly = TRUE))
+#         install.packages("BiocManager")
+#     BiocManager::install("AnnotationHub")
+#########################
+```
