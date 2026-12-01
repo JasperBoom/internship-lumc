@@ -1,7 +1,15 @@
-# Slide 1:
+# TALON Abundance Issue Speaker Notes
+These are the speaker notes for slides 1 to 12 of
+[talon-abundance-issue.pptx](talon-abundance-issue.pptx), last modified on 17
+February 2021. The closing slide 13 has no notes. The talk describes how the
+validation of novel transcripts from the BioWDL TALON pipeline revealed a
+transcript with a surprisingly high abundance in project 334, and which other
+tools were tried on the same data.
+
+## Slide 1
 Good morning everyone.
 I have a short presentation for you today.
-I would like to discuss a issue we have run into during a currently
+I would like to discuss an issue we have run into during a currently
 running project.
 We had a presentation from Sofia about this project last November.
 
@@ -9,7 +17,7 @@ After first submission of the research paper, we got feedback about extra
 validation of our identified novel transcripts.
 During this validation we ran into this issue.
 
-# Slide 2:
+## Slide 2
 First a bit of background.
 The RNA data we used is from Nanopore DirectRNA sequencing.
 We have 6 human samples.
@@ -29,40 +37,42 @@ Cytokines and Control.
 And based on the average abundance within the two groups per transcript,
 we remove transcripts below an abundance of 10 reads.
 
-Lastly, we filtered out transcripts with a ISM category.
+Lastly, we filtered out transcripts with an ISM category.
 
-# Slide 3:
-This left us with a list of transcripts which were analyzed by Sofia.
-She came back to use with a particularly interesting transcript which is
+## Slide 3
+This left us with a list of transcripts which were analysed by Sofia.
+She came back to us with a particularly interesting transcript which is
 located in front of this insulin gene.
 This transcript had an abundance of at least 100 reads in almost every sample.
 
-# Slide 4:
+## Slide 4
 This transcript was found among a highly expressed annotated gene.
 So we had to isolate the actual reads assigned to the transcript first.
 
-# Slide 5:
+## Slide 5
 Which gave us a rather disappointing image.
-The BAM file I have loaded into IGV now exists out of all reads that were
+The BAM file I have loaded into IGV now consists of all reads that were
 assigned to the novel transcript in a single sample.
 We noticed that no read in the BAM file matched the transcript start to end.
-And we noticed that a lot of reads assigned didn’t actually cover the novel transcript nicely.
+And we noticed that a lot of reads assigned didn’t actually cover the novel
+transcript nicely.
 
 Because of these findings we contacted the authors of the TALON tool.
 
-# Slide 6:
+## Slide 6
 We were able to identify two reads responsible for the initial
 generation of the transcript.
-One read responsible for the start, which also resembled the transcript the most.
+One read responsible for the start, which also resembled the transcript the
+most.
 And one read responsible for the exact end of the transcript.
 
-# Slide 7:
+## Slide 7
 Now we were still wondering how the abundance could be relatively high.
 A lot of the reads assigned to this novel transcript only match the end.
 And actually extend far beyond, matching the annotated insulin gene,
 but without correct splicing.
 
-# Slide 8:
+## Slide 8
 Through discussion with the TALON developers they mentioned
 the “5p” and “3p” arguments.
 These can be set during the run of TALON.
@@ -74,12 +84,12 @@ can see those set thresholds are being exceeded in quite a lot of cases.
 
 We reported these findings and the TALON devs are currently investigating them.
 
-# Slide 9:
+## Slide 9
 Because the communication with the TALON developers was taking some time.
 We decided to test two other tools with a similar function.
 
 The first is SQANTI3.
-I have mentioned this tool before because of TALONs link with SQANTI.
+I have mentioned this tool before because of TALON's link with SQANTI.
 
 The most interesting test here was with CupCake.
 This is a toolset that the developers of SQANTI3 provide.
@@ -94,19 +104,19 @@ For example:
 We noticed that CupCake also merged shorter reads into large transcripts.
 In this case reads displaying 2 or 3 exons were being added to a
 6 exon transcript.
-This was not a behavior we were hoping to see here.
+This was not a behaviour we were hoping to see here.
 
 We couldn’t detect the same novel transcript with SQANTI.
 
-# Slide 10:
+## Slide 10
 So we also tried a pipeline developed by Oxford Nanopore.
 
 This is a snakemake pipeline that uses minimap2 for alignment,
-and STRINGTIE in long-read mode for transcript assembly.
+and StringTie in long-read mode for transcript assembly.
 
 We also couldn’t detect the novel transcript using this pipeline.
 
-# Slide 11:
+## Slide 11
 During our discussions with the TALON devs and the running of the other tools.
 Sofia performed validation of the transcripts in the lab.
 These results were much better.
@@ -119,9 +129,13 @@ within the detected transcript.
 
 These primers are now being used for sequencing with Sanger.
 
-# Slide 12:
+## Slide 12
 Discussions with the TALON devs are still ongoing.
 Laboratory tests were promising.
 
 Transcript exact start and end locations still uncertain but the
 transcript does seem to exist.
+
+--------------------
+
+Copyright 2019-2026 Jasper Boom. All rights reserved. See LICENSE.md.

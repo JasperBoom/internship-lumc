@@ -44,7 +44,7 @@ Abstractly, we denote the extent of the query in ZMW read as [qStart, qEnd)
 and the extent of the aligned subinterval as [aStart, aEnd) The following
 graphic illustrates these intervals:
 
-![qCoordiantes.png](https://github.com/JasperBoom/lumc-work-storage/blob/master/isoSeq3/imagesReadme/qCoordiantes.png)
+![qCoordiantes.png](images/q-coordinates.png)
 
 In our BAM files, the qStart, qEnd are contained in the qs and qe tags,
 (and reflected in the QNAME); the bounds of the aligned query in the ZMW
@@ -74,7 +74,7 @@ files use the more explicit ops "X" (BAM_CDIFF) and "=" (BAM_CEQUAL). PacBio
 software will abort if BAM_CMATCH is found in a CIGAR field.
 
 ## BAM filename conventions:
-![fileNaming.png](https://github.com/JasperBoom/lumc-work-storage/blob/master/isoSeq3/imagesReadme/fileNaming.png)
+![fileNaming.png](images/file-naming.png)
 
 Data in a subreads.bam file should be analysis ready, meaning that all of the
 data present is expected to be useful for down-stream analyses. Any subreads
@@ -120,7 +120,7 @@ To facilitate such algorithms, we furnish the cx bitmask tag for subread
 records. The cx value is calculated by binary OR-ing together values from
 this flags enum:
 
-![contextFlags.png](https://github.com/JasperBoom/lumc-work-storage/blob/master/isoSeq3/imagesReadme/contextFlags.png)
+![contextFlags.png](images/context-flags.png)
 
 Orientation of a subread (designated by one of the mutually exclusive
 FORWARD_PASS or REVERSE_PASS bits) can be reckoned only if either the adapters
@@ -141,8 +141,6 @@ adapters or barcodes at the ends.
 This tag is mandatory for subread records, but will be absent from non-subread
 records (scraps, ZMW read, CCS read, etc.)
 
-![picture]()
-
 ## Barcode analysis:
 In multiplexed workflows, we record per-subread tags representing the barcode
 call and a score representing the confidence of that call. The actual data used
@@ -150,8 +148,6 @@ to inform the barcode calls—the barcode sequences and associated pulse
 features—will be retained in the associated scraps.bam file, so that bam2bam
 can be used at a later time to reconstitute the full-length ZMW reads in order,
 for example, to repeat barcode calling with different options.
-
-![picture]()
 
 * Both the bc and bq tags are calculated per-ZMW, so every subread belonging to
   a given ZMW should share identical bc and bq values. The tags are also
