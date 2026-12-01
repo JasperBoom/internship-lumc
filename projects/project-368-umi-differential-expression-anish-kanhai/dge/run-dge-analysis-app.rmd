@@ -180,3 +180,7 @@ results_FPKM <- getFPKM(samples_names, raw_counts_removed_stats, feature_lengths
 ```{r}
 write.csv(results_FPKM, file="fpkm.csv", row.names = FALSE)
 ```
+
+--------------------
+
+Copyright 2019-2026 Jasper Boom. All rights reserved. See LICENSE.md.

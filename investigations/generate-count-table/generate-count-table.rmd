@@ -82,9 +82,8 @@ write.csv(table_count_table_plus_information, "GSE96058_interesting_samples_with
 #colnames(table_gse96058)[1] <- "Gene"
 ```
 
-<!--
-#########################
-# Additional information:
+# Notes:
+```
 #     sudo apt-get install libxml2-dev
 #     sudo apt-get install libssl-dev
 #     sudo apt-get install libcurl4-openssl-dev
@@ -93,5 +92,8 @@ write.csv(table_count_table_plus_information, "GSE96058_interesting_samples_with
 #     install.packages("rvest")
 #     install.packages("tidyverse")
 #     install.packages("ggpubr")
-#########################
--->
+```
+
+--------------------
+
+Copyright 2019-2026 Jasper Boom. All rights reserved. See LICENSE.md.

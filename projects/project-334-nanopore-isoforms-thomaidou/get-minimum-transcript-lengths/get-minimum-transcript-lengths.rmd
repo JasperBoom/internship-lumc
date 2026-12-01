@@ -93,8 +93,6 @@ minimum_transcripts_dataframe <- isolate_transcript_length(table_annotation, uni
 write.csv(minimum_transcripts_dataframe, file = "minimum_lengths_transcript_biotypes_ensembl_102.csv", row.names = FALSE)
 ```
 
-```
-# Additional information:
-# =======================
-# 
-```
+--------------------
+
+Copyright 2019-2026 Jasper Boom. All rights reserved. See LICENSE.md.

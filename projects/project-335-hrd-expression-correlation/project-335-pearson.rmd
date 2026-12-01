@@ -200,9 +200,6 @@ A26E_01_plot <- ggscatter(colnames_fpkm_duplicates, x = "TCGA.A7.A26E.01A", y = 
 #dev.off()
 ```
 
-<!--
-#########################
-# Additional information:
-#
-#########################
--->
+--------------------
+
+Copyright 2019-2026 Jasper Boom. All rights reserved. See LICENSE.md.

@@ -285,10 +285,13 @@ cpm_output_dedup_combined <- left_join(cpm_output_dedup_dt, v102_annotation_filt
 write.csv(cpm_output_dedup_combined, file="cpm_rnaseq_pipeline_deduplication.csv", row.names = FALSE)
 ```
 
+# Notes:
 ```
-# Additional information:
-# =======================
 # if (!requireNamespace("BiocManager", quietly = TRUE))
 #     install.packages("BiocManager")
 # BiocManager::install("edgeR")
 ```
+
+--------------------
+
+Copyright 2019-2026 Jasper Boom. All rights reserved. See LICENSE.md.

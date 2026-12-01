@@ -487,3 +487,7 @@ write.table(before_normalization_full_table, file = "/exports/sasc/project-367-P
 ```{r}
 write.table(before_normalization_full_table_filtered, file = "/exports/sasc/project-367-Page-DNA-AnneFleur/src/02_ngs_data/R/Before_Normalization_Filtered_All_Samples.tsv", row.names = FALSE, sep = "\t", quote = FALSE)
 ```
+
+--------------------
+
+Copyright 2019-2026 Jasper Boom. All rights reserved. See LICENSE.md.

@@ -130,9 +130,8 @@ new_table_2_reformatted <- new_table_2[c("ID", "position", "gene_name", "transcr
 write_csv(new_table_2_reformatted, file = "Supplementary_Table_2_psites_transcriptome.csv")
 ```
 
+# Notes:
 ```
-#########################
-# Additional information:
 #     Errors for certain transcripts.
 #     Can't use for TALON IDs.
 #     https://www.bioconductor.org/packages/release/bioc/vignettes/ensembldb/inst/doc/coordinate-mapping.html
@@ -143,5 +142,8 @@ write_csv(new_table_2_reformatted, file = "Supplementary_Table_2_psites_transcri
 #     if (!requireNamespace("BiocManager", quietly = TRUE))
 #         install.packages("BiocManager")
 #     BiocManager::install("AnnotationHub")
-#########################
 ```
+
+--------------------
+
+Copyright 2019-2026 Jasper Boom. All rights reserved. See LICENSE.md.

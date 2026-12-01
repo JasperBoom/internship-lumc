@@ -191,9 +191,6 @@ final_output_no_ism_output <- final_output_no_ism[,c("gene_ID", "transcript_ID")
 write.csv(final_output_no_ism_output, file = "transcript_ids_filtered_on_read_threshold_10_no_ism_length_minimum_10.csv", row.names = FALSE)
 ```
 
-```
-#########################
-# Additional information:
-#  
-#########################
-```
+--------------------
+
+Copyright 2019-2026 Jasper Boom. All rights reserved. See LICENSE.md.

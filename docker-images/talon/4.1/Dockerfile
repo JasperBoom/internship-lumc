@@ -1,3 +1,5 @@
+# Copyright 2019-2026 Jasper Boom. All rights reserved. See LICENSE.md.
+
 # Base image:
 FROM biocontainers/biocontainers:v1.0.0_cv5
 
@@ -55,12 +57,10 @@ USER biodocker
 
 WORKDIR /data/
 
-#########################
-# Additional information:
+# Notes:
 #                               talon.py --> talon
 #           initialize_talon_database.py --> initialize_talon_database
 # create_abundance_file_from_database.py --> create_abundance_file_from_database
 #            create_GTF_from_database.py --> create_GTF_from_database
 #        map_antisense_genes_to_sense.py --> map_antisense_genes_to_sense
 #                  summarize_datasets.py --> summarize_datasets
-#########################

@@ -1,4 +1,5 @@
 #!/usr/bin/env bash
+# Copyright 2019-2026 Jasper Boom. All rights reserved. See LICENSE.md.
 
 #SBATCH --job-name="Alignment"
 #SBATCH --mem=40G

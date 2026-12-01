@@ -45,9 +45,6 @@ total_two$compare <- ifelse(total_two$python_script != total_two$new_103_leon, "
 	                ifelse(total_two$python_script == total_two$new_103_leon, "TRUE", "DEFAULT"))
 ```
 
-```
-#########################
-# Additional information:
-# 
-#########################
-```
+--------------------
+
+Copyright 2019-2026 Jasper Boom. All rights reserved. See LICENSE.md.

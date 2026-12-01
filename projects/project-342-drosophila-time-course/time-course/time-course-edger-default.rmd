@@ -94,9 +94,8 @@ fit <- glmQLFit(y, design, robust=TRUE)
 plotQLDisp(fit)
 ```
 
+# Notes:
 ```
-# Additional information:
-# =======================
 # https://www.bioconductor.org/packages/release/bioc/vignettes/edgeR/inst/doc/edgeRUsersGuide.pdf
 #
 # if (!requireNamespace("BiocManager", quietly = TRUE))
@@ -106,3 +105,7 @@ plotQLDisp(fit)
 # install.packages("tidyverse")
 # install.packages("gtools")
 ```
+
+--------------------
+
+Copyright 2019-2026 Jasper Boom. All rights reserved. See LICENSE.md.

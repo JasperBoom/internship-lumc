@@ -362,3 +362,7 @@ write.csv(z_featurecount_raw_counts_split, file = "/home/jboom/lumc-work-storage
 #z_no_zero_htseq_raw_counts <- z_htseq_raw_counts[apply(z_htseq_raw_counts[,-1], 1, function(x) !all(x==0)),]
 #z_no_zero_featurecount_raw_counts <- z_featurecount_raw_counts[apply(z_featurecount_raw_counts[,-1], 1, function(x) !all(x==0)),]
 ```
+
+--------------------
+
+Copyright 2019-2026 Jasper Boom. All rights reserved. See LICENSE.md.

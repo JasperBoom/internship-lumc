@@ -32,9 +32,12 @@ genes_to_keep <- filterByExpr(dge_list)
 dge_list <- dge_list[keep,,keep.lib.sizes=FALSE]
 ```
 
+# Notes:
 ```
-# Additional information:
-# =======================
 # ADAMTS5 = ENSG00000154736
 # IL11 = ENSG00000095752
 ```
+
+--------------------
+
+Copyright 2019-2026 Jasper Boom. All rights reserved. See LICENSE.md.

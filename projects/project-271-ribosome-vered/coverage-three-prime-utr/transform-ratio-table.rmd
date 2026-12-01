@@ -55,3 +55,7 @@ write.csv(featurecount_total, file = "/home/jboom/lumc-work-storage/project_271/
 #test <- left_join(featurecount_test, utr_length_table_jasper, by = "Transcripts")
 #test1 <- test[complete.cases(test), ]
 ```
+
+--------------------
+
+Copyright 2019-2026 Jasper Boom. All rights reserved. See LICENSE.md.

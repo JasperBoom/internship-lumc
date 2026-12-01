@@ -1,3 +1,5 @@
+# Copyright 2019-2026 Jasper Boom. All rights reserved. See LICENSE.md.
+
 # Base image:
 FROM python:3.7-slim
 
@@ -34,7 +36,5 @@ RUN apt-get clean all && \
     apt-get purge && \
     rm -rf /var/lib/apt/lists/* /tmp/* /var/tmp/*
 
-#########################
-# Additional information:
+# Notes:
 #     talon_generate_report not working due to R dependencies.
-#########################

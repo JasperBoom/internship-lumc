@@ -45,3 +45,7 @@ write.table(annotated_raw_counts_104416_protein_coding, file = "annotated_raw_co
 write.table(annotated_raw_counts_american, file = "annotated_raw_counts_american.tsv", sep = "\t", row.names = FALSE)
 write.table(annotated_raw_counts_american_protein_coding, file = "annotated_raw_counts_american_protein_coding.tsv", sep = "\t", row.names = FALSE)
 ```
+
+--------------------
+
+Copyright 2019-2026 Jasper Boom. All rights reserved. See LICENSE.md.

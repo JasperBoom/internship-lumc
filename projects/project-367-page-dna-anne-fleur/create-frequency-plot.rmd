@@ -191,3 +191,7 @@ plot_group_1
 plot_group_2
 plot_group_3
 ```
+
+--------------------
+
+Copyright 2019-2026 Jasper Boom. All rights reserved. See LICENSE.md.

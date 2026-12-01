@@ -132,9 +132,8 @@ for(i in 1:13) {
 }
 ```
 
+# Notes:
 ```
-# Additional information:
-# =======================
 # if (!requireNamespace("BiocManager", quietly = TRUE))
 #     install.packages("BiocManager")
 # BiocManager::install("org.Dm.eg.db")
@@ -142,3 +141,7 @@ for(i in 1:13) {
 # install.packages("tidyverse")
 # install.packages("gtools")
 ```
+
+--------------------
+
+Copyright 2019-2026 Jasper Boom. All rights reserved. See LICENSE.md.

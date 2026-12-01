@@ -24,3 +24,7 @@ colnames(quantification) <- c("Isoforms", "mon3619_control_batch1", "mon3618_cyt
 new_table <- left_join(novel_isoforms, quantification, by = "Isoforms")
 write.csv(new_table, file = "novel_isoforms_with_counts.csv", row.names = FALSE)
 ```
+
+--------------------
+
+Copyright 2019-2026 Jasper Boom. All rights reserved. See LICENSE.md.

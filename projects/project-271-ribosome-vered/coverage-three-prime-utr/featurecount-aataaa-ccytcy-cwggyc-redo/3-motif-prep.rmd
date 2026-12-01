@@ -91,3 +91,7 @@ featurecount_total <- left_join(featurecount_ctrl, featurecount_sh81, by = "Moti
 ```{r}
 write.csv(featurecount_total, file = "/home/jboom/lumc-work-storage/project_271/coverage_three_prime_utr/featurecount_AATAAA_CCYTCY_CWGGYC_REDO/featurecount_AATAAA_CCYTCY_CWGGYC_raw_counts.csv", row.names = FALSE)
 ```
+
+--------------------
+
+Copyright 2019-2026 Jasper Boom. All rights reserved. See LICENSE.md.

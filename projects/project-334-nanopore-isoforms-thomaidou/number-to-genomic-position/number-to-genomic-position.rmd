@@ -132,8 +132,6 @@ write_csv(new_table_2_reformatted, file = "Supplementary_Table_2_psites_transcri
 write_csv(new_table_5_reformatted, file = "Supplementary_Table_5_psites_nanopore.csv")
 ```
 
-```
-# Additional information:
-# =======================
-# 
-```
+--------------------
+
+Copyright 2019-2026 Jasper Boom. All rights reserved. See LICENSE.md.

@@ -1,18 +1,5 @@
 #!/usr/bin/env bash
-
-# Copyright (C) 2018 Jasper Boom
-
-# This program is free software: you can redistribute it and/or modify
-# it under the terms of the GNU Affero General Public License version 3 as
-# published by the Free Software Foundation.
-
-# This program is distributed in the hope that it will be useful,
-# but WITHOUT ANY WARRANTY; without even the implied warranty of
-# MERCHANTABILITY or FITNESS FOR A PARTICULAR PURPOSE. See the
-# GNU Affero General Public License for more details.
-
-# You should have received a copy of the GNU Affero General Public License
-# along with this program. If not, see <https://www.gnu.org/licenses/>.
+# Copyright 2019-2026 Jasper Boom. All rights reserved. See LICENSE.md.
 
 #########################
 # Remove first couple of lines from gtf:
@@ -101,8 +88,3 @@ python3 /home/jboom/lumc-work-storage/project_271/manual_motif_finding/transcrip
 #python3 /home/jboom/lumc-work-storage/project_271/manual_motif_finding/transcriptomic_approach/check_motifs.py \
 #    --input /home/jboom/lumc-work-storage/project_271/manual_motif_finding/transcriptomic_approach/test.fa \
 #    --length /home/jboom/lumc-work-storage/project_271/manual_motif_finding/transcriptomic_approach/ensembl.103.three.prime.utr.single.line.lengths.tbl
-
-#########################
-# Additional information:
-# 
-#########################

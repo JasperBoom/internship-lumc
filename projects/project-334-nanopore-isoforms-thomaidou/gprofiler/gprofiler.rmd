@@ -69,9 +69,12 @@ test_gostplot <- gostplot(
 test_gostplot
 ```
 
+# Notes:
 ```
-# Additional information:
-# =======================
 # install.packages("gprofiler2")
 # install.packages("gdata")
 ```
+
+--------------------
+
+Copyright 2019-2026 Jasper Boom. All rights reserved. See LICENSE.md.

@@ -1,3 +1,5 @@
+# Copyright 2019-2026 Jasper Boom. All rights reserved. See LICENSE.md.
+
 # Base image:
 FROM biocontainers/biocontainers:v1.0.0_cv5
 
@@ -34,8 +36,3 @@ RUN apt-get clean all && \
 USER biodocker
 
 WORKDIR /data/
-
-#########################
-# Additional information:
-# 
-#########################

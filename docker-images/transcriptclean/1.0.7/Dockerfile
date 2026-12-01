@@ -1,3 +1,5 @@
+# Copyright 2019-2026 Jasper Boom. All rights reserved. See LICENSE.md.
+
 # Base image:
 FROM biocontainers/biocontainers:v1.0.0_cv5
 
@@ -55,11 +57,9 @@ USER biodocker
 
 WORKDIR /data/
 
-#########################
-# Additional information:
+# Notes:
 #            TranscriptClean.py --> TranscriptClean
 #           clean_splice_jns.py --> clean_splice_jns
 #           get_SJs_from_gtf.py --> get_SJs_from_gtf
 # get_corrected_SJs_from_log.py --> get_corrected_SJs_from_log
 #  get_TranscriptClean_stats.sh --> get_TranscriptClean_stats
-#########################

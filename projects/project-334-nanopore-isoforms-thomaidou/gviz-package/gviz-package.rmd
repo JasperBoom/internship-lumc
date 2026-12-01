@@ -70,9 +70,8 @@ plotTracks(list(talon_itrack, talon_gtrack, talon_atrack))
 #plotTracks(list(talon_itrack, talon_gtrack, talon_atrack), from = 0, to = 100000)
 ```
 
+# Notes:
 ```
-# Additional information:
-# =======================
 # sudo apt-get install libxml2-dev
 # sudo apt-get install libssl-dev
 # sudo apt-get install libcurl4-openssl-dev
@@ -87,3 +86,7 @@ plotTracks(list(talon_itrack, talon_gtrack, talon_atrack))
 # BiocManager::install("GenomicRanges")
 # BiocManager::install("Gviz")
 ```
+
+--------------------
+
+Copyright 2019-2026 Jasper Boom. All rights reserved. See LICENSE.md.

@@ -1,18 +1,5 @@
 #!/usr/bin/env bash
-
-# Copyright (C) 2018 Jasper Boom
-
-# This program is free software: you can redistribute it and/or modify
-# it under the terms of the GNU Affero General Public License version 3 as
-# published by the Free Software Foundation.
-
-# This program is distributed in the hope that it will be useful,
-# but WITHOUT ANY WARRANTY; without even the implied warranty of
-# MERCHANTABILITY or FITNESS FOR A PARTICULAR PURPOSE. See the
-# GNU Affero General Public License for more details.
-
-# You should have received a copy of the GNU Affero General Public License
-# along with this program. If not, see <https://www.gnu.org/licenses/>.
+# Copyright 2019-2026 Jasper Boom. All rights reserved. See LICENSE.md.
 
 #########################
 # Get transcript sequences (transcriptome):
@@ -31,8 +18,7 @@
     -F \
     -v
 
-#########################
-# Additional information:
+# Notes:
 #     TRANSCRIPT OF INTEREST: TALONT000709680 - PSMB9 chr6:32854192-32859585
 #     NOVEL TALON EXON:                               chr6:32854192-32856205
 #
@@ -71,4 +57,3 @@
 #
 #     PSMB9: 32856097-32854289=1808
 #     HLA-C: 31270210-31270085=125
-#########################

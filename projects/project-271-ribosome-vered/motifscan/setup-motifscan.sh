@@ -1,18 +1,5 @@
 #!/usr/bin/env bash
-
-# Copyright (C) 2018 Jasper Boom
-
-# This program is free software: you can redistribute it and/or modify
-# it under the terms of the GNU Affero General Public License version 3 as
-# published by the Free Software Foundation.
-
-# This program is distributed in the hope that it will be useful,
-# but WITHOUT ANY WARRANTY; without even the implied warranty of
-# MERCHANTABILITY or FITNESS FOR A PARTICULAR PURPOSE. See the
-# GNU Affero General Public License for more details.
-
-# You should have received a copy of the GNU Affero General Public License
-# along with this program. If not, see <https://www.gnu.org/licenses/>.
+# Copyright 2019-2026 Jasper Boom. All rights reserved. See LICENSE.md.
 
 #####################
 # Install motif scan:
@@ -85,8 +72,6 @@ grep -P "\tthree_prime_utr\t" /exports/sasc/project-271-VeredRibosome/src/09_mot
     awk -F $'\t' 'BEGIN { OFS=FS } { print $1,$2-1,$3,$10,".",$4,$14,$16,$18 }' | \
     sort -k1,1 -k2,2n > /exports/sasc/project-271-VeredRibosome/src/09_motifscan/Homo_sapiens.GRCh38.94.bed
 
-#########################
-# Additional information:
+# Notes:
 #     Change "three_prime_utr" to "transcript" or "gene" for example.
 #     https://bioinformatics.sciberg.com/2018/10/15/converting-gtf-file-into-bed-file/
-#########################

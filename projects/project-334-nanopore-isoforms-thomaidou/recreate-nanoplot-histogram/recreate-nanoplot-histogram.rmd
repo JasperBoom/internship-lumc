@@ -48,9 +48,6 @@ ggplot(control, aes(x, fill = label)) +
   scale_fill_manual(values = c("coral1", "coral2", "coral3"))
 ```
 
-<!--
-#########################
-# Additional information:
-#
-#########################
--->
+--------------------
+
+Copyright 2019-2026 Jasper Boom. All rights reserved. See LICENSE.md.

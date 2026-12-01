@@ -1,18 +1,5 @@
 #!/usr/bin/env bash
-
-# Copyright (C) 2018 Jasper Boom
-
-# This program is free software: you can redistribute it and/or modify
-# it under the terms of the GNU Affero General Public License version 3 as
-# published by the Free Software Foundation.
-
-# This program is distributed in the hope that it will be useful,
-# but WITHOUT ANY WARRANTY; without even the implied warranty of
-# MERCHANTABILITY or FITNESS FOR A PARTICULAR PURPOSE. See the
-# GNU Affero General Public License for more details.
-
-# You should have received a copy of the GNU Affero General Public License
-# along with this program. If not, see <https://www.gnu.org/licenses/>.
+# Copyright 2019-2026 Jasper Boom. All rights reserved. See LICENSE.md.
 
 #SBATCH --job-name="basecalling_T0_gpu"
 #SBATCH --mem=50G
@@ -70,10 +57,8 @@ module add library/cuda/11.2
 #    --nested_output_folder # If flagged output fastq files will be written to a nested folder structure, based on: protocol_group/sample/protocol/qscore_pass_fail/barcode_arrangement/ \
 #    --verbose_logs # Enable verbose logs.
 
-#########################
-# Additional information:
+# Notes:
 #     --as_gpu_runners_per_device # Number of runners per GPU device for adapter scaling.
 #     --gpu_runners_per_device # Number of runners per GPU device.
 #     --barcode_kits # Space separated list of barcoding kit(s) or expansion kit(s) to detect against. Must be in double quotes.
 #     --fast5_out # Choice of whether to do fast5 output.
-#########################

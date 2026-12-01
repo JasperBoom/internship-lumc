@@ -209,3 +209,6 @@ heatmap.2(ngroup2_rownames_plus_one_log_matrix_top, dendrogram = "none", scale =
 heatmap.2(ngroup3_rownames_plus_one_log_matrix_top, dendrogram = "none", scale = "none", distfun = dist, trace = "none", main = "D2-MDX", srtCol = 45, cexRow = 0.9, cexCol = 0.9, key.title = "Color Key", labRow = FALSE)
 ```
 
+--------------------
+
+Copyright 2019-2026 Jasper Boom. All rights reserved. See LICENSE.md.

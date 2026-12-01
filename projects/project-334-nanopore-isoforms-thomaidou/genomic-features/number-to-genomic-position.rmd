@@ -224,9 +224,8 @@ new_table_5_reformatted <- new_table_5[c("ID", "NewID", "gene_name", "transcript
 write_csv(new_table_5_reformatted, file = "Supplementary_Table_5_psites_transcriptome.csv")
 ```
 
+# Notes:
 ```
-#########################
-# Additional information:
 #     https://bioconductor.org/packages/release/bioc/html/GenomicFeatures.html
 #     https://www.biostars.org/p/251076/
 #
@@ -236,5 +235,8 @@ write_csv(new_table_5_reformatted, file = "Supplementary_Table_5_psites_transcri
 #     if (!requireNamespace("BiocManager", quietly = TRUE))
 #         install.packages("BiocManager")
 #     BiocManager::install("BSgenome")
-#########################
 ```
+
+--------------------
+
+Copyright 2019-2026 Jasper Boom. All rights reserved. See LICENSE.md.
