@@ -3,9 +3,10 @@
 - Rotate the European Genome-phenome Archive (EGA) password used in
   [project 307](projects/project-307-rnaseq-karoly/README.md) and tell
   anyone else who uses that account. The login and a download ticket
-  identifier are redacted in the working tree, but earlier commits and
-  GitHub's pull request references still hold them until the history has
-  been rewritten.
+  identifier are redacted in every commit, but GitHub still holds the old
+  commits behind the pull request references `refs/pull/1/head` and
+  `refs/pull/2/head`. A push cannot change them, so treat the password as
+  exposed. Removing them needs GitHub Support or a new repository.
 - Review the original HPC paths, Conda environments, Slurm settings and
   external datasets before running any script on another system. The shell
   scripts keep the absolute paths and the script names they had when they
