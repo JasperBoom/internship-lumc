@@ -31,7 +31,7 @@ File                                                                            
 ## Requirements And Usage
 The scripts keep the absolute HPC paths, Conda environments and Slurm
 settings they had when they were run, so they are a record of the work rather
-than commands that run in place. See [hpc.md](../../../docs/hpc.md).
+than commands that run in place. See [HPC.md](../../../docs/HPC.md).
 
 The scripts feed each other in the order below. Paths are relative to
 `/exports/sasc/project-365-nanopore-adenovirus-selas/` on the HPC.

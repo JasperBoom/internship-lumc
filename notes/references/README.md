@@ -8,17 +8,17 @@ recorded. Third-party materials remain subject to their own terms; see
 ## File Overview
 File                                             | Purpose
 ------------------------------------------------ | ---------------------------------------------------------------------------------------------------------------------------
-[centrifuge-download.md](centrifuge-download.md) | List the Centrifuge database types and the<br>`Domain` and `Assembly` options for RefSeq and<br>GenBank.
-[picard-metrics.md](picard-metrics.md)           | Define four Picard metrics from `RnaSeqMetrics`<br>and `HsMetrics`; give a Biostars link for<br>`CollectInsertSizeMetrics`.
-[star-parameters.md](star-parameters.md)         | Describe four STAR parameters that filter<br>alignments by score and matched bases; a copy<br>of a chat message follows.
+[CENTRIFUGE-DOWNLOAD.md](CENTRIFUGE-DOWNLOAD.md) | List the Centrifuge database types and the<br>`Domain` and `Assembly` options for RefSeq and<br>GenBank.
+[PICARD-METRICS.md](PICARD-METRICS.md)           | Define four Picard metrics from `RnaSeqMetrics`<br>and `HsMetrics`; give a Biostars link for<br>`CollectInsertSizeMetrics`.
+[STAR-PARAMETERS.md](STAR-PARAMETERS.md)         | Describe four STAR parameters that filter<br>alignments by score and matched bases; a copy<br>of a chat message follows.
 
 ## Requirements And Usage
 The documents are plain Markdown and need no tools or data. The only links to
-outside sources are one Biostars link in `picard-metrics.md` and two links in
-`star-parameters.md`, a STAR GitHub issue and a Google Groups thread.
+outside sources are one Biostars link in `PICARD-METRICS.md` and two links in
+`STAR-PARAMETERS.md`, a STAR GitHub issue and a Google Groups thread.
 
 ## Notes
-- `star-parameters.md` has two parts. The first gives the descriptions of four
+- `STAR-PARAMETERS.md` has two parts. The first gives the descriptions of four
   STAR parameters, the two links and a one-line suggestion to set 0.66 to 0
   and check the average mapped read length. The second, under the heading
   `Mattermost:`, is a copy of a chat message written in the first person

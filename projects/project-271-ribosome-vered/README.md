@@ -1,6 +1,6 @@
 # Internship LUMC projects project-271-ribosome-vered
 This folder holds the scripts and data of project 271. The method text in
-[material-and-methods.md](material-and-methods.md) lists 20 steps that search
+[MATERIAL-AND-METHODS.md](MATERIAL-AND-METHODS.md) lists 20 steps that search
 the three prime UTR of every Ensembl v103 transcript for three motifs, count
 the reads that overlap the motif locations and compare the distal and
 proximal counts. This README does not repeat the steps. The tables below list
@@ -34,7 +34,7 @@ Script                                                                          
 ## File Overview
 File                                                                                                                                    | Purpose
 --------------------------------------------------------------------------------------------------------------------------------------- | ------------------------------------------------------------------------------
-[material-and-methods.md](material-and-methods.md)                                                                                      | List the 20 steps of the<br>motif check with their<br>output files and scripts
+[MATERIAL-AND-METHODS.md](MATERIAL-AND-METHODS.md)                                                                                      | List the 20 steps of the<br>motif check with their<br>output files and scripts
 [ensembl.103.three.prime.utr.single.line.lengths.tbl](generate-three-prime-utr-gtf/ensembl.103.three.prime.utr.single.line.lengths.tbl) | List the three prime UTR<br>lengths of 81,764<br>transcripts
 [homo-sapiens.grch38.103.sorted.gtf.idx](run-star-indexing/homo-sapiens.grch38.103.sorted.gtf.idx)                                      | Hold an index of the<br>sorted Ensembl 103 GTF<br>file
 
@@ -50,7 +50,7 @@ File                                                                            
   the GTF lines to standard output.
 - The scripts keep the absolute HPC paths, Conda environments and Slurm
   settings they had when they were run, so they are a record of the work
-  rather than commands that run in place. See [hpc.md](../../docs/hpc.md).
+  rather than commands that run in place. See [HPC.md](../../docs/HPC.md).
   The shell scripts call the Python scripts and folders by names with
   underscores, and none of the nine shell scripts has `#SBATCH` lines.
 

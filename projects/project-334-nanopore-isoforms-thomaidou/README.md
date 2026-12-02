@@ -10,7 +10,7 @@ translation of transcripts into proteins.
 The folder name carries the topic `nanopore-isoforms` and the name Thomaidou,
 which also appears in the HPC project folder
 `/exports/sasc/project-334-Thomaidou/`. The files do not describe the
-research question. [methods-text.md](text-for-paper/methods-text.md) is a
+research question. [METHODS-TEXT.md](text-for-paper/METHODS-TEXT.md) is a
 draft of the methods text with open questions marked. The slides in
 [flair-pipeline](../../presentations/flair-pipeline/README.md) introduce FLAIR
 and use the six samples of this project.
@@ -32,12 +32,12 @@ Folder                                                                      | Pu
 [pipeline-nanopore-ref-isoforms/](pipeline-nanopore-ref-isoforms/README.md) | Run the Oxford Nanopore reference isoforms<br>pipeline for KOE4641 (two third-party files).<br>[config.yml](pipeline-nanopore-ref-isoforms/config.yml)<br>[env.yml](pipeline-nanopore-ref-isoforms/env.yml)<br>[run-pipeline.sh](pipeline-nanopore-ref-isoforms/run-pipeline.sh)
 [psmb9-and-hlac/](psmb9-and-hlac/README.md)                                 | Extract the sequences of two novel TALON<br>transcripts, PSMB9 and HLA-C, with gffread.<br>11 files, listed in the folder README.<br>[psmb9-and-hlac.sh](psmb9-and-hlac/psmb9-and-hlac.sh)
 [recreate-nanoplot-histogram/](recreate-nanoplot-histogram/)                | Plot read-length densities of the cytokines<br>and control samples.<br>[recreate-nanoplot-histogram.rmd](recreate-nanoplot-histogram/recreate-nanoplot-histogram.rmd)<br>[example-plot-1.png](recreate-nanoplot-histogram/example-plot-1.png)<br>[example-plot-2.png](recreate-nanoplot-histogram/example-plot-2.png)
-[references/](references/README.md)                                         | Keep three documents, treated as<br>third-party material, on TranscriptClean,<br>TALON, IsoSeq and 3'-end structures.<br>[isoseq-pipeline-documentation.md](references/isoseq-pipeline-documentation.md)<br>[paper-summary.md](references/paper-summary.md)<br>[transcriptclean-documentation.md](references/transcriptclean-documentation.md)
+[references/](references/README.md)                                         | Keep three documents, treated as<br>third-party material, on TranscriptClean,<br>TALON, IsoSeq and 3'-end structures.<br>[ISOSEQ-PIPELINE-DOCUMENTATION.md](references/ISOSEQ-PIPELINE-DOCUMENTATION.md)<br>[PAPER-SUMMARY.md](references/PAPER-SUMMARY.md)<br>[TRANSCRIPTCLEAN-DOCUMENTATION.md](references/TRANSCRIPTCLEAN-DOCUMENTATION.md)
 [run-minimap/](run-minimap/)                                                | Align the KOE4641 reads with minimap2 and<br>process the alignment with samtools.<br>[run-minimap2.sh](run-minimap/run-minimap2.sh)
 [run-sqanti/](run-sqanti/)                                                  | Run SQANTI3 quality control on the<br>collapsed GFF of KOE4641.<br>[run-sqanti.sh](run-sqanti/run-sqanti.sh)
 [run-talon/](run-talon/)                                                    | Run TALON in four steps as templates:<br>database, run, abundance file and GTF file.<br>[create-database.sh](run-talon/create-database.sh)<br>[run-talon.sh](run-talon/run-talon.sh)<br>[get-abundance-file.sh](run-talon/get-abundance-file.sh)<br>[get-gtf-file.sh](run-talon/get-gtf-file.sh)
 [sqanti-abundance/](sqanti-abundance/)                                      | Join SQANTI3 classification tables with<br>CupCake read counts.<br>[calculate-abundance.py](sqanti-abundance/calculate-abundance.py)<br>[run-python.sh](sqanti-abundance/run-python.sh)<br>[sqanti-abundance.rmd](sqanti-abundance/sqanti-abundance.rmd)
-[text-for-paper/](text-for-paper/)                                          | Draft the methods section of the paper, with<br>the open questions marked.<br>[methods-text.md](text-for-paper/methods-text.md)
+[text-for-paper/](text-for-paper/)                                          | Draft the methods section of the paper, with<br>the open questions marked.<br>[METHODS-TEXT.md](text-for-paper/METHODS-TEXT.md)
 [validate-cupcake/](validate-cupcake/)                                      | Extract the reads of three isoforms from<br>the MON3619 alignment into SAM and BAM<br>files.<br>[create-sam-file.sh](validate-cupcake/create-sam-file.sh)<br>[sam-to-bam.sh](validate-cupcake/sam-to-bam.sh)<br>[validate-cupcake.py](validate-cupcake/validate-cupcake.py)
 
 ## Sample Overview
@@ -165,7 +165,7 @@ Eleven of the 21 shell scripts set Slurm options with `#SBATCH`. The other 10
 have none, and nine of them use local `/home/jboom/` paths. The scripts keep
 the absolute HPC paths, Conda environments and Slurm settings they had when
 they were run, so they are a record of the work rather than commands that run
-in place. See [hpc.md](../../docs/hpc.md).
+in place. See [HPC.md](../../docs/HPC.md).
 
 ## Notes
 - Third-party materials remain subject to their own terms; see
@@ -177,7 +177,7 @@ in place. See [hpc.md](../../docs/hpc.md).
   [TODO.md](../../TODO.md). Differences between the draft methods text and
   `filter-gtf.rmd` are listed there under Documentation Review.
 - Some shell scripts call Python scripts by names with underscores, while the
-  files here use hyphens. See Script Names in [hpc.md](../../docs/hpc.md).
+  files here use hyphens. See Script Names in [HPC.md](../../docs/HPC.md).
 - The scripts use different annotation releases. `run-talon/` and the draft
   methods text use GENCODE v33. `run-sqanti/` and
   `pipeline-nanopore-ref-isoforms/` use `Homo_sapiens.GRCh38.102.gtf`, and

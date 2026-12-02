@@ -53,7 +53,7 @@ a `chr` prefix, for example `chr6`, `chrMT` and `chrKI270728.1`, and
 The script keeps the absolute paths it had when it was run, so it is a record
 of the work rather than a command that runs in place. It calls its GTF and
 FASTA files by names with underscores, where the folder uses hyphens. See
-[hpc.md](../../../docs/hpc.md). The paths are local ones under `/home/jboom/`,
+[HPC.md](../../../docs/HPC.md). The paths are local ones under `/home/jboom/`,
 and the script has no Slurm settings.
 
 ## Notes

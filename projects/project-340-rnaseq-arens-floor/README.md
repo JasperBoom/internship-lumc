@@ -31,7 +31,7 @@ each input, where `<name>` is the input file name without `.fastq.gz`.
 ## Notes
 - The scripts keep the absolute HPC paths, Conda environments and Slurm
   settings they had when they were run, so they are a record of the work
-  rather than commands that run in place. See [hpc.md](../../docs/hpc.md).
+  rather than commands that run in place. See [HPC.md](../../docs/HPC.md).
 - `fix-headers.sh` calls the Python script under a different name and path than
   the file `fix-headers.py` in this folder.
 - The notes in `fix-headers.py` keep a Biopython `SeqIO` snippet that makes the

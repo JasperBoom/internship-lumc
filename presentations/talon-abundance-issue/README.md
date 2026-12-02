@@ -19,7 +19,7 @@ none.
 File                                                     | Purpose
 -------------------------------------------------------- | -------------------------------------------------------------
 [talon-abundance-issue.pptx](talon-abundance-issue.pptx) | Present the 13-slide talk on validating<br>TALON transcripts.
-[speaker-notes.md](speaker-notes.md)                     | Hold the speaker notes of slides 1 to 12.
+[SPEAKER-NOTES.md](SPEAKER-NOTES.md)                     | Hold the speaker notes of slides 1 to 12.
 [images/](images/)                                       | Keep the eight screenshots used on slides 3<br>to 9 and 11.
 
 ## Slide Overview
@@ -50,7 +50,7 @@ Image                                                             | Description
 
 ## Requirements And Usage
 The folder holds no scripts. Open `talon-abundance-issue.pptx` with PowerPoint
-or a compatible application and read [speaker-notes.md](speaker-notes.md) next
+or a compatible application and read [SPEAKER-NOTES.md](SPEAKER-NOTES.md) next
 to it. The slides name TALON with its `--5p` and `--3p` arguments, the SQANTI3
 pipeline with CupCake, the Nanopore `pipeline-nanopore-ref-isoforms` Snakemake
 pipeline (minimap2 and StringTie) and qPCR and Sanger sequencing as laboratory
@@ -58,7 +58,7 @@ steps. Seven of the eight images in `images/` show IGV views; the eighth shows
 TALON help text.
 
 ## Notes
-- The introduction of `speaker-notes.md` names project 334 as the project with
+- The introduction of `SPEAKER-NOTES.md` names project 334 as the project with
   this transcript; see
   [project-334-nanopore-isoforms-thomaidou/](../../projects/project-334-nanopore-isoforms-thomaidou/README.md).
 

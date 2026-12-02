@@ -1,5 +1,5 @@
 # Internship LUMC presentations pacbio-ccs-demultiplexing references
-This folder holds `bam-format-specification.md`, the PacBio BAM format
+This folder holds `BAM-FORMAT-SPECIFICATION.md`, the PacBio BAM format
 specification, and the three images that it links. The document is third-party
 material. It is titled "BAM format specification for PacBio:" and describes
 version 3.0.4 of the specification, whose BAM files carry the tag `pb:3.0.4`
@@ -15,7 +15,7 @@ quality values, the subread local context (`cx` bit mask) and barcode analysis
 ## File And Folder Overview
 File                                                       | Purpose
 ---------------------------------------------------------- | ------------------------------------------------
-[bam-format-specification.md](bam-format-specification.md) | Document the PacBio BAM format<br>(third-party).
+[BAM-FORMAT-SPECIFICATION.md](BAM-FORMAT-SPECIFICATION.md) | Document the PacBio BAM format<br>(third-party).
 [images/](images/)                                         | Keep the three images that the document links.
 
 ## Image Overview
@@ -26,7 +26,7 @@ Image                                         | Description
 [q-coordinates.png](images/q-coordinates.png) | Show a diagram of qStart, qEnd, aStart, aEnd,<br>tStart and tEnd on the ZMW read, the query<br>and the reference.
 
 ## Requirements And Usage
-Open `bam-format-specification.md` in a Markdown viewer; it loads the three
+Open `BAM-FORMAT-SPECIFICATION.md` in a Markdown viewer; it loads the three
 images from `images/`. Nothing in this folder runs.
 
 ## Notes

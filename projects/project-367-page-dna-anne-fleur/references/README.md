@@ -73,7 +73,7 @@ script prints a usage text that starts with the warning
   author or date.
 - The pattern `GGTGGA` is the first part of the insert end `GGT GGA GGT` in
   the overview document and of the end sequence `GGTGGAGGT` in
-  [sample-and-sequence-notes.md](../sample-and-sequence-notes.md). Like
+  [SAMPLE-AND-SEQUENCE-NOTES.md](../SAMPLE-AND-SEQUENCE-NOTES.md). Like
   [process-peptides.py](../process-peptides.py), `dna-fa2aa-pattern-cys.pl`
   works on 21 nucleotides and translates TAG into Q.
 - `dna-fa2aa-pattern-cys.pl` appends `_2AA_FWD` to its headers, the suffix

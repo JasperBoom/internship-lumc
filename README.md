@@ -44,7 +44,7 @@ analyses. Known problems and open questions are listed in
 ## Sources And Third-Party Material
 The scripts keep the absolute HPC paths, Conda environments, and Slurm
 settings of the original runs, so they document the work rather than run
-unchanged elsewhere. [docs/hpc.md](docs/hpc.md) summarises them. Some projects
+unchanged elsewhere. [docs/HPC.md](docs/HPC.md) summarises them. Some projects
 keep small input, count, and result tables next to their scripts. Large
 sequencing data files, such as reads and alignments, are not part of the
 repository.
@@ -72,47 +72,47 @@ Third-party materials remain subject to their own terms; see
   - [README.md](docker-images/README.md)
 - docs/
   - [README.md](docs/README.md)
-  - [hpc.md](docs/hpc.md)
+  - [HPC.md](docs/HPC.md)
 - img/
   - [README.md](img/README.md)
 - investigations/
   - [README.md](investigations/README.md)
 - notes/
   - [README.md](notes/README.md)
-  - [fdr-r-code.md](notes/fdr-r-code.md)
+  - [FDR-R-CODE.md](notes/FDR-R-CODE.md)
   - references/
     - [README.md](notes/references/README.md)
-    - [centrifuge-download.md](notes/references/centrifuge-download.md)
-    - [picard-metrics.md](notes/references/picard-metrics.md)
-    - [star-parameters.md](notes/references/star-parameters.md)
+    - [CENTRIFUGE-DOWNLOAD.md](notes/references/CENTRIFUGE-DOWNLOAD.md)
+    - [PICARD-METRICS.md](notes/references/PICARD-METRICS.md)
+    - [STAR-PARAMETERS.md](notes/references/STAR-PARAMETERS.md)
 - presentations/
   - [README.md](presentations/README.md)
   - flair-pipeline/
     - [README.md](presentations/flair-pipeline/README.md)
-    - [speaker-notes.md](presentations/flair-pipeline/speaker-notes.md)
+    - [SPEAKER-NOTES.md](presentations/flair-pipeline/SPEAKER-NOTES.md)
     - results/
-      - [example-transcript-read-counts.md](presentations/flair-pipeline/results/example-transcript-read-counts.md)
-      - [isoform-statistics.md](presentations/flair-pipeline/results/isoform-statistics.md)
-      - [novel-isoforms.md](presentations/flair-pipeline/results/novel-isoforms.md)
+      - [EXAMPLE-TRANSCRIPT-READ-COUNTS.md](presentations/flair-pipeline/results/EXAMPLE-TRANSCRIPT-READ-COUNTS.md)
+      - [ISOFORM-STATISTICS.md](presentations/flair-pipeline/results/ISOFORM-STATISTICS.md)
+      - [NOVEL-ISOFORMS.md](presentations/flair-pipeline/results/NOVEL-ISOFORMS.md)
   - pacbio-ccs-demultiplexing/
     - [README.md](presentations/pacbio-ccs-demultiplexing/README.md)
-    - [speaker-notes.md](presentations/pacbio-ccs-demultiplexing/speaker-notes.md)
+    - [SPEAKER-NOTES.md](presentations/pacbio-ccs-demultiplexing/SPEAKER-NOTES.md)
     - references/
       - [README.md](presentations/pacbio-ccs-demultiplexing/references/README.md)
-      - [bam-format-specification.md](presentations/pacbio-ccs-demultiplexing/references/bam-format-specification.md)
+      - [BAM-FORMAT-SPECIFICATION.md](presentations/pacbio-ccs-demultiplexing/references/BAM-FORMAT-SPECIFICATION.md)
   - talon-abundance-issue/
     - [README.md](presentations/talon-abundance-issue/README.md)
-    - [speaker-notes.md](presentations/talon-abundance-issue/speaker-notes.md)
+    - [SPEAKER-NOTES.md](presentations/talon-abundance-issue/SPEAKER-NOTES.md)
   - talon-wdl-pipeline/
     - [README.md](presentations/talon-wdl-pipeline/README.md)
   - talon-wdl-prelude-to-sofia/
     - [README.md](presentations/talon-wdl-prelude-to-sofia/README.md)
-    - [speaker-notes.md](presentations/talon-wdl-prelude-to-sofia/speaker-notes.md)
+    - [SPEAKER-NOTES.md](presentations/talon-wdl-prelude-to-sofia/SPEAKER-NOTES.md)
 - projects/
   - [README.md](projects/README.md)
   - project-271-ribosome-vered/
     - [README.md](projects/project-271-ribosome-vered/README.md)
-    - [material-and-methods.md](projects/project-271-ribosome-vered/material-and-methods.md)
+    - [MATERIAL-AND-METHODS.md](projects/project-271-ribosome-vered/MATERIAL-AND-METHODS.md)
     - coverage-three-prime-utr/
       - [README.md](projects/project-271-ribosome-vered/coverage-three-prime-utr/README.md)
     - manual-motif-finding/
@@ -129,11 +129,11 @@ Third-party materials remain subject to their own terms; see
       - [README.md](projects/project-334-nanopore-isoforms-thomaidou/psmb9-and-hlac/README.md)
     - references/
       - [README.md](projects/project-334-nanopore-isoforms-thomaidou/references/README.md)
-      - [isoseq-pipeline-documentation.md](projects/project-334-nanopore-isoforms-thomaidou/references/isoseq-pipeline-documentation.md)
-      - [paper-summary.md](projects/project-334-nanopore-isoforms-thomaidou/references/paper-summary.md)
-      - [transcriptclean-documentation.md](projects/project-334-nanopore-isoforms-thomaidou/references/transcriptclean-documentation.md)
+      - [ISOSEQ-PIPELINE-DOCUMENTATION.md](projects/project-334-nanopore-isoforms-thomaidou/references/ISOSEQ-PIPELINE-DOCUMENTATION.md)
+      - [PAPER-SUMMARY.md](projects/project-334-nanopore-isoforms-thomaidou/references/PAPER-SUMMARY.md)
+      - [TRANSCRIPTCLEAN-DOCUMENTATION.md](projects/project-334-nanopore-isoforms-thomaidou/references/TRANSCRIPTCLEAN-DOCUMENTATION.md)
     - text-for-paper/
-      - [methods-text.md](projects/project-334-nanopore-isoforms-thomaidou/text-for-paper/methods-text.md)
+      - [METHODS-TEXT.md](projects/project-334-nanopore-isoforms-thomaidou/text-for-paper/METHODS-TEXT.md)
   - project-335-hrd-expression-correlation/
     - [README.md](projects/project-335-hrd-expression-correlation/README.md)
   - project-340-rnaseq-arens-floor/
@@ -154,7 +154,7 @@ Third-party materials remain subject to their own terms; see
       - [README.md](projects/project-365-nanopore-adenovirus-selas/stringtie/README.md)
   - project-367-page-dna-anne-fleur/
     - [README.md](projects/project-367-page-dna-anne-fleur/README.md)
-    - [sample-and-sequence-notes.md](projects/project-367-page-dna-anne-fleur/sample-and-sequence-notes.md)
+    - [SAMPLE-AND-SEQUENCE-NOTES.md](projects/project-367-page-dna-anne-fleur/SAMPLE-AND-SEQUENCE-NOTES.md)
     - references/
       - [README.md](projects/project-367-page-dna-anne-fleur/references/README.md)
     - scripts/
@@ -169,7 +169,7 @@ Third-party materials remain subject to their own terms; see
     - [README.md](projects/project-direct-rna-basecalling-raquel/README.md)
     - references/
       - [README.md](projects/project-direct-rna-basecalling-raquel/references/README.md)
-      - [guppy-documentation.md](projects/project-direct-rna-basecalling-raquel/references/guppy-documentation.md)
+      - [GUPPY-DOCUMENTATION.md](projects/project-direct-rna-basecalling-raquel/references/GUPPY-DOCUMENTATION.md)
 - wrappers/
   - [README.md](wrappers/README.md)
 

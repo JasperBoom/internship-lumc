@@ -30,7 +30,7 @@ Folder                                                                          
 ## Notes
 - The scripts keep the absolute HPC paths, Conda environments and Slurm
   settings they had when they were run, so they are a record of the work
-  rather than commands that run in place. See [hpc.md](../docs/hpc.md).
+  rather than commands that run in place. See [HPC.md](../docs/HPC.md).
 - The folders do not hold the sequencing read sets, alignments or reference
   genomes that the scripts process. The largest data files are derived count
   and ratio tables in projects 271 and 368.

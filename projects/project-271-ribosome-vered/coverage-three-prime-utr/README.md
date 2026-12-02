@@ -1,6 +1,6 @@
 # Internship LUMC projects project-271-ribosome-vered coverage-three-prime-utr
 This folder holds the scripts and data of steps 14 to 20 of the method text in
-[material-and-methods.md](../material-and-methods.md). The scripts add up the
+[MATERIAL-AND-METHODS.md](../MATERIAL-AND-METHODS.md). The scripts add up the
 motif counts of ten samples per transcript and motif group, normalise the
 counts by the number of motifs and by the total read count of each sample,
 calculate a distal to proximal ratio per sample, list the transcripts with
@@ -86,7 +86,7 @@ File                                                                            
 - The scripts keep the absolute HPC paths, Conda environments and Slurm
   settings they had when they were run, so they are a record of the work
   rather than commands that run in place. See
-  [hpc.md](../../../docs/hpc.md). The shell scripts call the Python scripts
+  [HPC.md](../../../docs/HPC.md). The shell scripts call the Python scripts
   and folders by names with underscores, and none of the three shell scripts
   has `#SBATCH` lines.
 

@@ -11,7 +11,7 @@ The title slide names Jasper Boom, Leon Mei, Biomedical Data Sciences
 MolEpi-SASC and Leiden. The document properties of `talon-wdl.pptx` record
 `Jasper Boom` as creator, 2019-08-29 as creation date and 2020-11-17 as last
 modification date. The notes pages of slides 1 to 28 hold text; the notes page
-of slide 29 is empty. The folder holds no `speaker-notes.md`.
+of slide 29 is empty. The folder holds no `SPEAKER-NOTES.md`.
 
 `presentation-abundance-file.xlsx` has one sheet, "Sheet1", with a header row
 and 14 data rows (columns `gene_ID` to `RNA_137_ONT`). Its document properties

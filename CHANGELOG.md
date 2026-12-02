@@ -34,7 +34,7 @@
   the collaborator, for example
   `projects/project-334-nanopore-isoforms-thomaidou/`.
 - Rename all folders and files to lowercase words separated by hyphens, for
-  example `FDR_R_code.md` to `fdr-r-code.md`. Keep conventional names such as
+  example `FDR_R_code.md` to `FDR-R-CODE.md`. Keep conventional names such as
   `Dockerfile`, `README.md` and `LICENSE.md`.
 - Remove 138 duplicate files that existed elsewhere in the repository. Seven
   presentation and spreadsheet copies differed only in embedded Office
@@ -63,7 +63,7 @@
   - Link the scripts named in the project 271 methods to the renamed files,
     and record the two scripts that were never stored.
 - Move the centrifuge download notes into `notes/references/`, and rename the
-  STAR and Picard notes to `star-parameters.md` and `picard-metrics.md`.
+  STAR and Picard notes to `STAR-PARAMETERS.md` and `PICARD-METRICS.md`.
 - Point the three images of the PacBio BAM specification at the local copies
   in `references/images/`, and remove two empty image links.
 

@@ -24,7 +24,7 @@ File                                             | Purpose
 ------------------------------------------------ | ---------------------------------------------------
 [talon-wdl-shorter.pptx](talon-wdl-shorter.pptx) | Present the 19-slide version of the talk.
 [talon-wdl.pptx](talon-wdl.pptx)                 | Present the 23-slide version of the talk.
-[speaker-notes.md](speaker-notes.md)             | Hold the speaker notes of the 19-slide deck.
+[SPEAKER-NOTES.md](SPEAKER-NOTES.md)             | Hold the speaker notes of the 19-slide deck.
 [images/](images/)                               | Keep the six pictures used on slides of both decks.
 
 ## Slide Overview
@@ -54,13 +54,13 @@ Image                                                       | Description
 
 ## Requirements And Usage
 The folder holds no scripts. Open the decks with PowerPoint or a compatible
-application and read [speaker-notes.md](speaker-notes.md) next to
+application and read [SPEAKER-NOTES.md](SPEAKER-NOTES.md) next to
 `talon-wdl-shorter.pptx`. The slides name Minimap2, TranscriptClean and TALON,
 and the notes of slide 1 call the pipeline the BioWDL TALON pipeline from
 SASC.
 
 ## Notes
-- `speaker-notes.md` follows the shorter deck. The notes pages of the longer
+- `SPEAKER-NOTES.md` follows the shorter deck. The notes pages of the longer
   deck are not transcribed.
 - Both decks also embed pictures that have no copy in `images/` but are
   byte-identical to files in

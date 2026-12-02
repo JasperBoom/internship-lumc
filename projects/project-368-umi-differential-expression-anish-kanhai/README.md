@@ -60,7 +60,7 @@ for 24 hours, 1 CPU and 15G of memory and write their logs to
 
 The scripts keep the absolute HPC paths, Conda environments and Slurm
 settings they had when they were run, so they are a record of the work
-rather than commands that run in place. See [hpc.md](../../docs/hpc.md).
+rather than commands that run in place. See [HPC.md](../../docs/HPC.md).
 
 ## Notes
 - In `download.sh` each comment follows a backslash and a space, which does

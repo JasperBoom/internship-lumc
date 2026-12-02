@@ -48,7 +48,7 @@ are:
 
 The script and the configuration file keep the absolute HPC paths and
 settings they had when they were run, so they are a record of the work rather
-than a setup that runs in place. See [hpc.md](../../../docs/hpc.md).
+than a setup that runs in place. See [HPC.md](../../../docs/HPC.md).
 
 ## Notes
 - Third-party materials remain subject to their own terms; see

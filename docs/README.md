@@ -5,7 +5,7 @@ the README of every other folder and holds a finder for the presentations, R
 Markdown files and Python files, which are spread over many subfolders.
 
 ## Documentation Overview
-- [HPC](hpc.md)
+- [HPC](HPC.md)
   - Slurm settings, GPU basecalling, Singularity images, Conda environments,
     path roots, share folders by project and script names.
 - [Projects](../projects/README.md)
@@ -124,7 +124,7 @@ The scripts keep the absolute paths, Conda environments and Slurm settings
 they had when they were run, such as the SASC share under `/exports/sasc/` and
 a home directory. Check the paths, the Slurm resource requests, the log files
 and the output locations before submitting a job, and do not run a script
-unchanged merely to check its syntax. [hpc.md](hpc.md) lists these settings.
+unchanged merely to check its syntax. [HPC.md](HPC.md) lists these settings.
 Its Script Names section explains why some calls between scripts do not match
 the file names in the repository.
 

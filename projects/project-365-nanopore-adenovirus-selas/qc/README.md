@@ -41,7 +41,7 @@ output folders are not recorded, and this folder holds no output.
 ## Requirements And Usage
 The scripts keep the absolute HPC paths, Conda environments and Slurm
 settings they had when they were run, so they are a record of the work rather
-than commands that run in place. See [hpc.md](../../../docs/hpc.md).
+than commands that run in place. See [HPC.md](../../../docs/HPC.md).
 
 All scripts are Slurm jobs on the partition `all,highmem` with 30G of memory.
 They write their Slurm logs to `src/03_qc/logs/`. The input data are not part

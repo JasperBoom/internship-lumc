@@ -12,7 +12,7 @@ groups of seven, called Wild-Type, MDX and D2-MDX, and label the samples of
 each group Diaphragm, Gastrocnemius, Triceps, Heart, Liver, Kidney and
 Brain. The notes describe the samples, the sequences around the peptide
 area, the test set, the filtering steps and the plots to make; see
-[sample-and-sequence-notes.md](sample-and-sequence-notes.md).
+[SAMPLE-AND-SEQUENCE-NOTES.md](SAMPLE-AND-SEQUENCE-NOTES.md).
 
 ## Folder Overview
 Folder                              | Purpose
@@ -28,7 +28,7 @@ File                                                                     | Purpo
 [create-heatmaps.rmd](create-heatmaps.rmd)                               | Plot heatmaps of peptide counts for<br>three sample groups.
 [process-peptides.py](process-peptides.py)                               | Extract and translate the 21-nucleotide<br>peptide area of FASTQ reads.
 [run-process-peptides.sh](run-process-peptides.sh)                       | Run the peptide script on the test set<br>and count the peptides.
-[sample-and-sequence-notes.md](sample-and-sequence-notes.md)             | Describe the samples, flanking sequences,<br>test set, filtering and plots.
+[SAMPLE-AND-SEQUENCE-NOTES.md](SAMPLE-AND-SEQUENCE-NOTES.md)             | Describe the samples, flanking sequences,<br>test set, filtering and plots.
 [small-test-set.fastq](small-test-set.fastq)                             | Hold the eleven reads of the test set.
 [small-test-set.peptides.txt](small-test-set.peptides.txt)               | List the five peptides that pass the<br>checks.
 [small-test-set.peptides.counts.tsv](small-test-set.peptides.counts.tsv) | Count the unique peptides of the test<br>set.
@@ -94,7 +94,7 @@ test set, and names its output files, under different names and paths than the
 files in this folder. The scripts keep the absolute HPC paths, Conda
 environments and Slurm settings they had when they were run, so they are a
 record of the work rather than commands that run in place. See
-[hpc.md](../../docs/hpc.md).
+[HPC.md](../../docs/HPC.md).
 
 ## Notes
 - A comment in `combine-count-tables.rmd` calls samples 45 and 46 two

@@ -1,7 +1,7 @@
 # Internship LUMC projects project-271-ribosome-vered manual-motif-finding
 This folder holds two approaches to find motifs in the three prime UTR. The
 transcriptomic approach starts from the Ensembl 103 annotation. The method
-text in [material-and-methods.md](../material-and-methods.md) links its
+text in [MATERIAL-AND-METHODS.md](../MATERIAL-AND-METHODS.md) links its
 scripts in steps 2 to 5 and 7 to 10. The genomic approach starts from the
 Ensembl 94 annotation, and the method text does not link it.
 
@@ -77,7 +77,7 @@ File                                                                            
 - The scripts keep the absolute HPC paths, Conda environments and Slurm
   settings they had when they were run, so they are a record of the work
   rather than commands that run in place. See
-  [hpc.md](../../../docs/hpc.md). The two shell scripts call the Python
+  [HPC.md](../../../docs/HPC.md). The two shell scripts call the Python
   scripts and folders by names with underscores, and neither has `#SBATCH`
   lines.
 

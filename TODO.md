@@ -12,7 +12,7 @@
   scripts keep the absolute paths and the script names they had when they
   were run, so they are a record of the work rather than commands that run
   in place. See [docs/README.md](docs/README.md) and
-  [docs/hpc.md](docs/hpc.md).
+  [docs/HPC.md](docs/HPC.md).
 - Decide whether the shell wrappers should call the renamed scripts. Some
   still use the old underscore names, such as `calculate_abundance.py`,
   `combine_groups.py` and `process_peptides.py`.
@@ -267,43 +267,43 @@ they say. Checking them against the files in this repository showed the
 points below, which are left open.
 
 ### Presentations
-- [example-transcript-read-counts.md](presentations/flair-pipeline/results/example-transcript-read-counts.md)
+- [EXAMPLE-TRANSCRIPT-READ-COUNTS.md](presentations/flair-pipeline/results/EXAMPLE-TRANSCRIPT-READ-COUNTS.md)
   gives the counts 19 (default) and 20 (stringent) for ENST00000196061 and 9
   and 20 for ENST00000216237. The `enst*.txt` read lists next to it hold 47
   (regular) and 46 (stringent) read identifiers for the first transcript and
   53 and 48 for the second. Each stringent list is a subset of its regular
   list, yet the stringent count is the higher one in both rows, so what the
   counts measure is not recorded.
-- [speaker-notes.md](presentations/talon-wdl-prelude-to-sofia/speaker-notes.md)
+- [SPEAKER-NOTES.md](presentations/talon-wdl-prelude-to-sofia/SPEAKER-NOTES.md)
   ends slide 11 with "Full Splice Match.", but the notes page of that slide in
   `talon-wdl-shorter.pptx` continues "and counted as such.".
-- The `speaker-notes.md` files follow the notes pages of the decks with
+- The `SPEAKER-NOTES.md` files follow the notes pages of the decks with
   spelling and grammar corrected. For example, "exists out of" became "consists
   of", and "0,9" became "0.9" on slide 7 of the PacBio deck.
-- `talon-abundance-issue/speaker-notes.md` also differs in wording: slide 2
+- `talon-abundance-issue/SPEAKER-NOTES.md` also differs in wording: slide 2
   adds "both due to high sensitivity and the quality of the Nanopore data," and
   slide 3 omits "the main author" before Sofia.
-- `pacbio-ccs-demultiplexing/speaker-notes.md` has a "Slide 18" section with
+- `pacbio-ccs-demultiplexing/SPEAKER-NOTES.md` has a "Slide 18" section with
   "Thank you for your attention!", while the notes page of slide 18 in
   `pacbio.pptx` is empty. The footer of that slide reads the Dutch template
   text "Presentatie voorbeeld".
 - Slide 7 of `flair-pipeline/flair.pptx` and
-  `flair-pipeline/results/isoform-statistics.md` give the same values under
+  `flair-pipeline/results/ISOFORM-STATISTICS.md` give the same values under
   swapped sample names. The slide shows 866013 (default) and 976782 (stringent)
   for MON3618, where the file lists them for MON3619, and the other way round.
-- `talon-wdl-pipeline/` has no `speaker-notes.md`, although the notes pages of
+- `talon-wdl-pipeline/` has no `SPEAKER-NOTES.md`, although the notes pages of
   slides 1 to 28 of `talon-wdl.pptx` hold text.
 - `igv-arrows.png` differs between `talon-wdl-prelude-to-sofia/images/`
   (138,739 bytes) and `talon-wdl-pipeline/images/` (194,736 bytes).
 - `talon-wdl-pipeline/images/talon-flowchart.png` lacks the last 8 bytes of its
   PNG end chunk, and the CRC of its `mxGraphModel` text chunk does not match.
   The image data are complete.
-- [bam-format-specification.md](presentations/pacbio-ccs-demultiplexing/references/bam-format-specification.md)
+- [BAM-FORMAT-SPECIFICATION.md](presentations/pacbio-ccs-demultiplexing/references/BAM-FORMAT-SPECIFICATION.md)
   has 8 headings with no text below them, out of 20.
 
 ### Project 271
 - Step 11 of
-  [material-and-methods.md](projects/project-271-ribosome-vered/material-and-methods.md)
+  [MATERIAL-AND-METHODS.md](projects/project-271-ribosome-vered/MATERIAL-AND-METHODS.md)
   says the STAR index is built from the Ensembl reference genome, but
   `star-indexing.sh` uses `ensembl.103.transcripts.single.line.fa`, which is
   a transcript FASTA file.
@@ -313,7 +313,7 @@ points below, which are left open.
 - `run_star_ctrl_0.sh` and `run_featurecount_ctrl_0.sh` (steps 12 and 13)
   were never stored in this repository.
 - Step 20 of
-  [material-and-methods.md](projects/project-271-ribosome-vered/material-and-methods.md)
+  [MATERIAL-AND-METHODS.md](projects/project-271-ribosome-vered/MATERIAL-AND-METHODS.md)
   links the root `transform-ratio-table.rmd` and says to filter the table
   with the text file of step 19, but that script reads no ids file. Only the
   versions in the two `*-total-read-count*` folders read
@@ -321,7 +321,7 @@ points below, which are left open.
   different name than step 20 gives.
 
 ### Project 334
-- [methods-text.md](projects/project-334-nanopore-isoforms-thomaidou/text-for-paper/methods-text.md)
+- [METHODS-TEXT.md](projects/project-334-nanopore-isoforms-thomaidou/text-for-paper/METHODS-TEXT.md)
   describes a filter on the group sums, a filter on the number of samples
   with counts and a cutoff of 10 reads on the group average. The 10-read
   workflow in
@@ -331,12 +331,12 @@ points below, which are left open.
 - The output file names in `filter-gtf.rmd` contain `length_minimum_10`, but
   the code keeps transcripts longer than 29 bp. A commented-out earlier
   version used a threshold of 9.
-- [isoseq-pipeline-documentation.md](projects/project-334-nanopore-isoforms-thomaidou/references/isoseq-pipeline-documentation.md)
+- [ISOSEQ-PIPELINE-DOCUMENTATION.md](projects/project-334-nanopore-isoforms-thomaidou/references/ISOSEQ-PIPELINE-DOCUMENTATION.md)
   mixes the quoted `isoseq refine` usage text (lines 6 to 28, in a code fence),
   tool text without quote marks (lines 34 to 39) and remarks of the author in
   the first person (lines 41 to 48), so it is not clear whether the file is
   owned or third-party.
-- [transcriptclean-documentation.md](projects/project-334-nanopore-isoforms-thomaidou/references/transcriptclean-documentation.md)
+- [TRANSCRIPTCLEAN-DOCUMENTATION.md](projects/project-334-nanopore-isoforms-thomaidou/references/TRANSCRIPTCLEAN-DOCUMENTATION.md)
   cuts the usage text of `talon_filter_transcripts` (v4.4.2) in the middle of a
   sentence, after "appearing in an".
 
@@ -346,13 +346,13 @@ points below, which are left open.
   `sample-046.sh` to row 23 (NAIVE L.) of the primer table in
   [overview-and-action-points-2-new.docx](projects/project-367-page-dna-anne-fleur/references/overview-and-action-points-2-new.docx),
   which is the opposite order.
-- [sample-and-sequence-notes.md](projects/project-367-page-dna-anne-fleur/sample-and-sequence-notes.md)
+- [SAMPLE-AND-SEQUENCE-NOTES.md](projects/project-367-page-dna-anne-fleur/SAMPLE-AND-SEQUENCE-NOTES.md)
   speaks of 21 samples of 21 different tissues, but `create-heatmaps.rmd`
   sorts the samples into three groups with the same seven column names:
   Diaphragm, Gastrocnemius, Triceps, Heart, Liver, Kidney and Brain.
 
 ### Direct RNA Basecalling
-- [guppy-documentation.md](projects/project-direct-rna-basecalling-raquel/references/guppy-documentation.md)
+- [GUPPY-DOCUMENTATION.md](projects/project-direct-rna-basecalling-raquel/references/GUPPY-DOCUMENTATION.md)
   holds only the heading of `--cpu_threads_per_caller` and of
   `--trim_strategy`, and it does not describe the options `-i` and `-s` that
   the scripts use.
@@ -480,7 +480,7 @@ of the folder concerned.
   hold no copy of them.
 - Whether the FLAIR deck and the TALON abundance deck use the data of project
   334. No slide or notes page names the project. The introductions of the
-  speaker notes and `flair-pipeline/results/isoform-statistics.md` do, and the
+  speaker notes and `flair-pipeline/results/ISOFORM-STATISTICS.md` do, and the
   sample names match.
 - What part Sofia played. She appears in the folder name
   `talon-wdl-prelude-to-sofia/`, in the notes pages of three decks and on slide

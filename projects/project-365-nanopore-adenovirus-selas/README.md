@@ -129,7 +129,7 @@ The images come from `docker://quay.io/biocontainers/`.
 ## Requirements And Usage
 The scripts keep the absolute HPC paths, Conda environments and Slurm
 settings they had when they were run, so they are a record of the work rather
-than commands that run in place. See [hpc.md](../../docs/hpc.md).
+than commands that run in place. See [HPC.md](../../docs/HPC.md).
 
 All shell scripts are Slurm jobs. The six GPU basecalling scripts use the
 `gpu` partition with `--gres=gpu:3`; every other script uses `all,highmem`.

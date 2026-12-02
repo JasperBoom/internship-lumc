@@ -52,7 +52,7 @@ the following:
 ## Notes
 - The scripts keep the absolute HPC paths, Conda environments and Slurm
   settings they had when they were run, so they are a record of the work
-  rather than commands that run in place. See [hpc.md](../../docs/hpc.md).
+  rather than commands that run in place. See [HPC.md](../../docs/HPC.md).
 - `run-python.sh` calls the Python script under a different name and path than
   the file `fix-sample-names.py` in this folder.
 - The R Markdown file reads the fixed HRD table as `newHRDfileWithPoints.tbl`,

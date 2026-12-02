@@ -19,7 +19,7 @@ Both files need R. `annotate-raw-counts.rmd` loads `tidyverse` and `dplyr`.
 `check-fold-change-manually.rmd` loads `data.table`, `tidyverse`, `limma` and
 `edgeR`. The files keep the absolute paths they had when they were run. The
 paths lie in the home directory `/home/jboom/`, one of the path roots
-described in [hpc.md](../../docs/hpc.md).
+described in [HPC.md](../../docs/HPC.md).
 
 `annotate-raw-counts.rmd` runs these steps:
 

@@ -73,7 +73,7 @@ limit of 120 hours and the partitions `all,highmem`. `run-black.sh`,
 `download.sh` and `gtf-indexing.sh` have no Slurm header. The scripts keep
 the absolute HPC paths, Conda environments and Slurm settings they had when
 they were run, so they are a record of the work rather than commands that run
-in place. See [hpc.md](../docs/hpc.md).
+in place. See [HPC.md](../docs/HPC.md).
 
 ## Notes
 - `slurm-commands.sh` is a cheat sheet and not a runnable script. It holds

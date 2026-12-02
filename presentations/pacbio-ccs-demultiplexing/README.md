@@ -17,7 +17,7 @@ Prins regarding the viral large T antigen.
 File                                 | Purpose
 ------------------------------------ | -------------------------------------------------------------------------------
 [pacbio.pptx](pacbio.pptx)           | Present the 21-slide talk on CCS generation and LIMA<br>demultiplexing.
-[speaker-notes.md](speaker-notes.md) | Hold the speaker notes of slides 1 to 18.
+[SPEAKER-NOTES.md](SPEAKER-NOTES.md) | Hold the speaker notes of slides 1 to 18.
 [images/](images/)                   | Keep the twelve images used on slides 2 to 8, 10, 12,<br>15 to 17 and 19 to 21.
 [references/](references/README.md)  | Keep a third-party PacBio BAM format document and<br>its images.
 
@@ -61,13 +61,13 @@ Image                                                                           
 
 ## Requirements And Usage
 The folder holds no scripts. Open `pacbio.pptx` with PowerPoint or a compatible
-application and read [speaker-notes.md](speaker-notes.md) next to it. The
+application and read [SPEAKER-NOTES.md](SPEAKER-NOTES.md) next to it. The
 slides name CCS, LIMA and the TALON pipeline. The notes of slide 7 say that
 CCS ran with its default settings except for the read quality setting, which
 was set to 0.9.
 
 ## Notes
-- The notes page of slide 18 is empty in the deck, while `speaker-notes.md`
+- The notes page of slide 18 is empty in the deck, while `SPEAKER-NOTES.md`
   has a "Slide 18" section that holds the closing words only.
 - The file `talon-diagram-b.png` is byte-identical to the file of the same name
   in [talon-wdl-pipeline/images/](../talon-wdl-pipeline/images/). The

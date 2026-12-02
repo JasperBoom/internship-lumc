@@ -44,7 +44,7 @@ the outputs to an `analysis/02_ngs_data/counts/` folder, both under the same
 project folder in `/exports/sasc/`. The scripts keep the absolute HPC paths,
 Conda environments and Slurm settings they had when they were run, so they
 are a record of the work rather than commands that run in place. See
-[hpc.md](../../../docs/hpc.md).
+[HPC.md](../../../docs/HPC.md).
 
 ## Notes
 - The scripts call the Python script by an absolute HPC path and under a
@@ -57,7 +57,7 @@ are a record of the work rather than commands that run in place. See
 - In the R Markdown files of the parent folder, samples 24 to 44 are three
   groups of seven and samples 45 and 46 are control samples. See
   [README.md](../README.md) and
-  [sample-and-sequence-notes.md](../sample-and-sequence-notes.md).
+  [SAMPLE-AND-SEQUENCE-NOTES.md](../SAMPLE-AND-SEQUENCE-NOTES.md).
 - Known problems in the Python script that these scripts call are listed
   under Script Review in [TODO.md](../../../TODO.md).
 

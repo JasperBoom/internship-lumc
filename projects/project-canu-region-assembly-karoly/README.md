@@ -52,7 +52,7 @@ work in `/exports/sasc/jboom/project-karoly/data/`.
 
 The scripts keep the absolute HPC paths, Conda environments and Slurm
 settings they had when they were run, so they are a record of the work
-rather than commands that run in place. See [hpc.md](../../docs/hpc.md).
+rather than commands that run in place. See [HPC.md](../../docs/HPC.md).
 
 ## Notes
 - In `run-canu.sh` the image name is followed directly by `-p karoly`. There

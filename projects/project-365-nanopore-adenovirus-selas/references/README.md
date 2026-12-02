@@ -16,7 +16,7 @@ File                     | Purpose
 ## Requirements And Usage
 The scripts keep the absolute HPC paths, Conda environments and Slurm
 settings they had when they were run, so they are a record of the work rather
-than commands that run in place. See [hpc.md](../../../docs/hpc.md).
+than commands that run in place. See [HPC.md](../../../docs/HPC.md).
 
 `prep-de.py` has a `python3` shebang, imports only modules of the Python
 standard library and reads its options with `optparse`. Its description reads

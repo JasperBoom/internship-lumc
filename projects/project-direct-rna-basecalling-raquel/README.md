@@ -40,13 +40,13 @@ differ in these options:
   `--config dna_r9.4.1_450bps_modbases_dam-dcm-cpg_hac_prom.cfg` and none of
   the options above.
 
-[guppy-documentation.md](references/guppy-documentation.md) describes these
+[GUPPY-DOCUMENTATION.md](references/GUPPY-DOCUMENTATION.md) describes these
 options, except `-i` and `-s`, which it does not mention. Its sections for
 `--cpu_threads_per_caller` and `--trim_strategy` hold only a heading.
 
 The scripts keep the absolute HPC paths, Conda environments and Slurm
 settings they had when they were run, so they are a record of the work
-rather than commands that run in place. See [hpc.md](../../docs/hpc.md).
+rather than commands that run in place. See [HPC.md](../../docs/HPC.md).
 
 ## Notes
 - The `references/` folder holds third-party material. Third-party materials

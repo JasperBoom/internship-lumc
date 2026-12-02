@@ -15,7 +15,7 @@ pipeline have no short-term solution, which is why FLAIR is being tested.
 File                                 | Purpose
 ------------------------------------ | ----------------------------------------------------
 [flair.pptx](flair.pptx)             | Present the FLAIR introduction (10 slides).
-[speaker-notes.md](speaker-notes.md) | Hold the speaker notes of all ten slides.
+[SPEAKER-NOTES.md](SPEAKER-NOTES.md) | Hold the speaker notes of all ten slides.
 [images/](images/)                   | Keep the four pictures used on slides 4, 5, 6 and 8.
 [results/](results/)                 | Keep three Markdown summaries and four read lists.
 
@@ -35,9 +35,9 @@ Slide  | Title
 ## Results Overview
 File                                                                           | Purpose
 ------------------------------------------------------------------------------ | ----------------------------------------------------------------------------------------------------
-[example-transcript-read-counts.md](results/example-transcript-read-counts.md) | Compare default and stringent read counts<br>of two example transcripts.
-[isoform-statistics.md](results/isoform-statistics.md)                         | Compare isoform totals and read assignments<br>per sample for the stringent and default<br>settings.
-[novel-isoforms.md](results/novel-isoforms.md)                                 | Describe the most abundant novel isoforms<br>and one unusual read assignment.
+[EXAMPLE-TRANSCRIPT-READ-COUNTS.md](results/EXAMPLE-TRANSCRIPT-READ-COUNTS.md) | Compare default and stringent read counts<br>of two example transcripts.
+[ISOFORM-STATISTICS.md](results/ISOFORM-STATISTICS.md)                         | Compare isoform totals and read assignments<br>per sample for the stringent and default<br>settings.
+[NOVEL-ISOFORMS.md](results/NOVEL-ISOFORMS.md)                                 | Describe the most abundant novel isoforms<br>and one unusual read assignment.
 
 ## Read List Overview
 File                                                                                                                                                                                                         | Purpose
@@ -55,7 +55,7 @@ Image                                                               | Descriptio
 
 ## Requirements And Usage
 The folder holds no scripts. Open `flair.pptx` with PowerPoint or a compatible
-application and read [speaker-notes.md](speaker-notes.md) next to it. The
+application and read [SPEAKER-NOTES.md](SPEAKER-NOTES.md) next to it. The
 slides name FLAIR and its minimap2 wrapper, mention TranscriptClean from the
 TALON pipeline as a counterpart of the CORRECT module and show a
 `bedtools intersect` command on slide 9 that compares `flair_isoforms.gtf`
@@ -63,12 +63,12 @@ with `Homo_sapiens.GRCh38.102.gtf`.
 
 ## Notes
 - The read lists use `regular` for the default setting, as stated in
-  `example-transcript-read-counts.md`.
-- Slide 7 and `isoform-statistics.md` give the same read assignment numbers
+  `EXAMPLE-TRANSCRIPT-READ-COUNTS.md`.
+- Slide 7 and `ISOFORM-STATISTICS.md` give the same read assignment numbers
   for the first two samples under swapped labels (MON3618 and MON3619). The
   files do not record which labelling is correct.
 - The flowchart on slide 3 has no copy in `images/`.
-- The speaker notes and `results/isoform-statistics.md` name project 334 as
+- The speaker notes and `results/ISOFORM-STATISTICS.md` name project 334 as
   the source of the six samples; see
   [project-334-nanopore-isoforms-thomaidou/](../../projects/project-334-nanopore-isoforms-thomaidou/README.md).
 - Known problems with the read counts and read lists in `results/` are listed

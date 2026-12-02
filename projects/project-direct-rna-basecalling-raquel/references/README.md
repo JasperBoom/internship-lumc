@@ -1,5 +1,5 @@
 # Internship LUMC projects project-direct-rna-basecalling-raquel references
-This folder holds one file, `guppy-documentation.md`, a Markdown document on
+This folder holds one file, `GUPPY-DOCUMENTATION.md`, a Markdown document on
 options of the Guppy basecaller. It is third-party material and is kept
 verbatim. It starts with the heading "Nanopore basecalling:", and its second
 line holds the address
@@ -9,7 +9,7 @@ without further attribution.
 ## File Overview
 File                                             | Purpose
 ------------------------------------------------ | --------------------------------------------------------------------------------------------------------------------------
-[guppy-documentation.md](guppy-documentation.md) | Describe Guppy options for the run<br>configuration, parallel callers, FASTQ and<br>`.fast5` output and q-score filtering.
+[GUPPY-DOCUMENTATION.md](GUPPY-DOCUMENTATION.md) | Describe Guppy options for the run<br>configuration, parallel callers, FASTQ and<br>`.fast5` output and q-score filtering.
 
 ## Requirements And Usage
 The file is plain Markdown for reading and needs no tools. It has one section

@@ -40,7 +40,7 @@ The file sets no Conda environment or Slurm options; it has only absolute
 input paths on the HPC. The scripts keep the absolute HPC paths, Conda
 environments and Slurm settings they had when they were run, so they are a
 record of the work rather than commands that run in place. See
-[hpc.md](../../docs/hpc.md).
+[HPC.md](../../docs/HPC.md).
 
 ## Notes
 - The annotation tables are named only `v100` and `v102`; the file does not

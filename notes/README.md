@@ -8,11 +8,11 @@ subfolder `references/` with three third-party reference documents.
 ## File Overview
 File                                | Purpose
 ----------------------------------- | --------------------------------------------------------------------------------------
-[fdr-r-code.md](fdr-r-code.md)      | Calculate an FDR for every feature of an edgeR<br>differential expression result in R.
+[FDR-R-CODE.md](FDR-R-CODE.md)      | Calculate an FDR for every feature of an edgeR<br>differential expression result in R.
 [references/](references/README.md) | Hold three third-party reference documents on<br>Centrifuge, Picard and STAR.
 
 ## Requirements And Usage
-`fdr-r-code.md` is a snippet in a fenced `r` block, not a script. It expects
+`FDR-R-CODE.md` is a snippet in a fenced `r` block, not a script. It expects
 the edgeR result object `res` and the R packages `data.table` (for `setDT`)
 and `dplyr` (for `rename`). The code converts `topTags(res, n = Inf)` to a
 data frame, keeps the feature names and p-values, ranks the p-values and adds

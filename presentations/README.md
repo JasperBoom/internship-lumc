@@ -9,7 +9,7 @@ subfolder and by a 19-slide and a 23-slide deck in another.
 
 Each subfolder README lists the slide titles of its deck and describes every
 picture in its `images/` folder. Four subfolders also hold a
-`speaker-notes.md` with the speaker notes of the slides.
+`SPEAKER-NOTES.md` with the speaker notes of the slides.
 
 ## Presentation Overview
 Deck                                                                                    | Slides  | Created<br>Modified      | Topic
@@ -34,10 +34,10 @@ Folder                                                              | Purpose
 ## Requirements And Usage
 The folder holds no scripts. Open the `.pptx` decks with PowerPoint or a
 compatible application, `presentation-abundance-file.xlsx` with a spreadsheet
-application and the `speaker-notes.md` files with a Markdown viewer.
+application and the `SPEAKER-NOTES.md` files with a Markdown viewer.
 
 ## Notes
-- Each `speaker-notes.md` sits next to its deck and follows the notes pages
+- Each `SPEAKER-NOTES.md` sits next to its deck and follows the notes pages
   of its slides. The folder `talon-wdl-pipeline/` has none, although its deck
   has notes on slides 1 to 28. The notes in `talon-wdl-prelude-to-sofia/`
   follow the 19-slide deck. Where they differ from the notes pages, the
