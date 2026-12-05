@@ -3,14 +3,13 @@
      alt="Windmill and tulips beside a laptop showing isoform tracks"
      width="300">
 
-This repository contains scripts, analyses, presentations, and supporting
-documents created during my internship at the Sequencing Analysis Support Core
+This repository brings together scripts, analyses, presentations, and
+supporting documents from my time at the Sequencing Analysis Support Core
 (SASC) of the Leiden University Medical Center (LUMC).
 
-The internship ran from June 2019 to August 2021 and focused on the analysis
-of sequencing data. During this period, I worked on shell scripts for the LUMC
-HPC cluster, R Markdown analyses, Python utilities, presentations, small
-investigations, helpers that wrap tools, and Docker images.
+From June 2019 to August 2021, after completing my bachelor's degree, I
+contributed to sequencing analysis projects at SASC. I returned from November
+2022 to January 2023 for a short internship as part of my master's degree.
 
 The files come from assignments I worked on. Each of 14 projects has its own
 folder. The projects cover RNA-seq count tables and differential expression

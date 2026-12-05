@@ -67,8 +67,9 @@
 
 #### Notes
 - HPC paths, Conda environments, Slurm settings and the original script names
-  in the shell wrappers still reflect the internship environment. The analyses
-  were not run or certified as part of this reorganisation.
+  in the shell wrappers still reflect the SASC environment in which the
+  analyses were run. The analyses were not run or certified as part of this
+  reorganisation.
 - Third-party material and upstream configuration files are kept unchanged,
   apart from the image links listed above.
 
