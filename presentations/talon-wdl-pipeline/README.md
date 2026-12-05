@@ -54,9 +54,9 @@ Image                                                                           
 [genomic-antisense.png](images/genomic-antisense.png)                                             | Slide 25. Show the Genomic and<br>Antisense transcript models.
 [histogram-read-length.png](images/histogram-read-length.png)                                     | Slide 7. Show a NanoPlot histogram<br>of read length vs number of reads<br>with an N50 line.
 [igv-arrows.png](images/igv-arrows.png)                                                           | Show an IGV view of<br>chr7:22,817,843-22,818,217 with<br>red, green and black arrows.
-[nanopore-sequencing.gif] | Slide 3. DNA moving through a pore; signal trace.
+[nanopore-sequencing.gif](images/nanopore-sequencing.gif) | Slide 3. DNA moving through a pore; signal trace.
 [nic-nnc.png](images/nic-nnc.png)                                                                 | Slide 24. Show the NIC and NNC<br>transcript models.
-[pacbio.jpg] | Slide 2. Zero-mode waveguide (A) and incorporation pulses (B).
+[pacbio.jpg](images/pacbio.jpg) | Slide 2. Zero-mode waveguide (A) and incorporation pulses (B).
 [percent-identity-vs-aligned-read-length.png](images/percent-identity-vs-aligned-read-length.png) | Slide 13. Show a joint plot of<br>aligned read length vs identity<br>percentage.
 [sqanti2-b.png](images/sqanti2-b.png)                                                             | Slide 27. Show a boxplot of<br>transcript length by category<br>(panel B).
 [sqanti2-e.png](images/sqanti2-e.png)                                                             | Slide 27. Show stacked bars of the<br>share of mono- and multi-exon<br>transcripts of novel (n=636) and<br>annotated (n=15,469) genes<br>(panel E).
@@ -70,9 +70,6 @@ Image                                                                           
 [talon-flowchart.png](images/talon-flowchart.png)                                                 | Slides 5, 6, 9, 12, 20 and 26.<br>Show the pipeline flowchart from<br>FASTQ file to TALON database,<br>with three QC note boxes.
 [transcriptclean-igv.png](images/transcriptclean-igv.png)                                         | Slide 11. Show an IGV comparison<br>of the TranscriptClean output<br>(top) and the Minimap2 output<br>(bottom).
 [weighted-histogram-read-length.png](images/weighted-histogram-read-length.png)                   | Slide 8. Show a NanoPlot histogram<br>of read length vs number of bases<br>with an N50 line.
-
-[nanopore-sequencing.gif]: images/nanopore-sequencing.gif
-[pacbio.jpg]: images/pacbio.jpg
 
 ## Requirements And Usage
 The folder holds no scripts. Open `talon-wdl.pptx` with PowerPoint or a
