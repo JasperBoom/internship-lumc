@@ -1,4 +1,4 @@
-# Internship LUMC project-334-nanopore-isoforms-thomaidou psmb9-and-hlac
+# Internship LUMC projects project-334-nanopore-isoforms-thomaidou psmb9-and-hlac
 This folder looks at two transcripts that TALON labelled as novel:
 `TALONT000709680` of the gene PSMB9 (chr6:32854192-32859585, plus strand,
 five exons) and `TALONT000700063` of the gene HLA-C (chr6:31268749-31270422,

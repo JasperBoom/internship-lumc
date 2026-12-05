@@ -1,4 +1,4 @@
-# Internship LUMC pipeline-nanopore-ref-isoforms
+# Internship LUMC projects project-334-nanopore-isoforms-thomaidou pipeline-nanopore-ref-isoforms
 This folder holds the files for running the Oxford Nanopore Technologies
 pipeline `pipeline-nanopore-ref-isoforms` on the reads of KOE4641, one of the
 samples of project 334. `config.yml` sets the parameters, `env.yml` lists the

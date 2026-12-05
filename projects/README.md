@@ -1,13 +1,7 @@
 # Internship LUMC projects
-This folder holds the files of 14 projects from the internship at the
-Sequencing Analysis Support Core (SASC) of the Leiden University Medical
-Center (LUMC). Twelve folders carry a project number, from 271 to 369, and two
-are named after their topic: a Canu region assembly and a direct RNA
-basecalling run. Most folder names also end in a name. The files do not say
-what these names stand for.
-
-Each folder README lists the files of its project, how to read the scripts and
-what the files leave open.
+Each of the 14 folders below links to its scripts, notebooks or data files.
+Twelve are indexed by project number; the other two cover regional assembly
+with Canu and direct RNA basecalling.
 
 ## Project Overview
 Folder                                                                                                                  | Contents

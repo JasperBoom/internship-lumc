@@ -1,8 +1,7 @@
 # Internship LUMC docs
-This folder contains the documentation around the files of the Internship LUMC
-repository. It explains how the shell scripts used the LUMC cluster, links to
-the README of every other folder and holds a finder for the presentations, R
-Markdown files and Python files, which are spread over many subfolders.
+[HPC.md](HPC.md) documents the LUMC cluster settings and paths used by the
+analysis scripts. The index below locates slide decks, R Markdown notebooks
+and Python scripts by project.
 
 ## Documentation Overview
 - [HPC](HPC.md)
@@ -128,7 +127,7 @@ unchanged merely to check its syntax. [HPC.md](HPC.md) lists these settings.
 Its Script Names section explains why some calls between scripts do not match
 the file names in the repository.
 
-## Development Commands
+## Make targets
 Run these commands from the repository root:
 ```bash
 make help

@@ -1,11 +1,9 @@
 # Internship LUMC docker-images
-This directory holds ten Dockerfiles from the internship at the Sequencing
-Analysis Support Core (SASC) of the Leiden University Medical Center (LUMC).
-They follow the layout `<software>/<version>/Dockerfile` and cover Krona
-2.7.1, TALON 4.1, 4.2, 4.4, 4.4.1, 4.4.2 and 5.0, and TranscriptClean 1.0.7,
-1.0.8 and 2.0.2. Every Dockerfile names SASC as the maintainer and has a
-`LABEL` block with the software name, version, summary, home page,
-documentation and licence.
+The ten Dockerfiles are grouped by tool and version: Krona 2.7.1; TALON
+4.1, 4.2, 4.4, 4.4.1, 4.4.2 and 5.0; and TranscriptClean 1.0.7, 1.0.8 and
+2.0.2. Each uses the path `<software>/<version>/Dockerfile`, names the
+Sequencing Analysis Support Core (SASC) as maintainer and includes labels
+for the software version, summary, home page, documentation and licence.
 
 The labels describe Krona as a set of scripts that create Krona charts from
 several tools and from text and XML files, TALON as a Python program that

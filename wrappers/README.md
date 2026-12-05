@@ -1,9 +1,8 @@
 # Internship LUMC wrappers
-This directory holds shell and Python helpers for running tools, from the
-internship at the Sequencing Analysis Support Core (SASC) of the Leiden
-University Medical Center (LUMC). Each subfolder covers one task or tool.
-Most helpers are a single command with the options, container image and paths
-of the original run.
+The shell and Python helpers are grouped by task: BioWDL samplesheet
+generation, formatting with Black, running GATK, reference indexing and
+cluster job management. Most record a single command with its options,
+container image and paths.
 
 The scripts in `reference-indexing/` download reference files and prepare a
 sequence dictionary, a FASTA index, a `.refflat` file, HISAT2 splice-site and

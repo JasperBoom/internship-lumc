@@ -1,9 +1,7 @@
 # Internship LUMC notes
-This directory holds loose notes from the internship at the Sequencing
-Analysis Support Core (SASC) of the Leiden University Medical Center (LUMC).
-It contains one note, an R snippet that calculates a false discovery rate
-(FDR) for the features of an edgeR differential expression result, and the
-subfolder `references/` with three third-party reference documents.
+The R snippet calculates a false discovery rate (FDR) for each feature in
+an edgeR differential expression result. The reference notes cover
+Centrifuge databases, Picard metrics and STAR alignment filters.
 
 ## File Overview
 File                                | Purpose

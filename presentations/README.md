@@ -1,7 +1,5 @@
 # Internship LUMC presentations
-This folder holds six slide decks and one workbook from the internship at the
-Sequencing Analysis Support Core (SASC) of the Leiden University Medical
-Center (LUMC). The five subfolders cover four topics: an introduction to
+The six slide decks and one workbook cover four topics: an introduction to
 FLAIR, the validation of TALON transcripts, the generation and demultiplexing
 of PacBio CCS reads and a long-read analysis pipeline of Minimap2,
 TranscriptClean and TALON. The pipeline is covered by a 29-slide deck in one

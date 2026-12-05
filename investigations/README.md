@@ -1,15 +1,8 @@
 # Internship LUMC investigations
-This directory holds three small investigations from the internship at the
-Sequencing Analysis Support Core (SASC) of the Leiden University Medical
-Center (LUMC). Each investigation has its own subfolder. The subfolders hold
-code only: no input data, output tables or results are kept here.
-
-One investigation is an R Markdown file that adds sample information to a
-count table. Another is a set of six Slurm scripts that align the R1 reads of
-one sample and count them with `htseq-count`. The third is an R Markdown file
-that combines two SQANTI2 tables. The files do not state what each
-investigation was meant to show, so the tables below only describe what the
-code does.
+Two R Markdown notebooks add sample information to a count table and combine
+SQANTI2 tables, respectively. Six Slurm scripts align the R1 reads of one
+sample and count them with `htseq-count`. The three subfolders contain code,
+not input data or results.
 
 ## Folder Overview
 Folder                                             | Purpose
