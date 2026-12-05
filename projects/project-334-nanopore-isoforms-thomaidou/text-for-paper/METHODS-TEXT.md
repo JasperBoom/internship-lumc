@@ -4,10 +4,7 @@ the order of the analysis: sequencing, alignment and statistics. The open
 questions in the draft are marked and still need an answer.
 
 ## Long RNA Sequencing
-Open question: should Flip fill in this part?
-
-I do not know what Flip used for the basecalling, either Guppy or possibly
-the cloud service from Nanopore (Metrichor).
+Open question for Flip: which basecaller produced the PASS reads?
 
 ## Alignments And P-Site Detection
 The nanopore PASSED FASTQ files were processed using the SASC BioWDL pipeline

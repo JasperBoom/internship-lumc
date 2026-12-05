@@ -10,7 +10,7 @@ The scripts name the three motifs and their groups: AATAAA (distal), CCYTCY
 (proximal) and CWGGYC (proximal). They name the samples Ctrl_1 to Ctrl_5 and
 Sh81_1 to Sh81_5. Step 19 of the method text speaks of five control samples,
 and a comment in `combine-motif-counts.rmd` reads "Combine control and
-sh81". The files do not say what Sh81 stands for.
+sh81".
 
 ## Folder Overview
 Folder                                                          | Purpose
@@ -59,8 +59,7 @@ File                                                                            
   `manual-motif-finding/transcriptomic-approach/` and `run-star-indexing/`.
   It links nothing in `extract-three-prime-utr/`,
   `generate-three-prime-utr-gtf/`, `motifscan/` or the other folders of
-  `manual-motif-finding/`. The files do not record how those scripts relate
-  to the 20 steps.
+  `manual-motif-finding/`.
 - `generate-three-prime-utr-gtf.sh` writes a file named
   `ensembl.103.three.prime.utr.gtf`. Step 4 of the method text lists the
   same name for the output of a `grep` in `generate-files.sh`.

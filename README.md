@@ -56,10 +56,10 @@ Several folders hold third-party material that is kept as it was found:
 - The adapted `config.yml` and `env.yml` of the Oxford Nanopore pipeline in
   project 334.
 - The EGA run metadata `example.xml` in project 307.
-- The images `pacbio.jpg`, `sqanti2.jpg`, and `nanopore-sequencing.gif` in
-  the TALON WDL presentation, which appear to be third-party.
 - The software that the Docker images install.
 
+The [TALON WDL notes](presentations/talon-wdl-pipeline/README.md#notes) list
+the sources cited on the slides.
 Third-party materials remain subject to their own terms; see
 [LICENSE.md](LICENSE.md).
 

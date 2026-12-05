@@ -3,9 +3,6 @@ This folder holds `umi-tools-header-prep/`, a Python script that rewrites the
 headers of a gzip-compressed FASTQ file, and a Slurm script that runs the
 Python script on every `*.fastq.gz` file in one data directory.
 
-The folder name mentions UMI-tools. The files do not, and they do not say what
-the rewritten headers are used for.
-
 ## Script Overview
 Script                                                 | Purpose
 ------------------------------------------------------ | ---------------------------------------------------------------------------------------

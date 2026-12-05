@@ -7,17 +7,15 @@ calculate a distal to proximal ratio per sample, list the transcripts with
 distal and proximal reads in at least three of the five Ctrl samples and write
 an annotated ratio table.
 
-The `-redo` folders hold the redone runs of steps 14 to 20, as the method text
-states, and the active calls in the three shell scripts use them. The files do
-not record why the steps were run again.
+The `-redo` folders contain the reruns of steps 14 to 20. The active calls
+in all three shell scripts use these folders.
 
 The two folders with the motifs in their names each hold a copy of
 `3-motif-prep.rmd`, the script of step 14. The three folders that start with
 `featurecount-3-motifs-normalized` hold versions of the script of step 20,
 `transform-ratio-table.rmd`. Each version reads the tables of step 18 from
 the folder it sits in and writes its annotated table there. Step 18 normalises
-the counts with the total read counts of step 17, and the folder names contain
-`normalized` and `total-read-count`. The files do not say more about the names.
+the counts with the total read counts of step 17.
 
 ## Script Overview
 Script                                                 | Purpose

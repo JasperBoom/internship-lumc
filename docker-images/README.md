@@ -44,7 +44,7 @@ they were given or where they were published.
 
 ## Notes
 - The `LABEL version` is `1` in every Dockerfile except TALON 4.2 (`2`) and
-  TALON 4.4 (`3`). The files do not record what it counts.
+  TALON 4.4 (`3`).
 - The Krona, TALON 4.1, TALON 4.2 and TranscriptClean images start from
   `biocontainers/biocontainers:v1.0.0_cv5`. They install as `root` and end
   with `USER biodocker` and `WORKDIR /data/`. The TALON images that start

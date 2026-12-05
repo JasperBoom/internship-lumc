@@ -6,9 +6,6 @@ line of an input file, a script that prints checksums from XML run metadata
 and an example of that metadata. Two of the files name the dataset
 `EGAD00001003121`.
 
-The folder name mentions RNA-seq. The files do not record what the dataset
-holds or what the download was for.
-
 ## File Overview
 File                                                                | Purpose
 ------------------------------------------------------------------- | -------------------------------------------------------------------------------------------------------
@@ -46,8 +43,7 @@ request and download a ticket.
 4. `decryptkeep` decrypts the downloaded files with the same key. The second
    loop of `bulk-based-on-requests.sh` does this for every line.
 
-No file calls another. The files do not record where `process-xml.py` belongs
-in this order.
+The scripts run independently.
 
 The two scripts that read arguments are called as follows. The files do not
 record what a line of the input file holds.

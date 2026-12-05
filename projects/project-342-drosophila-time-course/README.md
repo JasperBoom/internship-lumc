@@ -5,12 +5,8 @@ time-course models. `time-course-edger-default.rmd` downloads the
 fit. The other four files read three input tables, select one cell line and
 one `DOX` induction group, fit the model and run F-tests.
 
-The folder name refers to Drosophila, and `time-course-edger-default.rmd` maps
-FlyBase IDs with `org.Dm.eg.db`. The files do not say which organism or
-experiment the three input tables of the other four files describe, what
-`DOX` stands for or what the cell lines are. The hand-set `age` values (0, 7,
-10 and 13) have no stated unit, but two files call a prepended row
-`zero_days_row`.
+The default notebook maps FlyBase IDs with `org.Dm.eg.db`. The four `DOX`
+notebooks use `age` values of 0, 7, 10 and 13 without specifying a unit.
 
 ## Script Overview
 Script                                                                           | Purpose

@@ -4,12 +4,9 @@ PacBio BAM files, extract the unaligned reads and the reads of the region
 `chr3:195,568,702-197,736,719` from one of them, convert the extracts to
 FASTQ and FASTA and run Canu with a genome size of 2,000,000.
 
-The folder name carries the name Karoly. The files do not say what CHM1 and
-HG002 are, which locus the region covers or what the assembly gave.
 `run-canu.sh` reads `*.fasta` from the `data` folder of `project-karoly-canu`,
 while `fastq-to-fasta.sh` writes its FASTA file to the `data` folder of
-`project-karoly`. The files do not show how the FASTA file reached the Canu
-folder, so they do not show which FASTA file was assembled.
+`project-karoly`.
 
 ## Script Overview
 Script                                 | Purpose

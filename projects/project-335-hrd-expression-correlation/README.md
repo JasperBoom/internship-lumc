@@ -5,9 +5,7 @@ score table, an R Markdown file calculates the Pearson correlation between the
 expression of every gene and the HRD score, and a shell script runs the Python
 script as a Slurm job.
 
-The files do not say what HRD stands for or where the FPKM count table and
-the HRD score table come from. The sample names in the notes of
-`fix-sample-names.py` start with `TCGA`.
+The sample names in the notes of `fix-sample-names.py` start with `TCGA`.
 
 ## Script Overview
 Script                                             | Purpose
@@ -56,8 +54,7 @@ the following:
 - `run-python.sh` calls the Python script under a different name and path than
   the file `fix-sample-names.py` in this folder.
 - The R Markdown file reads the fixed HRD table as `newHRDfileWithPoints.tbl`,
-  but `fix-sample-names.py` writes `new_hrd_file.tbl`. The files do not record
-  how `newHRDfileWithPoints.tbl` was made.
+  but `fix-sample-names.py` writes `new_hrd_file.tbl`.
 - The notes in `fix-sample-names.py` record 1236 sample names in the HRD score
   table, 1217 in the FPKM count table, 26 HRD samples missing from the count
   table, one count table sample missing from the HRD score table and six

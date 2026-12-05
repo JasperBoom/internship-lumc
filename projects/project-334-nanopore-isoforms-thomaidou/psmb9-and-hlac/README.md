@@ -11,8 +11,8 @@ and writes their sequences to a FASTA file that is not in the folder. The
 second call reads `psmb9-and-hlac.gtf`, which holds one line for each of the
 two novel regions, and writes their sequences to
 `novel-regions-transcripts-arnaud.fa`. The file `transcripts.fa` holds four
-sequences, the two transcripts and the two novel regions; the files do not say
-how it was made. The comments in the script name one novel TALON exon per
+sequences: the two transcripts and the two novel regions.
+The comments in the script name one novel TALON exon per
 transcript, at chr6:32854192-32856205 for PSMB9 and at chr6:31269966-31270422
 for HLA-C. They also list the annotated exons that are used to calculate the
 novel region of each exon and the subtractions that give the lengths. Two IGV
@@ -45,9 +45,8 @@ File                                                                            
 ## Requirements And Usage
 The script needs `gffread` and a genome FASTA, which it passes with `-g`.
 Neither `gffread` nor the FASTA is in the folder. The FASTA is a GRCh38
-primary assembly with `modified` in its name; the files do not say what was
-modified. The folder holds only its index. The index lists 194 sequences with
-a `chr` prefix, for example `chr6`, `chrMT` and `chrKI270728.1`, and
+primary assembly with `modified` in its name. Its index lists 194 sequences
+with a `chr` prefix, for example `chr6`, `chrMT` and `chrKI270728.1`, and
 3,099,750,718 bases in total.
 
 The script keeps the absolute paths it had when it was run, so it is a record
@@ -73,9 +72,6 @@ and the script has no Slurm settings.
   and MON3619), a gene track with TAP1 and PSMB9, a GTF track and the GENCODE
   v33 annotation. `hla-c.png` shows tracks of four samples (KOE4641, KOE4643,
   MON3618 and MON3619) with the same kinds of annotation tracks.
-- The file names `meeting-with-arnaud.gtf` and
-  `novel-regions-transcripts-arnaud.fa` carry the name Arnaud. The files do
-  not say what the meeting covered.
 
 --------------------
 

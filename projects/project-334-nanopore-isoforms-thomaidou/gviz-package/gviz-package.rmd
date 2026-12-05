@@ -37,7 +37,7 @@ library(GenomicFeatures)
 #plotTracks(list(test_itrack, test_grtrack, test_atrack, test_gtrack))
 ```
 
-# Import TALON GTF, either as a GRanges object or a TXDB object (TXDB seems to work better after some conversions):
+# Import the TALON GTF as a TxDb object
 ```{r}
 #talon_gtf <- rtracklayer::import("TALON_Transcript_Filtered_Fixed.gtf")
 talon_txdb <- makeTxDbFromGFF("TALON_Transcript_Filtered_Fixed.sorted.gtf", format="gtf")

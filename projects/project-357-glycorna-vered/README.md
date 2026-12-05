@@ -4,10 +4,8 @@ HTSeq count tables with gene annotation tables and calculates FPKM and CPM
 values. The count tables are named for an RNA-seq pipeline, a small RNA
 pipeline and an RNA-seq pipeline with deduplication.
 
-The folder name carries the topic word `glycorna` and the name Vered. The
-file does not describe the biological question or the samples. It names only
-the sample columns `RPI2`, `RPI4` to `RPI7` and `RPI9` to `RPI11`, plus an
-`Undetermined` column.
+The notebook selects columns for `RPI2`, `RPI4` to `RPI7` and `RPI9` to
+`RPI11`, plus an `Undetermined` column.
 
 ## File Overview
 File                                                                   | Purpose

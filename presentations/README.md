@@ -42,10 +42,8 @@ application and the `SPEAKER-NOTES.md` files with a Markdown viewer.
   differences are listed under Documentation Review in [TODO.md](../TODO.md).
 - The dates in the Presentation Overview are the creation and last
   modification dates from the document properties of each file.
-- The files `pacbio.jpg`, `sqanti2.jpg` and `nanopore-sequencing.gif` in
-  [talon-wdl-pipeline/images/](talon-wdl-pipeline/images/) appear to be
-  third-party images. The README of that folder lists the sources that the
-  slides cite. The folder
+- The [TALON WDL presentation notes](talon-wdl-pipeline/README.md#notes)
+  list the sources cited on the slides. The folder
   [pacbio-ccs-demultiplexing/references/](pacbio-ccs-demultiplexing/references/README.md)
   holds a third-party PacBio document. Third-party materials remain subject
   to their own terms; see [LICENSE.md](../LICENSE.md).

@@ -7,11 +7,9 @@ quality control with SQANTI3, read counts per isoform from CupCake, novel
 isoforms from FLAIR, the filtering of the TALON abundance file and the
 translation of transcripts into proteins.
 
-The folder name carries the topic `nanopore-isoforms` and the name Thomaidou,
-which also appears in the HPC project folder
-`/exports/sasc/project-334-Thomaidou/`. The files do not describe the
-research question. [METHODS-TEXT.md](text-for-paper/METHODS-TEXT.md) is a
-draft of the methods text with open questions marked. The slides in
+The scripts use the HPC project folder `/exports/sasc/project-334-Thomaidou/`.
+[METHODS-TEXT.md](text-for-paper/METHODS-TEXT.md) is the draft methods section.
+The slides in
 [flair-pipeline](../../presentations/flair-pipeline/README.md) introduce FLAIR
 and use the six samples of this project.
 
@@ -49,22 +47,17 @@ Control   | KOE4643, KOE4644, MON3619
 `filter-gtf.rmd` and `recreate-nanoplot-histogram.rmd` name the two groups and
 their samples, and the column names of `novel-isoforms-with-counts.csv` give
 the same grouping. The CupCake scripts and `sqanti-abundance.rmd` also use
-`MON3619_CHR11` and `MON3619_CHR11_Filtered`, which the files do not
-describe.
+`MON3619_CHR11` and `MON3619_CHR11_Filtered`.
 
-## Order Of The Work
-The steps follow the input and output names in the scripts where those match.
-The order is partly inferred. Step 4 reads `KOE4641.collapsed.gff`, a CupCake
-collapse output, although the CupCake scripts of step 5 only count the
-results, and the FLAIR step shares no file name with the other steps. The
-files do not record when each step ran. The commands that produce the CupCake
-collapse results and the FLAIR commands are not in the folder.
+## Analysis tasks
+The numbers below group scripts by task, not by execution date. Step 4 reads
+`KOE4641.collapsed.gff`, a CupCake collapse output. The scripts in step 5
+count those results. The CupCake collapse and FLAIR commands themselves are
+not included.
 
 1. Reads. The scripts work with PASS reads, such as `KOE4641_PASS.fastq`,
    and the draft methods text starts from nanopore PASSED FASTQ files. The
-   reads are not in the folder. The draft methods text leaves the sequencing
-   section, with the basecalling, as an open question for Flip and says that
-   the author does not know whether Guppy or possibly Metrichor was used.
+   reads are not in the folder.
    [recreate-nanoplot-histogram/](recreate-nanoplot-histogram/) plots the
    read-length densities of the six samples from NanoPlot data tables. The
    two PNG files show the plots of the cytokines and the control samples.
@@ -118,10 +111,7 @@ collapse results and the FLAIR commands are not in the folder.
    workflow of the filtering step. The `ensembldb/` notebook handles Table 2
    only, and its notes say that it cannot be used for TALON IDs.
 
-The files do not show where the folders `fastq-manipulation/`,
-`get-minimum-transcript-lengths/`, `gprofiler/`, `gviz-package/`,
-`psmb9-and-hlac/` (two novel TALON transcripts) and `references/` belong in
-this order. The scripts in `fastq-manipulation/` work on the data folder
+The scripts in `fastq-manipulation/` work on the data folder
 `src/21_centrifuge_virome_h+v+c_sars_cov_2/data` in the HPC project folder,
 which no other script in the project uses.
 
@@ -185,13 +175,12 @@ in place. See [HPC.md](../../docs/HPC.md).
   position scripts use release 99: `number-to-genomic-position/` reads
   `Homo_sapiens.GRCh38.99.gtf` and `genomic-features/` reads
   `Homo_sapiens.GRCh38.99.with.chr.gtf`. `ensembldb/` uses
-  `EnsDb.Hsapiens.v86`. The files do not explain the differences.
+  `EnsDb.Hsapiens.v86`.
 - All three notebooks that convert positions write
   `Supplementary_Table_2_psites_transcriptome.csv`. For Table 5,
   `number-to-genomic-position/` writes
   `Supplementary_Table_5_psites_nanopore.csv` and `genomic-features/` writes
-  `Supplementary_Table_5_psites_transcriptome.csv`. The files do not say
-  which variant gave the tables that were used.
+  `Supplementary_Table_5_psites_transcriptome.csv`.
 - `create-sam-file.sh` in `validate-cupcake/` sets `readHeaders` and
   `filteredSam` three times, once per isoform. When the script runs as it
   is, only the last pair, for PB.3258.1, takes effect.

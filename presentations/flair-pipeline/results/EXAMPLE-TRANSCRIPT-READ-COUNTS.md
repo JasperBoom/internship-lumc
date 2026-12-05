@@ -2,8 +2,7 @@
 These counts compare the default and stringent FLAIR settings for two example
 transcripts. The four `enst*.txt` files in this folder list the read
 identifiers recorded for the same transcripts, where `regular` stands for the
-default setting. The lists hold more identifiers than the counts below, and
-the reason is not recorded.
+default setting. The lists contain more identifiers than the counts below.
 
 ## Counts
 Transcript                      | Location                | Default | Stringent

@@ -7,10 +7,9 @@ and three CSV tables of DE genes.
 
 The number 104350 links the files. It is the `gsport` project number in
 `download.sh`, part of the folder names in `fix-umi-headers.sh` and part of
-the sample names in `run-dge-analysis-app.rmd`. The files do not show how the
-reads with UMI headers led to the tables that the R Markdown file reads from a
-`01_biowdl_rnaseq` folder under `/exports/sasc/`. The files that produced
-those tables are not part of this folder.
+the sample names in `run-dge-analysis-app.rmd`. The notebook reads tables
+from `01_biowdl_rnaseq` under `/exports/sasc/`. The scripts that produced
+those tables are not included.
 
 ## Script Overview
 Script                                                   | Folder         | Purpose
@@ -75,11 +74,6 @@ rather than commands that run in place. See [HPC.md](../../docs/HPC.md).
   `avgLog2CPM`, `avgLog2FC`, `P.Value`, `FDR` and `DE`. Every row has an `FDR`
   below 0.05 and a `DE` value of -1 or 1. The `feature` values start with
   `ENSMUSG`.
-- The files do not say what treated, untreated and wildtype stand for, which
-  samples belong to which group, what the `DE` values -1 and 1 mean, or why
-  only the first five of the 32 sample names end in `R`.
-- The files do not show what `gsport` is or where it stores the files that it
-  downloads.
 
 --------------------
 

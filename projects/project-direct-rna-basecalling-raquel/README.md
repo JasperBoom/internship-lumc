@@ -5,10 +5,6 @@ named `directRNAmanual` and `direct-rna-methylation.sh` writes to a folder
 named `directRNAmethylation`. The `references/` folder holds a document on
 Guppy options.
 
-The folder name carries the name Raquel. The files do not say which samples
-or organism the reads come from, what `DNA_RNA_Raquel` holds or which Guppy
-version the installation is.
-
 ## Folder Overview
 Folder                              | Purpose
 ----------------------------------- | ------------------------------------------------------------------------------
@@ -52,9 +48,8 @@ rather than commands that run in place. See [HPC.md](../../docs/HPC.md).
 - The `references/` folder holds third-party material. Third-party materials
   remain subject to their own terms; see [LICENSE.md](../../LICENSE.md).
 - The sequencing data and the basecalled reads are not in the folder.
-- The files do not say why the methylation script uses a config file whose
-  name starts with `dna_r9.4.1`, or why it sets none of the RNA options of
-  the manual script.
+- The methylation script uses a `dna_r9.4.1` configuration and omits the
+  RNA options set in the manual script.
 
 --------------------
 

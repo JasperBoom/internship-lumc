@@ -58,7 +58,7 @@ The scripts feed each other in the order below. Paths are relative to
    `transcript_count_matrix_<input>.csv` to `src/08_stringtie/abundance/`,
    first for `aligned` and then for `corrected`. Its input is the sample list
    `src/08_stringtie/scripts/sample_list_<input>.txt`. The lists are not in
-   the repository, so their content is not recorded.
+   the repository.
 
 All 24 StringTie scripts pass `-L`, `-v`, `-p 6`, `-A` and `--viral`. The 12
 `-abundance` scripts add `-e`.
@@ -66,14 +66,12 @@ All 24 StringTie scripts pass `-L`, `-v`, `-p 6`, `-A` and `--viral`. The 12
 `run-prep-de.sh` runs a Python file in `src/08_stringtie/scripts/` on the HPC.
 The [references/](../references/README.md) folder holds `prep-de.py`, a
 third-party StringTie helper with the options `--input`, `-g`, `-t` and
-`--length` that the script passes. Whether the two files are the same is not
-recorded. The description in `prep-de.py` reads "Generates two CSV files
-containing the count matrices for genes and transcripts, using the coverage
-values found in the output of `stringtie -e`". Its help text describes
+`--length` that the script passes. The helper uses coverage values from
+`stringtie -e` to write gene and transcript count matrices. Its help describes
 `--length` as "the average read length" with a default of 75, and `--input`
 as "a folder containing all sample sub-directories, or a text file with sample
-ID and path to its GTF file on each line". The script does not say why the
-length is 1300.
+ID and path to its GTF file on each line". The project script sets the
+length to 1300.
 
 Tools and versions seen in the scripts:
 

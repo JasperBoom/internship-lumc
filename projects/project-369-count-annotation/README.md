@@ -5,8 +5,8 @@ annotation table and writes four tables. `check-fold-change-manually.rmd`
 loads a count table into `edgeR` and calls `filterByExpr`, but the line that
 applies the filter uses a variable that is never assigned.
 
-The folder name `count-annotation` matches the first file. The second file
-computes no fold change, and the files do not say what it was meant to check.
+Despite its name, `check-fold-change-manually.rmd` does not compute a fold
+change.
 
 ## Script Overview
 Script                                                                                      | Purpose
@@ -47,15 +47,12 @@ stuff".
 ## Notes
 - The folder holds neither the input tables nor the four tables that
   `annotate-raw-counts.rmd` writes.
-- The files do not say what the `american` table is, which columns the
-  positions 38 and 39 and 43 and 44 refer to, or why the two samples are
-  removed.
 - `check-fold-change-manually.rmd` stores the result of `filterByExpr` as
   `genes_to_keep` but subsets the `DGEList` with `keep`. See Script Review in
   [TODO.md](../../TODO.md).
 - The notes block at the end of `check-fold-change-manually.rmd` pairs the
   gene names `ADAMTS5` and `IL11` with the identifiers `ENSG00000154736` and
-  `ENSG00000095752`. The file does not say why it lists them.
+  `ENSG00000095752`.
 
 --------------------
 

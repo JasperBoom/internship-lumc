@@ -7,7 +7,7 @@ IsoQuant and StringTie on the alignments.
 
 Six time points, T0 to T5, appear in the file names as `t0` to `t5`. The read
 manifest labels them with the conditions `stage1` to `stage6`, all in
-`batch1`. The files do not say what the time points or stages stand for.
+`batch1`.
 
 ## Folder Overview
 Folder                              | Purpose
@@ -160,10 +160,9 @@ folder of project 334. The data are not part of this repository.
   the annotation `data/reference/AdV-lumc007_LUMC.gtf`.
 
 ## Notes
-- `basecalling-t5-cpu.sh` and `basecalling-t5-gpu.sh` both basecall T5. The
-  files do not say why T5 has both.
+- `basecalling-t5-cpu.sh` and `basecalling-t5-gpu.sh` both basecall T5.
 - IsoQuant and the BAM sorting before it cover T1 to T5, whereas the other
-  steps cover T0 to T5. The files do not say why T0 is left out.
+  steps cover T0 to T5.
 - The T5 block of `isoquant/sort-index-bams.sh` calls `samtools` directly,
   without the container that the T1 to T4 blocks use.
 - The filter scripts write `.filtered.fastq.gz` files, but the FLAIR

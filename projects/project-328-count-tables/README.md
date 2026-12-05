@@ -22,8 +22,6 @@ do the following:
    directory.
 
 ## Notes
-- The file does not explain what FR and RF stand for, what the `ARH` samples
-  are or why `ARH25_S25` is taken from the RF table.
 - The input tables are read from absolute paths on the original HPC system
   and are not part of the repository, so the file is a record of the work
   rather than something that renders in place. See [HPC.md](../../docs/HPC.md).

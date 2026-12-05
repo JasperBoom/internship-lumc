@@ -57,8 +57,8 @@ in the file names.
 - The file carries no author, source, version or licence text, so its origin
   is not recorded here.
 - The options that `run-prep-de.sh` passes (`--input`, `-g`, `-t` and
-  `--length`) are options of `prep-de.py`. Whether the helper in the HPC
-  folder is identical to this file is not recorded.
+  `--length`) are options of `prep-de.py`. The wrapper calls the copy on
+  the HPC system, not the file in this folder.
 - The sample list files that `run-prep-de.sh` reads are not part of this
   repository.
 - Third-party materials remain subject to their own terms; see

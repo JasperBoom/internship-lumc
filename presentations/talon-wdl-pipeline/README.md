@@ -54,13 +54,13 @@ Image                                                                           
 [genomic-antisense.png](images/genomic-antisense.png)                                             | Slide 25. Show the Genomic and<br>Antisense transcript models.
 [histogram-read-length.png](images/histogram-read-length.png)                                     | Slide 7. Show a NanoPlot histogram<br>of read length vs number of reads<br>with an N50 line.
 [igv-arrows.png](images/igv-arrows.png)                                                           | Show an IGV view of<br>chr7:22,817,843-22,818,217 with<br>red, green and black arrows.
-[nanopore-sequencing.gif](images/nanopore-sequencing.gif)                                         | Slide 3. Show an animation of DNA<br>moving through a nanopore, with a<br>signal trace. Appears to be a<br>third-party image.
+[nanopore-sequencing.gif] | Slide 3. DNA moving through a pore; signal trace.
 [nic-nnc.png](images/nic-nnc.png)                                                                 | Slide 24. Show the NIC and NNC<br>transcript models.
-[pacbio.jpg](images/pacbio.jpg)                                                                   | Slide 2. Show a two-panel figure:<br>a zero-mode waveguide (A) and<br>nucleotide incorporation pulses<br>(B). Appears to be a third-party<br>image.
+[pacbio.jpg] | Slide 2. Zero-mode waveguide (A) and incorporation pulses (B).
 [percent-identity-vs-aligned-read-length.png](images/percent-identity-vs-aligned-read-length.png) | Slide 13. Show a joint plot of<br>aligned read length vs identity<br>percentage.
 [sqanti2-b.png](images/sqanti2-b.png)                                                             | Slide 27. Show a boxplot of<br>transcript length by category<br>(panel B).
 [sqanti2-e.png](images/sqanti2-e.png)                                                             | Slide 27. Show stacked bars of the<br>share of mono- and multi-exon<br>transcripts of novel (n=636) and<br>annotated (n=15,469) genes<br>(panel E).
-[sqanti2.jpg](images/sqanti2.jpg)                                                                 | Show a six-panel figure, panels A<br>to F. Appears to be a third-party<br>image.
+[sqanti2.jpg](images/sqanti2.jpg) | Six-panel figure, labelled A to F.
 [talon-database-zoom-1.png](images/talon-database-zoom-1.png)                                     | Slide 17. Show a crop of the<br>diagram with the location,<br>vertex, edge and edge_type<br>tables.
 [talon-database-zoom-2.png](images/talon-database-zoom-2.png)                                     | Slide 19. Show a crop of the<br>diagram with the transcripts,<br>transcript_annotations,<br>abundance, dataset and observed<br>tables.
 [talon-database.png](images/talon-database.png)                                                   | Slides 15, 16 and 18. Show a<br>diagram of the 14 tables of the<br>TALON database.
@@ -71,6 +71,9 @@ Image                                                                           
 [transcriptclean-igv.png](images/transcriptclean-igv.png)                                         | Slide 11. Show an IGV comparison<br>of the TranscriptClean output<br>(top) and the Minimap2 output<br>(bottom).
 [weighted-histogram-read-length.png](images/weighted-histogram-read-length.png)                   | Slide 8. Show a NanoPlot histogram<br>of read length vs number of bases<br>with an N50 line.
 
+[nanopore-sequencing.gif]: images/nanopore-sequencing.gif
+[pacbio.jpg]: images/pacbio.jpg
+
 ## Requirements And Usage
 The folder holds no scripts. Open `talon-wdl.pptx` with PowerPoint or a
 compatible application and `presentation-abundance-file.xlsx` with a
@@ -80,14 +83,13 @@ NanoPlot with PacBio SMRTlink as counterpart (slides 7, 8 and 13), IGV
 is centred around a SQLite database.
 
 ## Notes
-- The files `pacbio.jpg`, `sqanti2.jpg` and `nanopore-sequencing.gif` appear
-  to be third-party images. Third-party materials remain subject to their own
-  terms; see [LICENSE.md](../../LICENSE.md).
 - Slide 2 cites Eid J et al. (Science, 2009), slides 3 and 4 give addresses
   on nanoporetech.com (slide 4 also on pacb.com), slides 22 to 25 cite
   Wyman D et al. (bioRxiv, 2019) and slide 27 cites Tardaguila M et al.
   (Genome Research, 2018). The notes of slide 27 say that its images were
   collected from a paper that describes the SQANTI pipeline.
+  Third-party materials remain subject to their own terms; see
+  [LICENSE.md](../../LICENSE.md).
 - Slides 5, 6, 9, 12, 14, 20 and 26 say "Generated with draw.io". The picture
   on slide 14 has no copy in `images/`.
 - No picture embedded in `talon-wdl.pptx` is byte-identical to
